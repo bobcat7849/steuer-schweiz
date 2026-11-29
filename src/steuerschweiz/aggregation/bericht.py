@@ -285,6 +285,21 @@ def als_text(lauf: Lauf) -> str:
             f"  {anker.id}: {anker.quelle} ({anker.jahr}{proxy}, Stand {anker.stand.isoformat()})"
         )
 
+    if lauf.kalibrierung is not None:
+        aus.append("")
+        aus.append("Kalibrierung (FR-016(f), 1-%-Schritte; Faktoren aus kalibrierung.yaml):")
+        for hebel in lauf.kalibrierung.hebel:
+            aus.append(
+                f"  {hebel.id:<24} Faktor {hebel.wert:.4f} "
+                f"({hebel.schritte} Schritte) — {hebel.quelle}"
+            )
+        for befund in lauf.kalibrierung.befund:
+            if befund.bemerkung:
+                aus.append(f"  {befund.anker}: {befund.bemerkung}")
+    else:
+        aus.append("")
+        aus.append("Kalibrierung: unkalibriert (keine kalibrierung.yaml).")
+
     if lauf.engine_bericht.markierungen:
         aus.append("")
         aus.append("Markierungen:")

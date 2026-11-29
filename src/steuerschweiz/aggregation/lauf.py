@@ -1,11 +1,12 @@
 """Voller Lauf: Daten → Bevölkerung → Engine → Hochrechnung → Anker-Tafel (FR-014–FR-016).
 
 Der Lauf ist die CLI-Seite der Engine: er lädt den geprüften Datenstand und
-die Generator-Daten, erzeugt die Bevölkerung mit dem Seed aus
-``bevoelkerung.yaml``, rechnet die Baseline und rechnet die Modellstichprobe
-mit den personengewichteten Hochrechnungsgewichten auf die Gesamtbevölkerung
-hoch (FR-015). Die Anker-Tafel wird je Anker gegen die gewichteten Totale
-verglichen (FR-016, NFR-012).
+die Generator-Daten, wendet die Kalibrierungsfaktoren aus
+``kalibrierung.yaml`` an (falls vorhanden, FR-016(f)), erzeugt die Bevölkerung
+mit dem Seed aus ``bevoelkerung.yaml``, rechnet die Baseline und rechnet die
+Modellstichprobe mit den personengewichteten Hochrechnungsgewichten auf die
+Gesamtbevölkerung hoch (FR-015). Die Anker-Tafel wird je Anker gegen die
+gewichteten Totale verglichen (FR-016, NFR-012).
 """
 
 from __future__ import annotations
@@ -13,9 +14,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 from time import perf_counter
-
-import numpy as np
-import numpy.typing as npt
 
 from steuerschweiz.bevoelkerung import (
     Bevoelkerung as GeneratorBevoelkerung,
@@ -25,14 +23,22 @@ from steuerschweiz.bevoelkerung import (
     erzeuge,
     lade_generator_daten,
 )
-from steuerschweiz.daten import AnkerDatei, Datenstand, lade_anker, lade_daten
+from steuerschweiz.daten import (
+    AnkerDatei,
+    Datenstand,
+    lade_anker,
+    lade_daten,
+    lade_kalibrierung,
+)
+from steuerschweiz.daten.schema import Kalibrierung
 from steuerschweiz.engine import Bericht as EngineBericht
 from steuerschweiz.engine import Szenario, Totale, simuliere
-from steuerschweiz.kalibrierung import AnkerAbgleich, gleiche_ab
+from steuerschweiz.kalibrierung import AnkerAbgleich, wende_an
 
 from .bericht import als_text
-from .jp import JpTotale, jp_totale
+from .jp import JpTotale
 from .kennzahlen import Bundesaggregate, Kennzahlen
+from .messung import messe
 
 
 @dataclass(frozen=True)
@@ -66,6 +72,8 @@ class Lauf:
     summe_pro_person: float
     differenz_dezile: float
     dauer_sekunden: float
+    kalibrierung: Kalibrierung | None = None
+    """Angewendete Kalibrierungsfaktoren; ``None`` = unkalibriert (FR-016(f))."""
 
     @property
     def total_aufkommen(self) -> float:
@@ -87,19 +95,6 @@ class Lauf:
         return als_text(self)
 
 
-def _dezilaufkommen(
-    engine_bericht: EngineBericht,
-    dezile: npt.NDArray[np.int64],
-    gewichte: npt.NDArray[np.float64],
-) -> tuple[float, ...]:
-    """Summe des Pro-Person-Aufkommens je Dezil (FR-023(a), FR-022)."""
-
-    haushalte = engine_bericht.haushalte
-    je_haushalt = haushalte.belastung
-    summen = np.bincount(dezile, weights=je_haushalt * gewichte, minlength=11)
-    return tuple(float(wert) for wert in summen[1:])
-
-
 def fuehre_aus(
     kanton: str,
     referenzjahr: int,
@@ -114,39 +109,30 @@ def fuehre_aus(
 
     datenstand = lade_daten(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
     generator_daten = lade_generator_daten(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
+    kalibrierung = lade_kalibrierung(kanton, referenzjahr, basis=basis, pflicht=False)
+    if kalibrierung is not None:
+        datenstand, generator_daten = wende_an(kalibrierung, datenstand, generator_daten)
     bevoelkerung = erzeuge(generator_daten, haushalte=haushalte, seed=seed)
     engine_eingabe = als_engine_eingabe(bevoelkerung)
     engine_bericht = simuliere(Szenario.baseline(), datenstand, engine_eingabe)
 
     anker = lade_anker(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
-    gewichte = bevoelkerung.haushalte.gewicht
-    totale = Totale.aus(
-        engine_bericht.haushalte,
-        gewichte,
-        verrechnungssteuer_satz=datenstand.verrechnungssteuer.satz_anteil,
-    )
-    jp = jp_totale(datenstand.jp_aufkommen, datenstand.steuerfuesse, datenstand.steuerfuesse)
-    bundesaggregate = Bundesaggregate.aus(datenstand.bundesaggregate)
-    kennzahlen = Kennzahlen(pro_person=totale, jp=jp, bund=bundesaggregate)
-    abgleich = gleiche_ab(anker, kennzahlen)
-
-    dezile = _dezilaufkommen(engine_bericht, bevoelkerung.haushalte.dezil, gewichte)
-    summe_pro_person = totale.belastung
-    differenz_dezile = summe_pro_person - float(sum(dezile))
+    messung = messe(datenstand, bevoelkerung, engine_bericht, anker)
 
     return Lauf(
         datenstand=datenstand,
         bevoelkerung=bevoelkerung,
         engine_bericht=engine_bericht,
-        totale=totale,
+        totale=messung.totale,
         roh_totale=engine_bericht.totale,
-        jp=jp,
-        bundesaggregate=bundesaggregate,
-        kennzahlen=kennzahlen,
+        jp=messung.jp,
+        bundesaggregate=messung.bundesaggregate,
+        kennzahlen=messung.kennzahlen,
         anker=anker,
-        abgleich=abgleich,
-        dezile=dezile,
-        summe_pro_person=summe_pro_person,
-        differenz_dezile=differenz_dezile,
+        abgleich=messung.abgleich,
+        dezile=messung.dezile,
+        summe_pro_person=messung.summe_pro_person,
+        differenz_dezile=messung.differenz_dezile,
         dauer_sekunden=perf_counter() - start,
+        kalibrierung=kalibrierung,
     )

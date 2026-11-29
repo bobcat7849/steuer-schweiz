@@ -63,9 +63,9 @@ Die ZH-Jahresrechnung 2025 ist **abgeschlossen und publiziert** (Überschuss
   (~0,6 Mrd) und Nach-/Rückträge (1'059 Mio; fakturierter Ertrag der laufenden
   Periode 4'847 Mio). Die statische Mikrosimulation ohne Quellensteuer-Verfahren
   erreicht diese Komponenten strukturell nicht; der permanente Struktur-Offset
-  (~25 % des Kantonsankers) ist über die Hebel-Kalibrierung aufzufangen oder
-  durch «laufende Periode»-Begleitwerte zu ergänzen. Hebel-Einsatz je Anker
-  dokumentieren (FR-016).
+  (~25 % des Kantonsankers) ist über die Hebel-Kalibrierung aufzufangen, durch
+  «laufende Periode»-Begleitwerte zu ergänzen oder als «Struktur-Offset (Hebel
+  erschöpft)» auszuweisen (A-024). Hebel-Einsatz je Anker dokumentieren (FR-016).
 - **gemeinde_np:** Nettoertrag des Rechnungsjahres; nicht mit dem konsolidierten
   Kantonsanker mischen.
 - **Sozialversicherungen:** Kein kombinierter SV-Anker. Die SVA Zürich ist eine

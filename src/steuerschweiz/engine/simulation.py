@@ -88,7 +88,7 @@ def _markierungen(datenstand: Datenstand, vermoegen_abgeleitet: bool) -> tuple[s
         markierungen.append(
             "MWST-Konsumquoten: Status "
             f"{datenstand.konsumquoten.status} — BFS-HABE-Proxy, "
-            "Satzgruppen-Skalierung folgt in #1.8 (A-006)"
+            "Satzgruppen-Skalierung ist mit #1.7 kalibriert (A-006)"
         )
     return tuple(markierungen)
 

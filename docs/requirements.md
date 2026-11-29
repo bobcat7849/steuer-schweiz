@@ -106,7 +106,7 @@ Eingabedaten sind öffentliche, aggregierte Statistiken: ESTV-Grunddaten (Gemein
 | **Übrige Bundesabgaben** | Sammelzeile aus Stempel-, Tabak- und Spielbankenabgabe. |
 | **Baseline** | Unveränderter Ausgangszustand (Tarife, Datenstand), gegen den Szenarien verglichen werden. |
 | **Kalibrierung** | Justieren des Modells auf bekannte reale Werte über Kalibrierungsfaktoren. |
-| **Toleranz** | Erlaubte Abweichung zwischen Modell-Baseline und realem Wert je Anker; ±5 % (NFR-012). |
+| **Toleranz** | Erlaubte Abweichung zwischen Modell-Baseline und realem Wert je Anker; ±5 % (NFR-012), Ausnahme Struktur-Offset (A-024). |
 | **Kalibrierungsanker** | Grösse, gegen die kalibriert wird (z. B. Kantonssteuer NP, MWST-Satzgruppe, JP-Gewinnsteuer), mit eigener Quelle und Toleranz. |
 | **Szenario** | Menge geänderter Tarifstufen und Steuerfüsse, die auf die Baseline angewendet wird. |
 | **Referenzjahr** | Steuerperiode, deren Recht und Parameter gelten. |
@@ -180,7 +180,7 @@ Als Nutzer will ich das gesamte Aufkommen aus der synthetischen Bevölkerung ber
   - (c) Bundesaggregate sind je Abgabeart definiert: Mineralölsteuer inkl. LSVA, Zölle und übrige Bundesabgaben (ESTV/EZV-Statistik, Jahresrechnung Bund)
   - (d) NP-Anker, JP-Anker und Bundesaggregate sind getrennt; gemischte Aggregate sind kein zulässiger Anker
   - (e) Jeder Anker trägt eine eigene Quellenangabe
-  - (f) Das Kalibrierungsverfahren iteriert die Kalibrierungsfaktoren in 1-%-Schritten, bis jeder Anker innerhalb der Toleranz liegt
+  - (f) Das Kalibrierungsverfahren iteriert die Kalibrierungsfaktoren in 1-%-Schritten (multiplikativ: Faktor 1,01^n je Schritt, voll im Protokoll), bis jeder Anker innerhalb der Toleranz liegt
   - (g) Fehlt ein Anker, nennt der Bericht die Lücke
 - **FR-017**: Das System MUSS das Aufkommen dem Empfänger zuordnen: Bund, Kanton, Gemeinde, Sozialwerk oder Versicherer.
 - **FR-018**: Das System MUSS die Annahme zur Steuerinzidenz je Abgabeart ausweisen, insbesondere die vollständige Überwälzung der MWST auf den Konsumenten.
@@ -257,7 +257,7 @@ Als Nutzer will ich Tarife und Steuerfüsse in einer Weboberfläche ändern und 
 - **NFR-009**: Die Berechnung MUSS ohne Netzwerkzugriff lauffähig sein.
 - **NFR-010**: Ein zweiter Kanton MUSS allein mit Datendateien verarbeitet werden; der Nachweis erfolgt mit einem Testkanton, der ohne Änderung der Berechnungslogik durchläuft.
 - **NFR-011**: Ein Szenario MUSS in höchstens fünf Bedienschritten angelegt und gestartet werden können; der Vergleich liegt in einem Bericht vor.
-- **NFR-012**: Jeder Kalibrierungsanker, einschliesslich jeder MWST-Satzgruppe, jedes JP-Ankers und jedes Bundesaggregats, weicht höchstens ±5 % von seiner offiziellen Vergleichsgrösse ab; die Grenze gilt je Anker, nicht global (Q2).
+- **NFR-012**: Jeder Kalibrierungsanker, einschliesslich jeder MWST-Satzgruppe, jedes JP-Ankers und jedes Bundesaggregats, weicht höchstens ±5 % von seiner offiziellen Vergleichsgrösse ab; die Grenze gilt je Anker, nicht global (Q2). Anker, die Posten enthalten, die das Modell strukturell nicht erzeugen kann (A-024), gelten mit ausgewiesenem Struktur-Offset als erfüllt.
 - **NFR-013**: Nach einer Parameteränderung aktualisiert die Oberfläche den Vergleich innert höchstens 5 Sekunden auf der Referenzhardware, ohne die synthetische Bevölkerung neu zu erzeugen (Q13; verbindlich).
 
 ## 6. Constraints
@@ -298,6 +298,7 @@ Als Nutzer will ich Tarife und Steuerfüsse in einer Weboberfläche ändern und 
 - **A-021**: ESTV-Gemeinde-Reineinkommen fehlen für 2025; die Gemeinde-Einkommenskorrelation läuft über einen dokumentierten Platzhalter (Steuerfuss-Rang). Der Platzhalter ist die Zwischenlösung; FR-009(a) bleibt bestehen. Proxy-CSV aus der ESTV-Steuerstatistik 2023 ist der A-Block-konforme Ersetzungsweg (passt zur Proxy-Politik, FR-027). (Review 2026-11-29)
 - **A-022**: Die Einkommens-Split-Regel des Bevölkerungs-Adapters ist: 1 Erwachsener: 100 %; genau eine erwerbstätige Person: 100 % auf sie; zwei Erwerbstätige: 60/40. Ersetzung durch BFS-Erwerbseinkommensdaten als Folgelast. (Konsistenz-Review 2026-11-29, Nutzerentscheid)
 - **A-023**: Der Einkommenssteuerfuss (Kanton bzw. Gemeinde) ist der gemeinsame JP-Fuss für die Gewinn- und die Kapitalsteuer; eine reine Vermögenssteuerfuss-Änderung ändert das JP-Aufkommen nicht. (Review 2026-11-29, Nutzerentscheid)
+- **A-024**: Die Anker kanton_np und gemeinde_np sind strukturell nicht vollständig erreichbar: der konsolidierte Anker enthält Quellensteuern (~0,6 Mrd) und Nach-/Rückträge (1'059 Mio), die eine statische Mikrosimulation ohne Quellensteuer-Verfahren nie erzeugt (fakturierter Ertrag der laufenden Periode: 4'847 Mio). Der Abweichungs-Status "Struktur-Offset (Hebel erschöpft)" gilt als erfüllender Ausweis im Sinne von FR-016(g). (Kalibrierungs-Review 2026-11-29, Nutzerentscheid)
 
 ### 7.2 Randfälle
 
@@ -361,5 +362,7 @@ Referenzjahr-Politik: 2025 für ESTV-Grunddaten und ZH-Jahresrechnung; Proxy-Jah
 Review 2026-11-29: E-003 durch die Stufen-Semantik überholt; A-018 bis A-021 als dokumentierte Annahmen ergänzt (unabhängige Haushaltstyp-/Dezil-Ziehung, Selbstständigen-AHV 10,6 %, Zivilstand ledig/verheiratet, Gemeinde-Einkommens-Platzhalter).
 
 A-023 aufgenommen (präzisiert A-017; Review 2026-11-29, Nutzerentscheid): gemeinsamer JP-Fuss für Gewinn- und Kapitalsteuer; eine reine Vermögenssteuerfuss-Änderung lässt das JP-Aufkommen unverändert. Grundlage: Ticket-#1.6-Umsetzung und Review.
+
+A-024: Struktur-Offset als Dauerausnahme anerkannt; Hebelmenge (Verteilungsmittel-Skalierung + drei Satzgruppen-Faktoren A-006) als endgültig freigegeben — OD-04 geschlossen; 1-%-Schritte multiplikativ interpretiert. (2026-11-29, Nutzerentscheid)
 
 Keine offenen Fragen.

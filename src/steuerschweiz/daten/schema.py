@@ -670,3 +670,100 @@ class Datenstand(Streng):
         """Bundestarife aus der Tarifdatei, ohne zweite Quelle (FR-002(c))."""
 
         return self.tarife.bundestarife
+
+
+HebelId = Literal[
+    "einkommensverteilung",
+    "konsumquote_normal",
+    "konsumquote_reduktion",
+    "konsumquote_sonder",
+]
+
+KALIBRIERUNGSHEBEL: tuple[HebelId, ...] = (
+    "einkommensverteilung",
+    "konsumquote_normal",
+    "konsumquote_reduktion",
+    "konsumquote_sonder",
+)
+"""Das nutzerfreigegebene Faktor-Set (OD-04-Entscheid 2026-11-29, A-024).
+
+Nur Modell-Inputs, nie ein Anker-Multiplikator; 1-%-Schritte sind multiplikativ.
+"""
+
+
+class Hebel(Streng):
+    """Ein Kalibrierungshebel mit Quelle und Anker-Bezug (FR-016(f)).
+
+    ``anker`` sind die Zielanker der Iteration; ``mitbewegte_anker`` sind
+    Anker, die derselbe Hebel ebenfalls verändert, ohne Ziel zu sein (die
+    Struktur-Offset-Anker). ``start`` und ``wert`` sind die Grenzen der
+    Iteration, damit ein Lauf ohne Kalibrierung auf ``start`` beginnt.
+    """
+
+    id: HebelId
+    quelle: str = Field(min_length=1)
+    anker: tuple[str, ...] = Field(min_length=1)
+    mitbewegte_anker: tuple[str, ...] = ()
+    start: Skalierungsfaktor
+    wert: Skalierungsfaktor
+    schritte: int = Field(ge=0)
+    bemerkung: str = ""
+
+
+class Protokollzeile(Streng):
+    """Eine ausgewertete Faktorstufe der Iteration (FR-016(f)).
+
+    ``abweichungen`` nennt je Anker die relative Abweichung als Anteil
+    (0.05 = 5 %). Die erste Zeile je Hebel ist der Startwert.
+    """
+
+    schritt: int = Field(ge=0)
+    hebel: HebelId
+    faktor: Skalierungsfaktor
+    abweichungen: dict[str, float]
+
+
+class Ankerbefund(Streng):
+    """Endzustand eines Ankers mit Begründung (FR-016(g), NFR-012).
+
+    ``abweichung`` ist bei Lücken und kommenden Posten ``None``; der Befund
+    hält die Lücke bzw. den Struktur-Offset im Klartext fest.
+    """
+
+    anker: str = Field(min_length=1)
+    abweichung: float | None = None
+    bemerkung: str = ""
+
+
+class Kalibrierung(KantonsDatei):
+    """Kalibrierungsfaktoren und Iterationsprotokoll eines Kantons (FR-016)."""
+
+    verfahren: str = Field(min_length=1)
+    dauer_sekunden: float = Field(ge=0)
+    hebel: tuple[Hebel, ...]
+    protokoll: tuple[Protokollzeile, ...]
+    befund: tuple[Ankerbefund, ...]
+
+    @model_validator(mode="after")
+    def _faktorenset(self) -> Kalibrierung:
+        ids = [hebel.id for hebel in self.hebel]
+        if len(ids) != len(set(ids)):
+            raise ValueError("Hebel-ID kommt mehrfach vor")
+        if set(ids) != set(KALIBRIERUNGSHEBEL):
+            fehlend = sorted(set(KALIBRIERUNGSHEBEL) - set(ids))
+            unbekannt = sorted(set(ids) - set(KALIBRIERUNGSHEBEL))
+            raise ValueError(
+                f"Hebel-Set unvollständig: fehlend {fehlend}, unbekannt {unbekannt} "
+                "(OD-04/A-024: nur Modell-Inputs)"
+            )
+        return self
+
+    def faktor(self, hebel: HebelId) -> float:
+        """Endwert eines Hebels; jeder Hebel kommt genau einmal vor."""
+
+        return next(eintrag.wert for eintrag in self.hebel if eintrag.id == hebel)
+
+    def faktoren(self) -> dict[str, float]:
+        """Alle Endwerte als Zuordnung für die Datenanwendung."""
+
+        return {eintrag.id: eintrag.wert for eintrag in self.hebel}

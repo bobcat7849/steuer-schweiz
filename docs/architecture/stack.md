@@ -1,7 +1,7 @@
 # Stack — Steuerbelastung und Steueraufkommen Schweiz
 
 **Für den Agenten:** vor Codearbeit lesen. Record der technischen Schichten (AI Unified Process); Befehle unten.
-**Status:** Verbindlich (freigegeben durch den Nutzer, 2026-11-29). Architektur-Entscheide: ADR-001 (Stack), ADR-002 (Live-Performance), beide Accepted. OD-02, OD-03 und OD-05 entschieden; OD-04 wartet auf Nutzerentscheid. Die Fach-Entscheide Q1–Q15 samt Prototyp-Korrekturen stehen verbindlich in `docs/requirements.md` Abschnitt 9 und werden hier nicht erneut begründet.
+**Status:** Verbindlich (freigegeben durch den Nutzer, 2026-11-29). Architektur-Entscheide: ADR-001 (Stack), ADR-002 (Live-Performance), beide Accepted. OD-02, OD-03, OD-04 und OD-05 entschieden. Die Fach-Entscheide Q1–Q15 samt Prototyp-Korrekturen stehen verbindlich in `docs/requirements.md` Abschnitt 9 und werden hier nicht erneut begründet.
 **Pilot:** Kanton Zürich mit allen Gemeinden (C-001). **Referenzjahr:** 2025; Proxy-Jahre je Quelle dokumentiert (`docs/datenquellen-2025.md`).
 **Stand:** 2026-11-29
 
@@ -25,10 +25,10 @@
 
 | Fachschicht                  | Technologie-Entscheid                                                                                          | Ort                        |
 |------------------------------|-----------------------------------------------------------------------------------------------------------------|-----------------------------|
-| Datenimport                  | pydantic-Schemas und Laden aller Dateiarten in `steuerschweiz.daten` (zwölf je Kanton/Jahr, zuzüglich `data/projekt.yaml`); YAML (Parameter) und CSV (Verteilungen, Tabellen); Validierung mit Abbruch, Quelle/Referenzjahr/Proxy-Jahr/Stand je Datei; `uv run validate` prüft alle | `steuerschweiz.daten`       |
+| Datenimport                  | pydantic-Schemas und Laden aller Dateiarten in `steuerschweiz.daten` (dreizehn je Kanton/Jahr, zuzüglich `data/projekt.yaml`); YAML (Parameter) und CSV (Verteilungen, Tabellen); Validierung mit Abbruch, Quelle/Referenzjahr/Proxy-Jahr/Stand je Datei; `uv run validate` prüft alle | `steuerschweiz.daten`       |
 | Bevölkerungsgenerator        | Numpy, geseedeter Generator (NFR-002); Lognormal je Dezil, Spitzenschwanz, korrelierte Gemeindezuteilung          | `steuerschweiz.bevoelkerung` |
 | Steuer-/Simulations-Engine   | reine Funktionsschicht: `simuliere(szenario, datenstand, bevoelkerung)` — kein Parameter-Objekt, kein IO; DOM-frei, vektorisiert (im Prototyp als reines Modul bewiesen) | `steuerschweiz.engine`      |
-| Kalibrierung                 | eigener Modulschritt: Engine-Läufe gegen die Anker-Tafel, Faktor-Iteration in 1-%-Schritten (FR-016(f), NFR-012) | `steuerschweiz.kalibrierung` |
+| Kalibrierung                 | eigener Modulschritt: Engine-Läufe gegen die Anker-Tafel, Faktor-Iteration in 1-%-Schritten multiplikativ (FR-016(f), NFR-012) | `steuerschweiz.kalibrierung` |
 | Szenario-/Metrik-Aggregation | Numpy/pandas-Aggregation, Bericht als Markdown, Szenarien als Dateien versioniert                               | `steuerschweiz.aggregation`  |
 | Weboberfläche                | FastAPI + statisches Frontend als Schale über der Engine (SVG-Stufenkurve mit ziehbaren Punkten, Prototyp-erprobt) | `steuerschweiz.web`         |
 
@@ -48,20 +48,20 @@
 steuer-schweiz/
 ├── data/                          versionierte Eingabedateien (committet), je Datei quelle/referenzjahr/stand (FR-027)
 │   ├── projekt.yaml               Projektkonfiguration: Kanton und Referenzjahr (OD-03, FR-030)
-│   ├── zh/<referenzjahr>/         zwölf Dateiarten: tarife.yaml (inkl. Bundestarife), steuerfuesse.yaml
+│   ├── zh/<referenzjahr>/         dreizehn Dateiarten: tarife.yaml (inkl. Bundestarife), steuerfuesse.yaml
 │   │                              (Kantons-/Gemeindesteuerfüsse), abzuege.yaml, verteilung_einkommen.csv,
 │   │                              konsumquoten.csv, gemeinden_erwartet.csv, sozialabgaben.yaml,
 │   │                              vermoegenstarif.yaml, verteilung_vermoegen.csv,
 │   │                              verteilung_uebrige_einkuenfte.csv (A-011), verrechnungssteuer.yaml,
-│   │                              bevoelkerung.yaml; Anker, JP-Basiswerte, Bundesaggregate folgen mit #1.4–#1.7
-│   ├── zh/kalibrierung/           Kalibrierungsfaktoren (Erzeugnis der Kalibrierung, Teil des Datenstands)
+│   │                              bevoelkerung.yaml, kalibrierung.yaml (jahr-spezifische Faktoren);
+│   │                              Anker, JP-Basiswerte, Bundesaggregate folgen mit #1.4–#1.7
 │   └── <testkanton>/…             NFR-010/FR-028: zweiter Kanton allein mit Dateien
 ├── src/steuerschweiz/
 │   ├── daten/        FR-025–FR-030: Schemas, Lader, Quellen-Abgleich der Tarife, Pflichtwert-Abbruch, Datenstand
 │   ├── bevoelkerung/ FR-009–FR-013: Generator mit Seed, Spitzenschwanz, korrelierte Gemeindezuteilung,
 │   │                             Soll/Ist-Validierungsbericht, Baseline-Dezilgrenzen (FR-022, dezile.py)
 │   ├── engine/       FR-001–FR-008: reine Rechenkern-Funktionen (vektorisiert, ohne IO)
-│   ├── kalibrierung/ FR-016, NFR-012: Anker-Abgleich, Iteration in 1-%-Schritten
+│   ├── kalibrierung/ FR-016, NFR-012: Anker-Abgleich, Iteration in 1-%-Schritten multiplikativ
 │   ├── aggregation/  FR-014–FR-024, FR-033, FR-034: Aufkommen je Ebene/Art/Empfänger, Dezile,
 │   │                             JP-Block, Bundesaggregate, Szenarien, Bericht
 │   ├── web/          FR-031: FastAPI-App (api.py) und static/ (HTML/JS/SVG)
@@ -82,7 +82,7 @@ steuer-schweiz/
 | `dezilAufkommen`: nur pro-Person-Anteile, eine Quelle für zwei Panels                 | `aggregation.aufkommen` |
 | `kennzahlen`: NP/JP/Bundesaggregate getrennt, `totalProPerson` vs. `totalAggregat`   | `aggregation.kennzahlen` |
 | `jpAufkommen`: Skalierung mit dem Steuerfuss, Basis konstant (A-017)                 | `aggregation.jp`       |
-| Anker-Tafel (je Ebene/Steuerart, Abweichung, ±5 %)                                  | `kalibrierung.anker`  |
+| Anker-Tafel (je Ebene/Steuerart, Abweichung, ±5 %; Struktur-Offset A-024)                                  | `kalibrierung.anker`  |
 | SVG-Stufenkurve, ziehbare Punkte, erste Grenze fest 0, Klemmung (Monotoniewarnung nicht übernommen) | `web/static`           |
 
 Neu gegenüber dem Prototyp: Vermögenssteuer (Q9), Erwerbsstatus (FR-004(c)), Alter, korrelierte Gemeindezuteilung (FR-009(a), im Prototyp noch unabhängig), Kalibrierungs-Iteration (FR-016(f)), Import aus Dateien statt Codekonstanten (FR-025), CLI-Läufe und Szenario-Versionierung.
@@ -91,7 +91,7 @@ Neu gegenüber dem Prototyp: Vermögenssteuer (Q9), Erwerbsstatus (FR-004(c)), A
 
 1. **Import (offline):** `data/` → Schema- und Quellenprüfung, Abbruch bei Fehler oder fehlendem Pflichtwert (FR-026, FR-029) → Datenstand (FR-027, FR-030). Kein Netz zur Laufzeit (NFR-009).
 2. **Bevölkerung:** Verteilungen + Seed → Generator → Adapter: Einkommens-Split je Erwachsenem (dokumentierte Annahme) und übrige Einkünfte als eigener Kanal — steuerlich gezählt, nicht beitragspflichtig (A-011) → Engine-`Bevoelkerung` → Soll/Ist-Validierungsbericht (FR-013), Baseline-Dezilgrenzen fixiert (FR-022, `bevoelkerung.dezile`). Deterministisch (FR-010, NFR-002); kein Cache im Code, Format offen (OD-08).
-3. **Baseline und Kalibrierung:** Engine-Lauf → Abgleich je Anker gegen die Tafel (NFR-012, ±5 % je Anker) → Faktor-Iteration in 1-%-Schritten (FR-016(f)) → Faktoren nach `data/zh/kalibrierung/` → finaler Basislauf, vollständig in höchstens fünf Minuten (NFR-003).
+3. **Baseline und Kalibrierung:** Engine-Lauf → Abgleich je Anker gegen die Tafel (NFR-012, ±5 % je Anker; Struktur-Offset-Ausnahme A-024) → Faktor-Iteration in 1-%-Schritten multiplikativ (FR-016(f)) → Faktoren nach `data/<kanton>/<referenzjahr>/kalibrierung.yaml` → finaler Basislauf, vollständig in höchstens fünf Minuten (NFR-003).
 4. **Szenario:** Szenario-Kopie des Datenstands; ausschliesslich Tarifstufen des einfachen Kantonstarifs und Steuerfüsse sind änderbar (FR-019) → Engine-Lauf auf derselben Bevölkerung und denselben Dezilgrenzen (FR-020, FR-022) → drei Metriken (FR-023) → versioniertes Ergebnis und Bericht (FR-021, NFR-004–NFR-007).
 5. **Web (Schale):** Beim Start lädt die App Bevölkerung und Baseline einmal in den Speicher. Jede Änderung → `POST /api/rechne` → exakt dieselbe Engine-Funktion wie im CLI (FR-032 by construction) → Metriken-JSON → Panels aktualisieren sich ohne manuellen Neuaufruf (FR-031(a)). Budget-Abschätzung ca. 0.2–0.5 s pro Lauf, gut unter NFR-013 (5 s); Begründung und Messpflicht in ADR-002.
 
@@ -118,6 +118,7 @@ Tarifstufen werden ohne Monotonieprüfung übernommen; der Lauf rechnet weiter (
 | Lint und Format    | `uv run ruff check` · `uv run ruff format --check` |
 | Typen              | `uv run pyright` |
 | Voller Szenario-Lauf mit Anker-Tafel | `uv run simuliere --kanton zh [--jahr JJJJ] [--seed N] [--haushalte K]` · Alias: `uv run steuerschweiz lauf` (dieselben Optionen) |
+| Kalibrierung der Anker iterieren (1-%-Schritte, Protokoll in kalibrierung.yaml) | `uv run kalibriere --kanton zh [--jahr JJJJ]` |
 | Szenario-Lauf      | `uv run steuerschweiz szenario --kanton zh --datei <szenario.yaml>` |
 | Live-App           | `uv run steuerschweiz web --kanton zh` |
 
@@ -138,7 +139,7 @@ Nicht entschieden, ausser wo ein Entscheid vermerkt ist; jede Antwort wird ADR-U
 | OD-01 | Performance-Strategie Live-Rekalkulation bei ~700'000 Haushalten | ADR-002 schlägt den vollen vektorisierten Lauf vor (Abschätzung 0.2–0.5 s). Offen: der Messwert auf der Referenzhardware (4 Kerne, 16 GB); falls über 1 s: erst float32/Chunking; erst zuletzt eine reduzierte Stichprobe nur für die Oberfläche — sie wäre ein zweites Oracle gegen FR-032 und braucht einen ausdrücklichen Nutzerentscheid. |
 | OD-02 | ESTV-Import-Pfad | **Entschieden (2026-11-29):** ESTV-Grunddaten-Export (Grunddaten-Modul des ESTV-Steuerrechners); Rohdaten werden nicht unverändert weiterveröffentlicht (C-009). Wie der Export eingelesen wird — JSON-Endpunkte oder kuratierte Dateien — ist Implementation-Detail von Ticket #2, keine offene Designfrage. Die Laufzeit bleibt offline (NFR-009). |
 | OD-03 | Referenzjahr (Q8) | **Entschieden (2026-11-29):** Referenzjahr 2025 für ESTV-Grunddaten und ZH-Jahresrechnung. Quellen ohne 2025-Publikation laufen als markierte Proxy-Jahre (u. a. BFS SILC 2024, BFS-HABE 2023, ESTV-MWST 2024, ESTV-Steuerstatistik-Detail 2023); Quelle und Proxy-Jahr je Datendatei (FR-027), Details in `docs/datenquellen-2025.md`; Ersetzung bei Erscheinen der 2025er-Publikation. |
-| OD-04 | Kalibrierungs-Workflow und -Hebel | **Vorbefüllt, wartet auf Nutzerentscheid:** Workflow als wiederholbares Werkzeug (CLI-Schritt `kalibriere`, Teil des Basislaufs — umgesetzt in Ticket #8). Hebel-Vorschlag zur Freigabe: Kalibrierung greift ausschliesslich an Modell-Inputs an — MWST-Satzgruppen-Skalierungsfaktoren (A-006) sowie Einkommensverteilungs- und Konsumquoten-Parameter; nie ein direkter Multiplikator auf ein Anker-Aufkommen (keine Kalibrierung per Konstruktion). Ausstehender Nutzerentscheid: die endgültige Hebelmenge, da jede Wahl auf die Verteilungsmetriken wirkt. |
+| OD-04 | Kalibrierungs-Workflow und -Hebel | **Entschieden (2026-11-29, Nutzerentscheid):** Workflow als wiederholbares Werkzeug (CLI-Schritt `kalibriere`, Teil des Basislaufs — umgesetzt in Ticket #8). Hebelmenge endgültig freigegeben: Verteilungsmittel-Skalierung + drei Satzgruppen-Faktoren (A-006); kein direkter Multiplikator auf ein Anker-Aufkommen. 1-%-Schritte multiplikativ (FR-016(f)). Anker mit strukturellem Offset gelten mit Ausweis als erfüllt (A-024). |
 | OD-05 | Verheiratetentarif (A-016) | **Entschieden (2026-11-29, Datenbefund):** Der ESTV-Export liefert einen expliziten ZH-Verheirateten-Tarif (eigene Stufentabelle, kein Splitting). Das Modell rechnet mit dem expliziten Verheirateten-Tarif aus der Datendatei; ein Splitting-Faktor existiert nicht. |
 | OD-06 | E2E-Umfang | Vorschlag «Use cases and test cases» (Browser-Test für UC-08; TC-* folgen). Zu bestätigen. |
 | OD-07 | Frontend-Anteil | Vorschlag: statisches HTML/JS/SVG ohne Build-Schritt (Prototyp-erprobt). Alternative: HTMX oder ein kleines Framework, falls gewünscht. |

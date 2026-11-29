@@ -24,6 +24,7 @@ from .schema import (
     Datenstand,
     GemeindenErwartetDatei,
     JpAufkommenDatei,
+    Kalibrierung,
     KantonsDatei,
     KonsumquotenDatei,
     Projektkonfiguration,
@@ -337,6 +338,43 @@ def lade_anker(
     if fehler:
         raise Datenfehler(fehler)
     return _erwartet(anker, pfad.as_posix())
+
+
+def kalibrierung_pfad(kanton: str, referenzjahr: int, basis: Path | str = Path("data")) -> Path:
+    """Ablage der Kalibrierungsfaktoren eines Kantons und Referenzjahrs."""
+
+    return Path(basis) / kanton.lower() / str(referenzjahr) / "kalibrierung.yaml"
+
+
+def lade_kalibrierung(
+    kanton: str,
+    referenzjahr: int,
+    basis: Path | str = Path("data"),
+    *,
+    pflicht: bool = False,
+) -> Kalibrierung | None:
+    """Liest die Kalibrierungsfaktoren; ``None`` heisst "nicht kalibriert".
+
+    Die Datei ist optional: fehlt sie, rechnet der Lauf mit den Startwerten des
+    Faktoren-Sets (FR-029: kein Ersatzwert, aber eine zulässige Abwesenheit).
+    """
+
+    pfad = kalibrierung_pfad(kanton, referenzjahr, basis)
+    kalibrierung, fehler = lade_yaml(pfad, Kalibrierung, pflicht=pflicht)
+    if kalibrierung is not None:
+        fehler.extend(pruefe_kopf(pfad.as_posix(), kalibrierung, kanton, referenzjahr))
+    if fehler:
+        raise Datenfehler(fehler)
+    return kalibrierung
+
+
+def schreibe_kalibrierung(pfad: Path, kalibrierung: Kalibrierung) -> None:
+    """Schreibt die Faktoren deterministisch als YAML (Erzeugnis der Kalibrierung)."""
+
+    pfad.parent.mkdir(parents=True, exist_ok=True)
+    inhalt = kalibrierung.model_dump(mode="json")
+    text = yaml.safe_dump(inhalt, sort_keys=False, allow_unicode=True)
+    pfad.write_text(text, encoding="utf-8")
 
 
 def lade_daten(
