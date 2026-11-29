@@ -6,6 +6,9 @@ status: verbindlich
 kanton: TK
 seed: 42
 haushalte: 4000
+# Schwelle der Gewinner-/Verlierer-Metrik (FR-023(c)); fachlicher Wert aus der
+# Datendatei (FR-025), Annahme mit Quelle «Review #1.8».
+gewinn_schwelle_chf: 1.0
 hochrechnung:
   personen: 1000000
 haushaltstypen:

@@ -14,6 +14,7 @@ import numpy.typing as npt
 
 from steuerschweiz.bevoelkerung import Bevoelkerung as GeneratorBevoelkerung
 from steuerschweiz.daten import AnkerDatei, Datenstand
+from steuerschweiz.daten.schema import SteuerfuesseDatei
 from steuerschweiz.engine import Bericht as EngineBericht
 from steuerschweiz.engine import Totale
 from steuerschweiz.kalibrierung.anker import AnkerAbgleich, gleiche_ab
@@ -54,8 +55,15 @@ def messe(
     bevoelkerung: GeneratorBevoelkerung,
     engine_bericht: EngineBericht,
     anker: AnkerDatei,
+    *,
+    szenario_steuerfuesse: SteuerfuesseDatei | None = None,
 ) -> Messung:
-    """Rechnet die hochgerechneten Totale und vergleicht sie mit der Anker-Tafel."""
+    """Rechnet die hochgerechneten Totale und vergleicht sie mit der Anker-Tafel.
+
+    ``szenario_steuerfuesse`` skaliert den JP-Aggregatblock im Szenario mit den
+    geänderten Füssen (A-017); ohne Angabe rechnet der Block unverändert
+    (Baseline, FR-032).
+    """
 
     gewichte = bevoelkerung.haushalte.gewicht
     totale = Totale.aus(
@@ -63,7 +71,8 @@ def messe(
         gewichte,
         verrechnungssteuer_satz=datenstand.verrechnungssteuer.satz_anteil,
     )
-    jp = jp_totale(datenstand.jp_aufkommen, datenstand.steuerfuesse, datenstand.steuerfuesse)
+    fuesse = datenstand.steuerfuesse if szenario_steuerfuesse is None else szenario_steuerfuesse
+    jp = jp_totale(datenstand.jp_aufkommen, datenstand.steuerfuesse, fuesse)
     bundesaggregate = Bundesaggregate.aus(datenstand.bundesaggregate)
     kennzahlen = Kennzahlen(pro_person=totale, jp=jp, bund=bundesaggregate)
     dezile = dezilaufkommen(engine_bericht, bevoelkerung.haushalte.dezil, gewichte)

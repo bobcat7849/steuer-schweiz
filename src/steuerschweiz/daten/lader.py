@@ -12,6 +12,7 @@ Positionen und ohne eigene Kopie der Maschinerie.
 from __future__ import annotations
 
 import csv
+from collections.abc import Mapping
 from pathlib import Path
 
 import yaml
@@ -31,6 +32,8 @@ from .schema import (
     Quellenangabe,
     SozialabgabenDatei,
     SteuerfuesseDatei,
+    SzenarioDatei,
+    SzenarioVorgabe,
     TarifDatei,
     VermoegenstarifDatei,
     VermoegensverteilungDatei,
@@ -374,6 +377,125 @@ def schreibe_kalibrierung(pfad: Path, kalibrierung: Kalibrierung) -> None:
     pfad.parent.mkdir(parents=True, exist_ok=True)
     inhalt = kalibrierung.model_dump(mode="json")
     text = yaml.safe_dump(inhalt, sort_keys=False, allow_unicode=True)
+    pfad.write_text(text, encoding="utf-8")
+
+
+def szenario_pfad(
+    kanton: str,
+    referenzjahr: int,
+    name: str,
+    basis: Path | str = Path("data"),
+    *,
+    szenarien: Path | str | None = None,
+) -> Path:
+    """Ablage eines Szenario-Artefakts (FR-021, NFR-004)."""
+
+    ordner = (
+        Path(szenarien)
+        if szenarien is not None
+        else Path(basis) / kanton.lower() / str(referenzjahr) / "szenarien"
+    )
+    return ordner / f"{name}.yaml"
+
+
+def lade_szenario_vorgabe(pfad: Path | str) -> SzenarioVorgabe:
+    """Liest die Änderungsvorlage eines Szenarios (nur FR-019-Felder)."""
+
+    pfad = Path(pfad)
+    vorgabe, fehler = lade_yaml(pfad, SzenarioVorgabe)
+    if fehler:
+        raise Datenfehler(fehler)
+    return _erwartet(vorgabe, pfad.as_posix())
+
+
+def lade_szenario(
+    kanton: str,
+    referenzjahr: int,
+    name: str,
+    basis: Path | str = Path("data"),
+    *,
+    szenarien: Path | str | None = None,
+) -> SzenarioDatei:
+    """Lädt ein gespeichertes Szenario-Artefakt und prüft sein Kopf-Feld."""
+
+    pfad = szenario_pfad(kanton, referenzjahr, name, basis, szenarien=szenarien)
+    szenario, fehler = lade_yaml(pfad, SzenarioDatei)
+    if szenario is not None:
+        if szenario.name != name:
+            fehler.append(
+                Dateifehler(
+                    datei=pfad.as_posix(),
+                    position="name",
+                    meldung=f"Datei nennt Szenario {szenario.name}, erwartet {name}",
+                )
+            )
+        if szenario.kanton != kanton:
+            fehler.append(
+                Dateifehler(
+                    datei=pfad.as_posix(),
+                    position="kanton",
+                    meldung=f"Datei nennt Kanton {szenario.kanton}, erwartet {kanton}",
+                )
+            )
+        if szenario.referenzjahr != referenzjahr:
+            fehler.append(
+                Dateifehler(
+                    datei=pfad.as_posix(),
+                    position="referenzjahr",
+                    meldung=(
+                        f"Datei nennt Referenzjahr {szenario.referenzjahr}, erwartet {referenzjahr}"
+                    ),
+                )
+            )
+    if fehler:
+        raise Datenfehler(fehler)
+    return _erwartet(szenario, pfad.as_posix())
+
+
+SZENARIO_FELDER: tuple[str, ...] = (
+    "name",
+    "kanton",
+    "referenzjahr",
+    "beschreibung",
+    "erstellt_am",
+    "version",
+    "parameter_hash",
+    "datenstand_hash",
+    "seed",
+    "anzahl_haushalte",
+    "kalibrierung",
+    "tarife",
+    "kantonssteuerfuss",
+    "gemeindesteuerfuesse",
+)
+"""Feldreihenfolge des Szenario-Artefakts; eine Quelle für Schreiben und Test."""
+
+
+def _ordne_szenario(inhalt: Mapping[str, object]) -> dict[str, object]:
+    """Ordnet die Artefaktfelder und bricht bei fehlenden oder fremden Feldern ab."""
+
+    fehlend = [feld for feld in SZENARIO_FELDER if feld not in inhalt]
+    unbekannt = sorted(set(inhalt) - set(SZENARIO_FELDER))
+    if fehlend or unbekannt:
+        raise ValueError(
+            f"Szenario-Datei: fehlende Felder {fehlend}, unbekannte Felder {unbekannt}"
+        )
+    return {feld: inhalt[feld] for feld in SZENARIO_FELDER}
+
+
+def schreibe_szenario(pfad: Path | str, szenario: SzenarioDatei) -> None:
+    """Schreibt ein Szenario-Artefakt deterministisch als YAML (FR-021).
+
+    Die Metadaten stehen zuerst, die Änderungen danach; das ist lesbarer und
+    macht den Datenstand im Kopf der Datei sichtbar (NFR-004). Fehlt ein Feld
+    der festen Reihenfolge oder kommt ein fremdes Feld hinzu, bricht das
+    Schreiben ab (kein stilles Weglassen).
+    """
+
+    pfad = Path(pfad)
+    pfad.parent.mkdir(parents=True, exist_ok=True)
+    geordnet = _ordne_szenario(szenario.model_dump(mode="json"))
+    text = yaml.safe_dump(geordnet, sort_keys=False, allow_unicode=True)
     pfad.write_text(text, encoding="utf-8")
 
 

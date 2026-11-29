@@ -1,0 +1,75 @@
+name: progression-2025
+kanton: ZH
+referenzjahr: 2025
+beschreibung: 'Progression: Grundtarif ab 58''000 auf 7.5 %, Einkommensfuss 95 %,
+  Vermögensfuss 98.0 %'
+erstellt_am: '2026-11-29T21:24:56.264521+01:00'
+version: 1
+parameter_hash: eaac75867a0da89da0dd228ab1786ea0ac607af321fb64feb0d2d1d114159451
+datenstand_hash: cafe448e192b12afd91833a57cc9d6261c308a1c880f351f2822fb667b4891f6
+seed: 20251129
+anzahl_haushalte: 700000
+kalibrierung: 4 Hebel, 166 Schritte, Stand 2026-11-29
+tarife:
+- name: Grundtarif
+  tarifart: grundtarif
+  stufen:
+  - ab: 0
+    satz: 0.0
+  - ab: 6900
+    satz: 2.0
+  - ab: 11800
+    satz: 3.0
+  - ab: 16600
+    satz: 4.0
+  - ab: 24500
+    satz: 5.0
+  - ab: 34100
+    satz: 6.0
+  - ab: 45100
+    satz: 7.0
+  - ab: 58000
+    satz: 7.5
+  - ab: 75400
+    satz: 9.0
+  - ab: 109000
+    satz: 10.0
+  - ab: 142200
+    satz: 11.0
+  - ab: 194900
+    satz: 12.0
+  - ab: 263300
+    satz: 13.0
+- name: Verheiratetentarif
+  tarifart: verheiratetentarif
+  stufen:
+  - ab: 0
+    satz: 0.0
+  - ab: 13900
+    satz: 2.0
+  - ab: 20200
+    satz: 3.0
+  - ab: 28200
+    satz: 4.0
+  - ab: 37900
+    satz: 5.0
+  - ab: 49000
+    satz: 6.0
+  - ab: 63300
+    satz: 7.0
+  - ab: 95100
+    satz: 8.0
+  - ab: 127000
+    satz: 9.0
+  - ab: 174900
+    satz: 10.0
+  - ab: 232100
+    satz: 11.0
+  - ab: 294200
+    satz: 12.0
+  - ab: 365800
+    satz: 13.0
+kantonssteuerfuss:
+  einkommen: 95.0
+  vermoegen: 98.0
+gemeindesteuerfuesse: []

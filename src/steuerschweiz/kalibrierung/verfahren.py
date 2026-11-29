@@ -463,7 +463,9 @@ def kalibriere(
         bevoelkerung=endbevoelkerung,
         engine_bericht=endbericht,
         messung=endmessung,
-        dauer_sekunden=dauer,
+        # Die Kalibrierungsdauer im Artefakt ist auf 0.1 s gerundet; die
+        # Gesamtdauer darf die gerundete Teildauer nicht unterschreiten.
+        dauer_sekunden=max(dauer, kalibrierung.dauer_sekunden),
     )
 
 

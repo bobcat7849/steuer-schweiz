@@ -21,7 +21,9 @@ validate = "steuerschweiz.daten.cli:main"
 bevoelkerung = "steuerschweiz.bevoelkerung.cli:main"
 simuliere = "steuerschweiz.cli:main"
 kalibriere = "steuerschweiz.kalibrierung.cli:main"
-steuerschweiz = "steuerschweiz.cli:main"
+szenario = "steuerschweiz.cli:szenario_main"
+bericht = "steuerschweiz.cli:bericht_main"
+steuerschweiz = "steuerschweiz.cli:dispatch"
 
 [build-system]
 requires = ["hatchling"]

@@ -119,7 +119,8 @@ Tarifstufen werden ohne Monotonieprüfung übernommen; der Lauf rechnet weiter (
 | Typen              | `uv run pyright` |
 | Voller Szenario-Lauf mit Anker-Tafel | `uv run simuliere --kanton zh [--jahr JJJJ] [--seed N] [--haushalte K]` · Alias: `uv run steuerschweiz lauf` (dieselben Optionen) |
 | Kalibrierung der Anker iterieren (1-%-Schritte, Protokoll in kalibrierung.yaml) | `uv run kalibriere --kanton zh [--jahr JJJJ]` |
-| Szenario-Lauf      | `uv run steuerschweiz szenario --kanton zh --datei <szenario.yaml>` |
+| Szenario anlegen, speichern, vergleichen | `uv run szenario --kanton zh --name <name> [--datei <vorlage.yaml>] [--tarifstufe grundtarif:58000:7.5] [--kantonssteuerfuss-einkommen 95] [--gemeindesteuerfuss 261:119:119] [--laden]` |
+| Markdown-Bericht (Baseline/Szenarien) | `uv run bericht [--kanton zh] [--szenario <name> [--szenario <name> …]]` |
 | Live-App           | `uv run steuerschweiz web --kanton zh` |
 
 ## Markers

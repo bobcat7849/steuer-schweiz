@@ -7,7 +7,7 @@ darf nicht stillschweigend zu einem Ersatzwert führen (FR-029).
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -26,6 +26,14 @@ Status = Literal["verbindlich", "platzhalter", "leer"]
 AnkerStatus = Literal["belegt", "luecke", "kommend"]
 AnkerKategorie = Literal["np", "jp", "bundesaggregat"]
 AnkerEbene = Literal["bund", "kanton", "gemeinde", "sozialwerk", "versicherer"]
+ANKER_EBENEN: tuple[AnkerEbene, ...] = (
+    "bund",
+    "kanton",
+    "gemeinde",
+    "sozialwerk",
+    "versicherer",
+)
+"""Kanonische Empfängerreihenfolge (FR-017); eine Quelle für Schema und Metriken."""
 JpEbene = Literal["kanton", "gemeinde"]
 JpAbgabeart = Literal["gewinn", "kapital"]
 Bundesabgabeart = Literal["mineraloelsteuer_lsva", "zoelle", "uebrige_bundesabgaben"]
@@ -149,6 +157,78 @@ class SteuerfuesseDatei(KantonsDatei):
         if len(set(namen)) != len(namen):
             raise ValueError("Gemeindename kommt mehrfach vor")
         return self
+
+
+class SzenarioGemeinde(Streng):
+    """Ein Gemeindesteuerfuss im Szenario (FR-019(a)).
+
+    Nur die BFS-Nummer und die beiden Füsse sind drehbar; der Name kommt aus
+    dem Baseline-Datenstand und ist deshalb kein Szenario-Feld.
+    """
+
+    bfs_id: int = Field(gt=0)
+    einkommen: float = Field(ge=0, allow_inf_nan=False)
+    vermoegen: float = Field(ge=0, allow_inf_nan=False)
+
+
+class SzenarioAenderung(Streng):
+    """Die FR-019-drehbaren Felder eines Szenarios.
+
+    Ausschliesslich Tarifstufen des einfachen Kantonstarifs (Grund- und
+    Verheiratetentarif) und Steuerfüsse (Kanton, Gemeinden) sind zulässig.
+    Unbekannte Felder, insbesondere ``bundestarife``, ``abzuege`` oder
+    ``sozialabgaben``, lehnt ``extra="forbid"`` ab (FR-019(a),(c)).
+    """
+
+    tarife: tuple[Tarif, ...] | None = None
+    kantonssteuerfuss: Steuerfuss | None = None
+    gemeindesteuerfuesse: tuple[SzenarioGemeinde, ...] = ()
+
+    @model_validator(mode="after")
+    def _aenderung(self) -> SzenarioAenderung:
+        if self.tarife is not None:
+            _pruefe_beide_arten(self.tarife, "tarife")
+        ids = [gemeinde.bfs_id for gemeinde in self.gemeindesteuerfuesse]
+        if len(set(ids)) != len(ids):
+            raise ValueError("BFS-Nummer kommt im Szenario mehrfach vor")
+        if self.tarife is None and self.kantonssteuerfuss is None and not ids:
+            raise ValueError("Szenario braucht mindestens eine Änderung (FR-019)")
+        return self
+
+
+SzenarioName = Annotated[str, Field(min_length=1, pattern=r"^[A-Za-z0-9._-]+$")]
+
+
+class SzenarioVorgabe(SzenarioAenderung):
+    """Eingabevorlage zum Anlegen eines Szenarios.
+
+    Die Vorlage nennt nur die Änderungen; Datenstand, Startwert, Hash und
+    Zeitstempel ergänzt das Werkzeug beim Speichern (NFR-004).
+    """
+
+    name: SzenarioName | None = None
+    beschreibung: str = ""
+
+
+class SzenarioDatei(SzenarioAenderung):
+    """Versioniertes Szenario-Artefakt (FR-021, NFR-004).
+
+    Das Artefakt hält neben den Änderungen den Datenstand (Hash, Seed,
+    Haushaltszahl, Kalibrierungsstand), den Parameterstand (Hash, Version) und
+    den Erstellungszeitpunkt fest. Es ist die persistierte Quelle des Szenarios.
+    """
+
+    name: SzenarioName
+    kanton: KantonCode
+    referenzjahr: Jahr
+    beschreibung: str = ""
+    erstellt_am: datetime
+    version: int = Field(ge=1)
+    parameter_hash: str = Field(min_length=16)
+    datenstand_hash: str = Field(min_length=16)
+    seed: int = Field(ge=0)
+    anzahl_haushalte: int = Field(gt=0)
+    kalibrierung: str = Field(min_length=1)
 
 
 class ErwarteteGemeinde(Streng):

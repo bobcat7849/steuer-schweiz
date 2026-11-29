@@ -72,8 +72,14 @@ class Lauf:
     summe_pro_person: float
     differenz_dezile: float
     dauer_sekunden: float
+    gewinn_schwelle_chf: float
+    """Schwelle der Gewinner-/Verlierer-Metrik aus ``bevoelkerung.yaml`` (FR-025)."""
+
     kalibrierung: Kalibrierung | None = None
     """Angewendete Kalibrierungsfaktoren; ``None`` = unkalibriert (FR-016(f))."""
+
+    haushaltstypen: tuple[str, ...] = ()
+    """Namen der Haushaltstypen in Ziehungsreihenfolge (FR-023(c))."""
 
     @property
     def total_aufkommen(self) -> float:
@@ -134,5 +140,7 @@ def fuehre_aus(
         summe_pro_person=messung.summe_pro_person,
         differenz_dezile=messung.differenz_dezile,
         dauer_sekunden=perf_counter() - start,
+        gewinn_schwelle_chf=generator_daten.konfiguration.gewinn_schwelle_chf,
         kalibrierung=kalibrierung,
+        haushaltstypen=tuple(typ.name for typ in generator_daten.konfiguration.haushaltstypen),
     )

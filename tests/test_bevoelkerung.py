@@ -306,6 +306,17 @@ def test_ungueltige_konfiguration_wird_abgelehnt(fixture_basis: Path) -> None:
         BevoelkerungKonfiguration.model_validate(inhalt)
 
 
+def test_gewinn_schwelle_ist_pflicht(fixture_basis: Path) -> None:
+    """Der fachliche Schwellenwert kommt aus der Datendatei (FR-025)."""
+
+    pfad = ordner(fixture_basis) / "bevoelkerung.yaml"
+    inhalt = yaml.safe_load(pfad.read_text(encoding="utf-8"))
+    del inhalt["gewinn_schwelle_chf"]
+
+    with pytest.raises(ValidationError, match="gewinn_schwelle_chf"):
+        BevoelkerungKonfiguration.model_validate(inhalt)
+
+
 def test_median_null_bricht_das_laden_ab(fixture_kopie: Path, daten_laden) -> None:
     """median > 0 prüft das Schema beim Laden, nicht erst der Generator (D5)."""
 

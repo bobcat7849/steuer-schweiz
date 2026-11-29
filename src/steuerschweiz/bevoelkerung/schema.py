@@ -159,10 +159,16 @@ class Hochrechnung(Streng):
 
 
 class BevoelkerungKonfiguration(KantonsDatei):
-    """Generatorparameter eines Kantons und Referenzjahrs (FR-009–FR-013)."""
+    """Generatorparameter eines Kantons und Referenzjahrs (FR-009–FR-013).
+
+    ``gewinn_schwelle_chf`` ist die Schwelle der Gewinner-/Verlierer-Metrik
+    (FR-023(c)); sie ist ein fachlicher Wert aus der Datendatei (FR-025),
+    keine Codekonstante. Annahme mit Quelle «Review #1.8».
+    """
 
     seed: int = Field(ge=0)
     haushalte: int = Field(gt=0)
+    gewinn_schwelle_chf: float = Field(gt=0, allow_inf_nan=False)
     hochrechnung: Hochrechnung
     haushaltstypen: tuple[HaushaltstypKonfig, ...] = Field(min_length=1)
     alter: Alterskonfig

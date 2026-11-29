@@ -12,6 +12,10 @@ kanton: ZH
 seed: 20251129
 # Erzeugte Haushalte; die Testgrösse wird per --haushalte überschrieben.
 haushalte: 700000
+# Schwelle der Gewinner-/Verlierer-Metrik (FR-023(c)); fachlicher Wert aus der
+# Datendatei (FR-025), Annahme mit Quelle «Review #1.8». 1.00 CHF je Haushalt;
+# kleinere Nettoänderungen gelten als neutral.
+gewinn_schwelle_chf: 1.0
 # Zielgrösse der Hochrechnung (FR-015): Kanton Zürich, rund 1.58 Mio. Personen.
 hochrechnung:
   personen: 1580000
