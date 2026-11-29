@@ -1,0 +1,20 @@
+# Bundesaggregate des Bundes — kalibrierte Jahreswerte, nicht pro Person verteilt (FR-034)
+# Quelle — Eidgenössische Finanzverwaltung EFV, Erfolgsrechnung 2023–2025 (Rechnung 2025),
+#   Erfolgsrechnung ab 2023, Zeilen Mineralölsteuer, Schwerverkehrsabgabe, Zölle,
+#   Stempelabgaben, Tabaksteuer und Spielbankenabgabe.
+# Mineralölsteuer 4'433'423'088.82 + Schwerverkehrsabgabe 1'696'044'788.25 = 6'129'467'877.07
+# Zölle 778'433'618.43
+# Übrige Bundesabgaben — Stempelabgaben 2'568'043'185.43 + Tabaksteuer 1'981'508'353.17
+#   + Spielbankenabgabe 351'698'342.26 = 4'901'249'880.86
+# Die Werte sind nationale Jahreswerte des Bundes; sie werden nicht auf den Kanton Zürich
+# aufgeteilt und nicht hochgerechnet (FR-034(a),(c)). Sie zählen nur zum Aufkommen, nicht
+# zur Haushaltsbelastung (FR-034(a)).
+# quelle: Eidgenössische Finanzverwaltung EFV, Erfolgsrechnung 2023–2025 (Rechnung 2025)
+# referenzjahr: 2025
+# stand: 2026-11-29
+# kanton: ZH
+# status: verbindlich
+abgabeart,betrag_chf,quelle,jahr,proxy_jahr
+mineraloelsteuer_lsva,6129467877,"EFV, Erfolgsrechnung 2023–2025, Rechnung 2025: Mineralölsteuer 4'433'423'088.82 + Schwerverkehrsabgabe 1'696'044'788.25",2025,
+zoelle,778433618,"EFV, Erfolgsrechnung 2023–2025, Rechnung 2025: Zölle",2025,
+uebrige_bundesabgaben,4901249881,"EFV, Erfolgsrechnung 2023–2025, Rechnung 2025: Stempelabgaben 2'568'043'185.43 + Tabaksteuer 1'981'508'353.17 + Spielbankenabgabe 351'698'342.26",2025,

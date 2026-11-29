@@ -1,0 +1,10 @@
+# Test-Fixture, erfundene Bundesaggregate (FR-034); keine Aussage über echte Werte.
+# quelle: Test-Fixture, erfundene Bundesaggregate
+# referenzjahr: 2025
+# stand: 2026-11-29
+# kanton: ZH
+# status: verbindlich
+abgabeart,betrag_chf,quelle,jahr,proxy_jahr
+mineraloelsteuer_lsva,1000000,Testfixture Mineralölsteuer inkl. LSVA,2025,
+zoelle,500000,Testfixture Zölle,2025,
+uebrige_bundesabgaben,300000,Testfixture übrige Bundesabgaben,2025,

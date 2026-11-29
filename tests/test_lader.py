@@ -79,6 +79,8 @@ def test_quellen_nennen_quelle_jahr_und_stand(fixture_basis: Path) -> None:
         "verteilung_vermoegen.csv",
         "verteilung_uebrige_einkuenfte.csv",
         "verrechnungssteuer.yaml",
+        "jp_aufkommen.csv",
+        "bundesaggregate.csv",
     ]
     for quelle in stand.quellen:
         assert quelle.quelle

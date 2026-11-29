@@ -1,0 +1,14 @@
+# Test-Fixture (FR-033, A-017). Zeilen 8-9 tragen die realen ZH-Werte als bewussten
+# Echtwert-Fall; die Gemeindewerte sind erfunden, keine Aussage über echte Gemeindeaufkommen.
+# quelle: Test-Fixture, Kantonswerte real (ZH 2025), Gemeindewerte erfunden
+# referenzjahr: 2025
+# stand: 2026-11-29
+# kanton: ZH
+# status: verbindlich
+ebene,abgabeart,bfs_id,betrag_chf,quelle,jahr,proxy_jahr
+kanton,gewinn,,1258000000,Testfixture JP Gewinn Kanton,2025,
+kanton,kapital,,170000000,Testfixture JP Kapital Kanton,2025,
+gemeinde,gewinn,261,1000000,Testfixture JP Gewinn Zürich,2025,
+gemeinde,kapital,261,100000,Testfixture JP Kapital Zürich,2025,
+gemeinde,gewinn,135,200000,Testfixture JP Gewinn Kilchberg,2025,
+gemeinde,kapital,135,20000,Testfixture JP Kapital Kilchberg,2025,

@@ -297,6 +297,7 @@ Als Nutzer will ich Tarife und Steuerfüsse in einer Weboberfläche ändern und 
 - **A-020**: Zivilstand nur ledig/verheiratet; steuerlich ausreichend (A-016). (Review 2026-11-29)
 - **A-021**: ESTV-Gemeinde-Reineinkommen fehlen für 2025; die Gemeinde-Einkommenskorrelation läuft über einen dokumentierten Platzhalter (Steuerfuss-Rang). Der Platzhalter ist die Zwischenlösung; FR-009(a) bleibt bestehen. Proxy-CSV aus der ESTV-Steuerstatistik 2023 ist der A-Block-konforme Ersetzungsweg (passt zur Proxy-Politik, FR-027). (Review 2026-11-29)
 - **A-022**: Die Einkommens-Split-Regel des Bevölkerungs-Adapters ist: 1 Erwachsener: 100 %; genau eine erwerbstätige Person: 100 % auf sie; zwei Erwerbstätige: 60/40. Ersetzung durch BFS-Erwerbseinkommensdaten als Folgelast. (Konsistenz-Review 2026-11-29, Nutzerentscheid)
+- **A-023**: Der Einkommenssteuerfuss (Kanton bzw. Gemeinde) ist der gemeinsame JP-Fuss für die Gewinn- und die Kapitalsteuer; eine reine Vermögenssteuerfuss-Änderung ändert das JP-Aufkommen nicht. (Review 2026-11-29, Nutzerentscheid)
 
 ### 7.2 Randfälle
 
@@ -358,5 +359,7 @@ A-016 gelöst (Datenbefund 2026-11-29): ZH rechnet mit dem eigenen Verheirateten
 Referenzjahr-Politik: 2025 für ESTV-Grunddaten und ZH-Jahresrechnung; Proxy-Jahre je Quelle (u. a. BFS SILC 2024, BFS-HABE 2023, ESTV-MWST 2024, ESTV-Steuerstatistik-Detail 2023), Quelle und Proxy-Jahr je Datendatei (FR-027), Details in `docs/datenquellen-2025.md`; Ersetzung bei Erscheinen der 2025er-Publikation.
 
 Review 2026-11-29: E-003 durch die Stufen-Semantik überholt; A-018 bis A-021 als dokumentierte Annahmen ergänzt (unabhängige Haushaltstyp-/Dezil-Ziehung, Selbstständigen-AHV 10,6 %, Zivilstand ledig/verheiratet, Gemeinde-Einkommens-Platzhalter).
+
+A-023 aufgenommen (präzisiert A-017; Review 2026-11-29, Nutzerentscheid): gemeinsamer JP-Fuss für Gewinn- und Kapitalsteuer; eine reine Vermögenssteuerfuss-Änderung lässt das JP-Aufkommen unverändert. Grundlage: Ticket-#1.6-Umsetzung und Review.
 
 Keine offenen Fragen.

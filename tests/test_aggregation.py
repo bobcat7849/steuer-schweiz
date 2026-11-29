@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from dataclasses import fields
 from pathlib import Path
@@ -80,6 +81,38 @@ def test_bericht_zeigt_totale_hochrechnung_und_anker(fixture_basis: Path) -> Non
     assert "Entsparen, E-006" in text
     assert "E-007" not in text
     assert "Anzeige auf CHF 1'000 gerundet" in text
+    assert "Einnahmen (FR-023(a), FR-033, FR-034) — Fortsetzung:" in text
+    assert "Block 2 — JP-Aggregatblock" in text
+    assert "Block 3 — Bundesaggregate" in text
+    assert "Je Ebene, Kategorie getrennt" in text
+    assert "==> Total Aufkommen" in text
+    assert "Mineralölsteuer inkl. LSVA" in text
+    assert "Zölle" in text
+    assert "Übrige Bundesabgaben" in text
+    assert "JP total: CHF 66'000" in text
+    assert re.search(r"Summe Bundesaggregate\s+CHF\s+180'000", text) is not None
+    assert (
+        re.search(
+            r"Total CHF [\d']+ = NP pro Person CHF [\d']+ \+ JP CHF 66'000 "
+            r"\+ Bundesaggregate CHF 180'000",
+            text,
+        )
+        is not None
+    )
+    assert lauf.jp.kanton_gewinn == pytest.approx(40_000.0)
+    assert lauf.jp.kanton_kapital == pytest.approx(4_000.0)
+    assert lauf.jp.gemeinde_gewinn == pytest.approx(20_000.0)
+    assert lauf.jp.gemeinde_kapital == pytest.approx(2_000.0)
+    assert lauf.jp.total == pytest.approx(66_000.0)
+    assert lauf.bundesaggregate.je_abgabeart() == {
+        "mineraloelsteuer_lsva": 100_000.0,
+        "zoelle": 50_000.0,
+        "uebrige_bundesabgaben": 30_000.0,
+    }
+    assert lauf.bundesaggregate.total == pytest.approx(180_000.0)
+    assert lauf.kennzahlen.summe_aggregate == pytest.approx(246_000.0)
+    assert lauf.total_aufkommen == pytest.approx(lauf.summe_pro_person + 246_000.0)
+    assert lauf.kennzahlen.total == pytest.approx(lauf.total_aufkommen)
     for abgleich in lauf.abgleich:
         if abgleich.anker.status == "belegt":
             assert abgleich.modellwert is not None

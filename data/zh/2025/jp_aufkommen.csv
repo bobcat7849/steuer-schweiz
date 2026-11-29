@@ -1,0 +1,339 @@
+# JP-Aufkommen juristischer Personen je Ebene und Abgabeart (FR-033, A-017)
+# Kanton — Geschäftsbericht 2025, Teil III Finanzbericht, Ziffer 2 (§ 19 RLV), fakturierter
+# Ertrag der Steuerperiode 2025 — Gewinnsteuern 1'258 Mio, Kapitalsteuern 170 Mio. Der
+# konsolidierte Total 1'662 Mio enthält Nach-/Rückträge und ist nicht nach Art trennbar.
+# Gemeinden — Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von
+# juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), 2024 (Proxy; 2025 nicht publiziert).
+# Die Quelle weist nur den Gesamtertrag je Gemeinde aus; die Aufteilung Gewinn/Kapital folgt
+# dem kantonalen Verhältnis 1'258 zu 170 aus dem Geschäftsbericht 2025.
+# Summe der Gemeindewerte 1'833.1 Mio; Zeile 'Zürich - ganzer Kanton' 1'832.6 Mio (Rundung).
+# Skalierungsregel — Einkommenssteuerfuss ist der gemeinsame JP-Fuss (A-023); reine
+# Vermögensfuss-Änderung ändert JP nicht.
+# quelle: Kanton Zürich, Geschäftsbericht 2025 Teil III; Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv
+# referenzjahr: 2025
+# stand: 2026-11-29
+# kanton: ZH
+# status: verbindlich
+ebene,abgabeart,bfs_id,betrag_chf,quelle,jahr,proxy_jahr
+kanton,gewinn,,1258000000,"Kanton Zürich, Geschäftsbericht 2025, Teil III Finanzbericht, Erläuterung Ziffer 2 (§ 19 RLV): fakturierter Ertrag der Steuerperiode 2025, Staatssteuern juristische Personen",2025,
+kanton,kapital,,170000000,"Kanton Zürich, Geschäftsbericht 2025, Teil III Finanzbericht, Erläuterung Ziffer 2 (§ 19 RLV): fakturierter Ertrag der Steuerperiode 2025, Staatssteuern juristische Personen",2025,
+gemeinde,gewinn,1,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Aeugst am Albis, 2024 (Proxy)",2024,2024
+gemeinde,kapital,1,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Aeugst am Albis, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,2,3083333,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Affoltern am Albis, 2024 (Proxy)",2024,2024
+gemeinde,kapital,2,416667,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Affoltern am Albis, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,3,352381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bonstetten, 2024 (Proxy)",2024,2024
+gemeinde,kapital,3,47619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bonstetten, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,4,440476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hausen am Albis, 2024 (Proxy)",2024,2024
+gemeinde,kapital,4,59524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hausen am Albis, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,5,704762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hedingen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,5,95238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hedingen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,6,88095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Kappel am Albis, 2024 (Proxy)",2024,2024
+gemeinde,kapital,6,11905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Kappel am Albis, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,7,440476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Knonau, 2024 (Proxy)",2024,2024
+gemeinde,kapital,7,59524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Knonau, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,8,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Maschwanden, 2024 (Proxy)",2024,2024
+gemeinde,kapital,8,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Maschwanden, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,9,616667,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Mettmenstetten, 2024 (Proxy)",2024,2024
+gemeinde,kapital,9,83333,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Mettmenstetten, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,10,1057143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Obfelden, 2024 (Proxy)",2024,2024
+gemeinde,kapital,10,142857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Obfelden, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,11,352381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Ottenbach, 2024 (Proxy)",2024,2024
+gemeinde,kapital,11,47619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Ottenbach, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,12,88095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rifferswil, 2024 (Proxy)",2024,2024
+gemeinde,kapital,12,11905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rifferswil, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,13,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Stallikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,13,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Stallikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,14,2642857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wettswil am Albis, 2024 (Proxy)",2024,2024
+gemeinde,kapital,14,357143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wettswil am Albis, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,22,88095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Benken (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,22,11905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Benken (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,23,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Berg am Irchel, 2024 (Proxy)",2024,2024
+gemeinde,kapital,23,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Berg am Irchel, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,24,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Buch am Irchel, 2024 (Proxy)",2024,2024
+gemeinde,kapital,24,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Buch am Irchel, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,25,88095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dachsen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,25,11905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dachsen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,26,88095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dorf, 2024 (Proxy)",2024,2024
+gemeinde,kapital,26,11905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dorf, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,27,1321429,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Feuerthalen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,27,178571,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Feuerthalen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,28,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Flaach, 2024 (Proxy)",2024,2024
+gemeinde,kapital,28,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Flaach, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,29,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Flurlingen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,29,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Flurlingen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,31,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Henggart, 2024 (Proxy)",2024,2024
+gemeinde,kapital,31,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Henggart, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,33,792857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Kleinandelfingen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,33,107143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Kleinandelfingen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,34,176190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Laufen-Uhwiesen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,34,23810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Laufen-Uhwiesen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,35,792857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Marthalen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,35,107143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Marthalen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,37,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Ossingen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,37,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Ossingen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,38,176190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rheinau, 2024 (Proxy)",2024,2024
+gemeinde,kapital,38,23810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rheinau, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,39,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Thalheim an der Thur, 2024 (Proxy)",2024,2024
+gemeinde,kapital,39,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Thalheim an der Thur, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,40,88095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Trüllikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,40,11905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Trüllikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,41,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Truttikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,41,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Truttikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,43,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Volken, 2024 (Proxy)",2024,2024
+gemeinde,kapital,43,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Volken, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,51,2730952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bachenbülach, 2024 (Proxy)",2024,2024
+gemeinde,kapital,51,369048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bachenbülach, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,52,3876190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bassersdorf, 2024 (Proxy)",2024,2024
+gemeinde,kapital,52,523810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bassersdorf, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,53,4580952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bülach, 2024 (Proxy)",2024,2024
+gemeinde,kapital,53,619048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bülach, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,54,5461905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dietlikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,54,738095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dietlikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,55,440476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Eglisau, 2024 (Proxy)",2024,2024
+gemeinde,kapital,55,59524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Eglisau, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,56,2554762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Embrach, 2024 (Proxy)",2024,2024
+gemeinde,kapital,56,345238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Embrach, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,57,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Freienstein-Teufen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,57,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Freienstein-Teufen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,58,969048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Glattfelden, 2024 (Proxy)",2024,2024
+gemeinde,kapital,58,130952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Glattfelden, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,59,352381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hochfelden, 2024 (Proxy)",2024,2024
+gemeinde,kapital,59,47619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hochfelden, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,60,2202381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Höri, 2024 (Proxy)",2024,2024
+gemeinde,kapital,60,297619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Höri, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,61,176190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hüntwangen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,61,23810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hüntwangen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,62,109414286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Kloten, 2024 (Proxy)",2024,2024
+gemeinde,kapital,62,14785714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Kloten, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,63,352381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Lufingen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,63,47619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Lufingen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,64,880952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Nürensdorf, 2024 (Proxy)",2024,2024
+gemeinde,kapital,64,119048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Nürensdorf, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,65,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oberembrach, 2024 (Proxy)",2024,2024
+gemeinde,kapital,65,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oberembrach, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,66,90561905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Opfikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,66,12238095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Opfikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,67,792857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rafz, 2024 (Proxy)",2024,2024
+gemeinde,kapital,67,107143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rafz, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,68,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rorbas, 2024 (Proxy)",2024,2024
+gemeinde,kapital,68,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rorbas, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,69,60873810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wallisellen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,69,8226190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wallisellen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,70,88095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wasterkingen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,70,11905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wasterkingen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,71,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wil (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,71,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wil (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,72,704762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Winkel, 2024 (Proxy)",2024,2024
+gemeinde,kapital,72,95238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Winkel, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,81,176190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bachs, 2024 (Proxy)",2024,2024
+gemeinde,kapital,81,23810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bachs, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,82,88095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Boppelsen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,82,11905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Boppelsen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,83,3876190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Buchs (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,83,523810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Buchs (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,84,2554762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dällikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,84,345238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dällikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,85,352381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dänikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,85,47619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dänikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,86,5726190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dielsdorf, 2024 (Proxy)",2024,2024
+gemeinde,kapital,86,773810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dielsdorf, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,87,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hüttikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,87,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hüttikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,88,1057143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Neerach, 2024 (Proxy)",2024,2024
+gemeinde,kapital,88,142857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Neerach, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,89,1233333,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Niederglatt, 2024 (Proxy)",2024,2024
+gemeinde,kapital,89,166667,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Niederglatt, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,90,3347619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Niederhasli, 2024 (Proxy)",2024,2024
+gemeinde,kapital,90,452381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Niederhasli, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,91,1850000,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Niederweningen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,91,250000,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Niederweningen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,92,2290476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oberglatt, 2024 (Proxy)",2024,2024
+gemeinde,kapital,92,309524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oberglatt, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,93,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oberweningen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,93,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oberweningen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,94,2554762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Otelfingen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,94,345238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Otelfingen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,95,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Regensberg, 2024 (Proxy)",2024,2024
+gemeinde,kapital,95,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Regensberg, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,96,11100000,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Regensdorf, 2024 (Proxy)",2024,2024
+gemeinde,kapital,96,1500000,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Regensdorf, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,97,6254762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rümlang, 2024 (Proxy)",2024,2024
+gemeinde,kapital,97,845238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rümlang, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,98,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Schleinikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,98,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Schleinikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,99,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Schöfflisdorf, 2024 (Proxy)",2024,2024
+gemeinde,kapital,99,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Schöfflisdorf, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,100,176190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Stadel, 2024 (Proxy)",2024,2024
+gemeinde,kapital,100,23810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Stadel, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,101,352381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Steinmaur, 2024 (Proxy)",2024,2024
+gemeinde,kapital,101,47619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Steinmaur, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,102,440476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Weiach, 2024 (Proxy)",2024,2024
+gemeinde,kapital,102,59524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Weiach, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,111,880952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bäretswil, 2024 (Proxy)",2024,2024
+gemeinde,kapital,111,119048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bäretswil, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,112,3347619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bubikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,112,452381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bubikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,113,1233333,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dürnten, 2024 (Proxy)",2024,2024
+gemeinde,kapital,113,166667,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dürnten, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,114,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Fischenthal, 2024 (Proxy)",2024,2024
+gemeinde,kapital,114,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Fischenthal, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,115,1673810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Gossau (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,115,226190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Gossau (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,116,1233333,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Grüningen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,116,166667,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Grüningen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,117,1585714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hinwil, 2024 (Proxy)",2024,2024
+gemeinde,kapital,117,214286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hinwil, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,118,2730952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rüti (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,118,369048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rüti (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,119,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Seegräben, 2024 (Proxy)",2024,2024
+gemeinde,kapital,119,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Seegräben, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,120,1497619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wald (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,120,202381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wald (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,121,9514286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wetzikon (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,121,1285714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wetzikon (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,131,6871429,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Adliswil, 2024 (Proxy)",2024,2024
+gemeinde,kapital,131,928571,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Adliswil, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,135,6783333,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Kilchberg (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,135,916667,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Kilchberg (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,136,704762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Langnau am Albis, 2024 (Proxy)",2024,2024
+gemeinde,kapital,136,95238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Langnau am Albis, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,137,440476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oberrieden, 2024 (Proxy)",2024,2024
+gemeinde,kapital,137,59524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oberrieden, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,138,2819048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Richterswil, 2024 (Proxy)",2024,2024
+gemeinde,kapital,138,380952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Richterswil, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,139,5021429,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rüschlikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,139,678571,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rüschlikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,141,6783333,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Thalwil, 2024 (Proxy)",2024,2024
+gemeinde,kapital,141,916667,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Thalwil, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,151,1145238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Erlenbach (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,151,154762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Erlenbach (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,152,440476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Herrliberg, 2024 (Proxy)",2024,2024
+gemeinde,kapital,152,59524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Herrliberg, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,153,2642857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hombrechtikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,153,357143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hombrechtikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,154,6254762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Küsnacht (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,154,845238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Küsnacht (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,155,7135714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Männedorf, 2024 (Proxy)",2024,2024
+gemeinde,kapital,155,964286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Männedorf, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,156,2730952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Meilen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,156,369048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Meilen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,157,2026190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oetwil am See, 2024 (Proxy)",2024,2024
+gemeinde,kapital,157,273810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oetwil am See, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,158,10219048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Stäfa, 2024 (Proxy)",2024,2024
+gemeinde,kapital,158,1380952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Stäfa, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,159,1409524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Uetikon am See, 2024 (Proxy)",2024,2024
+gemeinde,kapital,159,190476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Uetikon am See, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,160,1497619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Zumikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,160,202381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Zumikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,161,5021429,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Zollikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,161,678571,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Zollikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,172,7488095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Fehraltorf, 2024 (Proxy)",2024,2024
+gemeinde,kapital,172,1011905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Fehraltorf, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,173,528571,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hittnau, 2024 (Proxy)",2024,2024
+gemeinde,kapital,173,71429,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hittnau, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,176,7047619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Lindau, 2024 (Proxy)",2024,2024
+gemeinde,kapital,176,952381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Lindau, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,177,4404762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Pfäffikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,177,595238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Pfäffikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,178,1497619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Russikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,178,202381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Russikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,180,704762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Weisslingen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,180,95238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Weisslingen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,181,352381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wila, 2024 (Proxy)",2024,2024
+gemeinde,kapital,181,47619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wila, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,182,88095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wildberg, 2024 (Proxy)",2024,2024
+gemeinde,kapital,182,11905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wildberg, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,191,9073810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dübendorf, 2024 (Proxy)",2024,2024
+gemeinde,kapital,191,1226190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dübendorf, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,192,792857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Egg, 2024 (Proxy)",2024,2024
+gemeinde,kapital,192,107143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Egg, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,193,4580952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Fällanden, 2024 (Proxy)",2024,2024
+gemeinde,kapital,193,619048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Fällanden, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,194,8280952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Greifensee, 2024 (Proxy)",2024,2024
+gemeinde,kapital,194,1119048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Greifensee, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,195,969048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Maur, 2024 (Proxy)",2024,2024
+gemeinde,kapital,195,130952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Maur, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,196,616667,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Mönchaltorf, 2024 (Proxy)",2024,2024
+gemeinde,kapital,196,83333,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Mönchaltorf, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,197,3964286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Schwerzenbach, 2024 (Proxy)",2024,2024
+gemeinde,kapital,197,535714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Schwerzenbach, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,198,16209524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Uster, 2024 (Proxy)",2024,2024
+gemeinde,kapital,198,2190476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Uster, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,199,6166667,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Volketswil, 2024 (Proxy)",2024,2024
+gemeinde,kapital,199,833333,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Volketswil, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,200,4757143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wangen-Brüttisellen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,200,642857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wangen-Brüttisellen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,211,88095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Altikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,211,11905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Altikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,213,176190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Brütten, 2024 (Proxy)",2024,2024
+gemeinde,kapital,213,23810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Brütten, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,214,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dägerlen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,214,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dägerlen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,215,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dättlikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,215,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dättlikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,216,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dinhard, 2024 (Proxy)",2024,2024
+gemeinde,kapital,216,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dinhard, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,218,440476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Ellikon an der Thur, 2024 (Proxy)",2024,2024
+gemeinde,kapital,218,59524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Ellikon an der Thur, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,219,1145238,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Elsau, 2024 (Proxy)",2024,2024
+gemeinde,kapital,219,154762,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Elsau, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,220,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hagenbuch, 2024 (Proxy)",2024,2024
+gemeinde,kapital,220,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hagenbuch, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,221,528571,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hettlingen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,221,71429,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Hettlingen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,223,2026190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Neftenbach, 2024 (Proxy)",2024,2024
+gemeinde,kapital,223,273810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Neftenbach, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,224,2466667,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Pfungen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,224,333333,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Pfungen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,225,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rickenbach (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,225,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Rickenbach (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,226,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Schlatt (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,226,0,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Schlatt (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,227,4669048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Seuzach, 2024 (Proxy)",2024,2024
+gemeinde,kapital,227,630952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Seuzach, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,228,1057143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Turbenthal, 2024 (Proxy)",2024,2024
+gemeinde,kapital,228,142857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Turbenthal, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,230,66423810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Winterthur, 2024 (Proxy)",2024,2024
+gemeinde,kapital,230,8976190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Winterthur, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,231,176190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Zell (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,231,23810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Zell (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,241,264286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Aesch (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,241,35714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Aesch (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,242,880952,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Birmensdorf (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,242,119048,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Birmensdorf (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,243,11011905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dietikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,243,1488095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Dietikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,244,3523810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Geroldswil, 2024 (Proxy)",2024,2024
+gemeinde,kapital,244,476190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Geroldswil, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,245,440476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oberengstringen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,245,59524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oberengstringen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,246,88095,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oetwil an der Limmat, 2024 (Proxy)",2024,2024
+gemeinde,kapital,246,11905,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Oetwil an der Limmat, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,247,28102381,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Schlieren, 2024 (Proxy)",2024,2024
+gemeinde,kapital,247,3797619,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Schlieren, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,248,440476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Uitikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,248,59524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Uitikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,249,1409524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Unterengstringen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,249,190476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Unterengstringen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,250,7840476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Urdorf, 2024 (Proxy)",2024,2024
+gemeinde,kapital,250,1059524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Urdorf, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,251,792857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Weiningen (ZH), 2024 (Proxy)",2024,2024
+gemeinde,kapital,251,107143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Weiningen (ZH), 2024 (Proxy)",2024,2024
+gemeinde,gewinn,261,921123810,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Zürich, 2024 (Proxy)",2024,2024
+gemeinde,kapital,261,124476190,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Zürich, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,291,1409524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Andelfingen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,291,190476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Andelfingen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,292,792857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Stammheim, 2024 (Proxy)",2024,2024
+gemeinde,kapital,292,107143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Stammheim, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,293,7135714,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wädenswil, 2024 (Proxy)",2024,2024
+gemeinde,kapital,293,964286,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wädenswil, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,294,1233333,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Elgg, 2024 (Proxy)",2024,2024
+gemeinde,kapital,294,166667,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Elgg, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,295,24490476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Horgen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,295,3309524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Horgen, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,296,5109524,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Illnau-Effretikon, 2024 (Proxy)",2024,2024
+gemeinde,kapital,296,690476,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Illnau-Effretikon, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,297,792857,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bauma, 2024 (Proxy)",2024,2024
+gemeinde,kapital,297,107143,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Bauma, 2024 (Proxy)",2024,2024
+gemeinde,gewinn,298,528571,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wiesendangen, 2024 (Proxy)",2024,2024
+gemeinde,kapital,298,71429,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_298.csv, Steuerertrag von juristischen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Wiesendangen, 2024 (Proxy)",2024,2024

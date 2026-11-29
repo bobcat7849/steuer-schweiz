@@ -31,6 +31,8 @@ from steuerschweiz.engine import Szenario, Totale, simuliere
 from steuerschweiz.kalibrierung import AnkerAbgleich, gleiche_ab
 
 from .bericht import als_text
+from .jp import JpTotale, jp_totale
+from .kennzahlen import Bundesaggregate, Kennzahlen
 
 
 @dataclass(frozen=True)
@@ -47,6 +49,15 @@ class Lauf:
     roh_totale: Totale
     """Totale der Modellstichprobe ohne Hochrechnung."""
 
+    jp: JpTotale
+    """JP-Aggregatblock der Baseline (FR-033)."""
+
+    bundesaggregate: Bundesaggregate
+    """Bundesaggregate als Jahreswerte (FR-034)."""
+
+    kennzahlen: Kennzahlen
+    """NP-, JP-Block und Bundesaggregate plus Total (FR-023(a), FR-033(a))."""
+
     anker: AnkerDatei
     abgleich: tuple[AnkerAbgleich, ...]
     dezile: tuple[float, ...]
@@ -55,6 +66,12 @@ class Lauf:
     summe_pro_person: float
     differenz_dezile: float
     dauer_sekunden: float
+
+    @property
+    def total_aufkommen(self) -> float:
+        """NP-Mikrosimulation + JP-Block + Bundesaggregate (FR-033(a))."""
+
+        return self.kennzahlen.total
 
     @property
     def anzahl_haushalte(self) -> int:
@@ -108,7 +125,10 @@ def fuehre_aus(
         gewichte,
         verrechnungssteuer_satz=datenstand.verrechnungssteuer.satz_anteil,
     )
-    abgleich = gleiche_ab(anker, totale)
+    jp = jp_totale(datenstand.jp_aufkommen, datenstand.steuerfuesse, datenstand.steuerfuesse)
+    bundesaggregate = Bundesaggregate.aus(datenstand.bundesaggregate)
+    kennzahlen = Kennzahlen(pro_person=totale, jp=jp, bund=bundesaggregate)
+    abgleich = gleiche_ab(anker, kennzahlen)
 
     dezile = _dezilaufkommen(engine_bericht, bevoelkerung.haushalte.dezil, gewichte)
     summe_pro_person = totale.belastung
@@ -120,6 +140,9 @@ def fuehre_aus(
         engine_bericht=engine_bericht,
         totale=totale,
         roh_totale=engine_bericht.totale,
+        jp=jp,
+        bundesaggregate=bundesaggregate,
+        kennzahlen=kennzahlen,
         anker=anker,
         abgleich=abgleich,
         dezile=dezile,

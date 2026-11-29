@@ -12,11 +12,18 @@ from typing import TYPE_CHECKING
 import numpy as np
 from numpy.typing import NDArray
 
+from steuerschweiz.daten.schema import Bundesabgabeart
 from steuerschweiz.engine.bericht import Haushaltsbelastung
 from steuerschweiz.kalibrierung import AnkerAbgleich
 
 if TYPE_CHECKING:
     from .lauf import Lauf
+
+_BUNDES_LABEL: dict[Bundesabgabeart, str] = {
+    "mineraloelsteuer_lsva": "Mineralölsteuer inkl. LSVA",
+    "zoelle": "Zölle",
+    "uebrige_bundesabgaben": "Übrige Bundesabgaben",
+}
 
 
 def _zahl(wert: int) -> str:
@@ -57,7 +64,7 @@ def _anker_zeile(abgleich: AnkerAbgleich) -> str:
     abweichung = _prozent(abgleich.abweichung)
     status = abgleich.status
     return (
-        f"  {anker.id:<16} {anker.kategorie:<13} {anker.ebene + '/' + anker.abgabeart:<34} "
+        f"  {anker.id:<22} {anker.kategorie:<15} {anker.ebene + '/' + anker.abgabeart:<36} "
         f"{modell:>16} {wert:>16} {abweichung:>10} {status}"
     )
 
@@ -98,23 +105,24 @@ def als_text(lauf: Lauf) -> str:
     aus.extend(
         [
             "",
-            "Totale (FR-014, FR-015):",
+            "Einnahmen (FR-023(a), FR-033, FR-034):",
+            "  Block 1 — NP-Mikrosimulation und Beitragsaufkommen (hochgerechnet, FR-015):",
             (
-                f"  Hochgerechnet (Summe über Haushalte × Gewicht): "
+                f"    Hochgerechnet (Summe über Haushalte × Gewicht): "
                 f"CHF {_chf_aggregat(lauf.totale.belastung)}"
             ),
             (
-                f"  Modellstichprobe (ungewichtet):                  "
+                f"    Modellstichprobe (ungewichtet):                  "
                 f"CHF {_chf_aggregat(lauf.roh_totale.belastung)}"
             ),
-            "  Je Ebene (hochgerechnet):",
+            "    NP je Ebene (hochgerechnet):",
         ]
     )
     for ebene, wert in lauf.totale.je_ebene().items():
-        aus.append(f"    {ebene:<14} CHF {_chf_aggregat(wert):>18}")
-    aus.append("  Je Abgabeart (hochgerechnet):")
+        aus.append(f"      {ebene:<14} CHF {_chf_aggregat(wert):>18}")
+    aus.append("    NP je Abgabeart (hochgerechnet):")
     for art, wert in lauf.totale.je_abgabeart().items():
-        aus.append(f"    {art:<24} CHF {_chf_aggregat(wert):>18}")
+        aus.append(f"      {art:<24} CHF {_chf_aggregat(wert):>18}")
 
     entsparen = zaehle_entsparen(lauf.engine_bericht.haushalte, lauf.bevoelkerung.haushalte.gewicht)
     konsumquote = lauf.totale.konsum / lauf.totale.brutto if lauf.totale.brutto else 0.0
@@ -164,11 +172,64 @@ def als_text(lauf: Lauf) -> str:
                 f"CHF {_chf_aggregat(sum(lauf.dezile))}; Differenz (interne Prüfung): "
                 f"CHF {_vorzeichen_chf(lauf.differenz_dezile)}"
             ),
-            ("    Nicht enthalten: JP-Aggregatblock und Bundesaggregate (kommen mit #1.6)."),
+            (
+                "    JP-Aggregatblock und Bundesaggregate sind getrennte Blöcke und "
+                "nicht pro Person verteilt (FR-033(a), FR-034(a))."
+            ),
+            "",
+            "Einnahmen (FR-023(a), FR-033, FR-034) — Fortsetzung:",
+            "  Block 2 — JP-Aggregatblock (kalibrierte Jahreswerte, A-017):",
+            (
+                f"    Kanton: Gewinnsteuer CHF {_chf_aggregat(lauf.jp.kanton_gewinn)}; "
+                f"Kapitalsteuer CHF {_chf_aggregat(lauf.jp.kanton_kapital)}; "
+                f"Summe CHF {_chf_aggregat(lauf.jp.kanton)}"
+            ),
+            (
+                f"    Gemeinde: Gewinnsteuer CHF {_chf_aggregat(lauf.jp.gemeinde_gewinn)}; "
+                f"Kapitalsteuer CHF {_chf_aggregat(lauf.jp.gemeinde_kapital)}; "
+                f"Summe CHF {_chf_aggregat(lauf.jp.gemeinde)}"
+            ),
+            (
+                f"    JP total: CHF {_chf_aggregat(lauf.jp.total)} "
+                "(Basis konstant, nur Fuss-Skalierung; keine Mikrosimulation)"
+            ),
+            "",
+            "  Block 3 — Bundesaggregate (nationale Jahreswerte, nicht pro Person, FR-034):",
+        ]
+    )
+    for zeile in lauf.bundesaggregate.zeilen:
+        aus.append(
+            f"    {_BUNDES_LABEL[zeile.abgabeart]:<32} CHF "
+            f"{_chf_aggregat(zeile.betrag_chf):>18}  ({zeile.jahr})"
+        )
+    aus.append(
+        f"    {'Summe Bundesaggregate':<32} CHF {_chf_aggregat(lauf.bundesaggregate.total):>18}"
+    )
+    aus.append("    Übrige Bundesabgaben = Stempel-, Tabak- und Spielbankenabgabe.")
+    aus.extend(
+        [
+            "",
+            "  Je Ebene, Kategorie getrennt (FR-017):",
+        ]
+    )
+    for ebene, kategorien in lauf.kennzahlen.je_ebene_kategorie().items():
+        for kategorie, wert in kategorien.items():
+            aus.append(f"    {ebene:<14} {kategorie:<16} CHF {_chf_aggregat(wert):>18}")
+    aus.append(f"    {'total':<14} {'':<16} CHF {_chf_aggregat(lauf.total_aufkommen):>18}")
+    aus.extend(
+        [
+            "",
+            "==> Total Aufkommen (NP pro Person + JP-Aggregatblock + Bundesaggregate):",
+            (
+                f"    Total CHF {_chf_aggregat(lauf.total_aufkommen)} = "
+                f"NP pro Person CHF {_chf_aggregat(lauf.summe_pro_person)} + "
+                f"JP CHF {_chf_aggregat(lauf.jp.total)} + "
+                f"Bundesaggregate CHF {_chf_aggregat(lauf.bundesaggregate.total)}"
+            ),
             "",
             "Anker-Tafel (Toleranz je Anker ±5 %, NFR-012):",
             (
-                f"  {'Anker':<16} {'Kategorie':<13} {'Ebene/Abgabeart':<34} "
+                f"  {'Anker':<22} {'Kategorie':<15} {'Ebene/Abgabeart':<36} "
                 f"{'Modell CHF':>16} {'Anker CHF':>16} {'Abweichung':>10} Status"
             ),
         ]
@@ -188,7 +249,7 @@ def als_text(lauf: Lauf) -> str:
         jahre = sorted({abgleich.anker.jahr for abgleich in belegt})
         jahr_text = str(jahre[0]) if len(jahre) == 1 else f"{jahre[0]}–{jahre[-1]}"
         aus.append(
-            f"  {'Summe belegte Anker':<16} {'':<13} {'':<34} {_chf_aggregat(modell_summe):>16} "
+            f"  {'Summe belegte Anker':<22} {'':<15} {'':<36} {_chf_aggregat(modell_summe):>16} "
             f"{_chf_aggregat(anker_summe):>16} {_prozent(summe_abweichung):>10} "
             f"(Ankerjahre {jahr_text}, indikativ)"
         )

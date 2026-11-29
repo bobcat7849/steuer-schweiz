@@ -10,13 +10,21 @@ steht der Abgleich, den der volle Lauf ausweist.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Protocol
 
 from steuerschweiz.daten.schema import Anker, AnkerDatei
-from steuerschweiz.engine import Totale
 
 
 class AnkerFehler(ValueError):
     """Anker-Tafel passt nicht zur Engine (unbekanntes Modellfeld, fehlender Wert)."""
+
+
+class Aufkommen(Protocol):
+    """Minimalschnitt der Totale für den Anker-Abgleich (FR-016)."""
+
+    def je_abgabeart(self) -> dict[str, float]:
+        """Aufkommen je Abgabeart; Schlüssel der Modellfelder."""
+        ...
 
 
 @dataclass(frozen=True)
@@ -39,7 +47,7 @@ class AnkerAbgleich:
         return "AUSSERHALB" if self.ausserhalb else "ok"
 
 
-def modellwert(anker: Anker, totale: Totale) -> float:
+def modellwert(anker: Anker, totale: Aufkommen) -> float:
     """Summe der im Anker genannten Abgabearten (FR-016(a), FR-016(d))."""
 
     if not anker.modell:
@@ -63,7 +71,7 @@ def abweichung(wert: float, ankerwert: float) -> float:
     return (wert - ankerwert) / ankerwert
 
 
-def gleiche_ab(anker_datei: AnkerDatei, totale: Totale) -> tuple[AnkerAbgleich, ...]:
+def gleiche_ab(anker_datei: AnkerDatei, totale: Aufkommen) -> tuple[AnkerAbgleich, ...]:
     """Vergleicht alle Anker mit den Modelltotalen (FR-016, NFR-012)."""
 
     ergebnisse: list[AnkerAbgleich] = []

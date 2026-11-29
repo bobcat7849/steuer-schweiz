@@ -20,8 +20,10 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from .schema import (
     AbzuegeDatei,
     AnkerDatei,
+    BundesaggregateDatei,
     Datenstand,
     GemeindenErwartetDatei,
+    JpAufkommenDatei,
     KantonsDatei,
     KonsumquotenDatei,
     Projektkonfiguration,
@@ -270,6 +272,47 @@ def _pruefe_gemeinden(
     return fehler
 
 
+def _pruefe_jp_gemeinden(
+    datei: str,
+    jp: JpAufkommenDatei,
+    erwartet: GemeindenErwartetDatei,
+) -> list[Dateifehler]:
+    """Vergleicht die JP-Gemeinden mit der erwarteten Menge (FR-029, E-004).
+
+    Jede erwartete Gemeinde braucht eine Gewinn- und eine Kapitalzeile; eine
+    Gemeinde ausserhalb des Registers ist ein Datenfehler (C-001).
+    """
+
+    fehler: list[Dateifehler] = []
+    vorhanden: set[int] = set()
+    for zeile in jp.zeilen:
+        if zeile.ebene != "gemeinde":
+            continue
+        if zeile.bfs_id is None:  # vom Schema ausgeschlossen; defensiv für Typen
+            continue
+        vorhanden.add(zeile.bfs_id)
+    soll = {gemeinde.bfs_id: gemeinde.name for gemeinde in erwartet.zeilen}
+    for bfs_id, name in soll.items():
+        if bfs_id not in vorhanden:
+            fehler.append(
+                Dateifehler(
+                    datei=datei,
+                    position="zeilen",
+                    meldung=f"JP-Gemeinde fehlt: {name} (BFS {bfs_id})",
+                )
+            )
+    for bfs_id in vorhanden:
+        if bfs_id not in soll:
+            fehler.append(
+                Dateifehler(
+                    datei=datei,
+                    position="zeilen",
+                    meldung=f"unerwartete JP-Gemeinde: BFS {bfs_id}",
+                )
+            )
+    return fehler
+
+
 def lade_projekt(pfad: Path | str = Path("data/projekt.yaml")) -> Projektkonfiguration:
     """Liest die Projektkonfiguration (Kanton, Referenzjahr)."""
 
@@ -336,11 +379,21 @@ def lade_daten(
         ordner / "verrechnungssteuer.yaml", VerrechnungssteuerDatei
     )
     fehler.extend(dateifehler)
+    jp_aufkommen, dateifehler = lade_csv(ordner / "jp_aufkommen.csv", JpAufkommenDatei)
+    fehler.extend(dateifehler)
+    bundesaggregate, dateifehler = lade_csv(ordner / "bundesaggregate.csv", BundesaggregateDatei)
+    fehler.extend(dateifehler)
 
     if steuerfuesse is not None and erwartete_gemeinden is not None:
         fehler.extend(
             _pruefe_gemeinden(
                 (ordner / "steuerfuesse.yaml").as_posix(), steuerfuesse, erwartete_gemeinden
+            )
+        )
+    if jp_aufkommen is not None and erwartete_gemeinden is not None:
+        fehler.extend(
+            _pruefe_jp_gemeinden(
+                (ordner / "jp_aufkommen.csv").as_posix(), jp_aufkommen, erwartete_gemeinden
             )
         )
 
@@ -357,6 +410,8 @@ def lade_daten(
         ("verteilung_vermoegen.csv", vermoegensverteilung),
         ("verteilung_uebrige_einkuenfte.csv", uebrige_einkuenfte),
         ("verrechnungssteuer.yaml", verrechnungssteuer),
+        ("jp_aufkommen.csv", jp_aufkommen),
+        ("bundesaggregate.csv", bundesaggregate),
     ):
         if inhalt is None:
             continue
@@ -390,5 +445,7 @@ def lade_daten(
             uebrige_einkuenfte, "verteilung_uebrige_einkuenfte.csv"
         ),
         verrechnungssteuer=_erwartet(verrechnungssteuer, "verrechnungssteuer.yaml"),
+        jp_aufkommen=_erwartet(jp_aufkommen, "jp_aufkommen.csv"),
+        bundesaggregate=_erwartet(bundesaggregate, "bundesaggregate.csv"),
         quellen=tuple(quellen),
     )

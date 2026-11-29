@@ -9,9 +9,12 @@ und Jahr markiert.
 | Quelle | Für 2025 | Publikation | Proxy | Verwendung |
 | --- | --- | --- | --- | --- |
 | ESTV-Grunddaten (Tarife, Steuerfüsse, Abzüge) | **verfügbar** | laufend | — | `data/zh/2025/*.yaml`, importiert |
-| ZH-Jahresrechnung / Geschäftsbericht | **verfügbar** | Rechnung 13.03.2026, Geschäftsbericht 15.04.2026 | — | Anker Kantonssteuer NP |
-| ESTV-Steuerstatistik 2025 (Faltblatt) | **verfügbar** | 01.06.2026 | — | Anker direkte Bundessteuer 2025 |
-| ESTV-Steuerstatistik NP/JP, Detail | **nicht für 2025** | Detail bis Steuerjahr 2023 (05.11.2026) | 2023 | JP-Block, Detailvergleich |
+| ZH-Jahresrechnung / Geschäftsbericht | **verfügbar** | Rechnung 13.03.2026, Geschäftsbericht 15.04.2026 | — | Anker Kantonssteuer NP; JP-Kantonszeilen (Geschäftsbericht 2025, Teil III Ziffer 2) |
+| ESTV-Steuerstatistik 2025 (Faltblatt) | **verfügbar** | 01.06.2026 | — | VST national; DBST-Gesamtertrag 2025 (NP+JP), nicht NP-Anker; NP-Anker 2023 in `anker.csv` |
+| EFV Erfolgsrechnung 2025 | **verfügbar** | Rechnung 2025 | — | Bundesaggregate MÖSt inkl. LSVA, Zölle, Stempel, Tabak, Spielbanken; `bundesaggregate.csv`, `anker.csv` |
+| ESTV-Steuerstatistik NP/JP, Detail | **nicht für 2025** | Detail bis Steuerjahr 2023 (05.11.2026) | 2023 | Vorgesehener Ersetzungsweg für die AfS-2024-Gemeindewerte; nicht die aktuelle Quelle der Kantonszeilen (diese: ZH-Geschäftsbericht 2025, Teil III Ziffer 2) |
+| AfS ZH `KANTON_ZUERICH_298.csv` (JP) / `_299.csv` (NP) (Amt für Statistik; Steuerertrag juristischer bzw. natürlicher Personen, Nettoertrag 2024) | **nicht für 2025** | 2024 | 2024 | JP-Gemeindesteuern (298), NP-Gemeindesteuern (299); `data/zh/2025/jp_aufkommen.csv`, `anker.csv` |
+| BSV, Schweizerische Sozialversicherungsstatistik 2026 | **nicht für 2025** | 2024 | 2024 | SV-Beiträge gesamtschweizerisch; kantonale AN/AG-Aufteilung fehlt (Lücke, `anker.csv`) |
 | ESTV-MWST-Statistik | **nicht für 2025** | 2024 (XLSX 21.09.2026) | 2024 | MWST je Satzgruppe |
 | BFS-Einkommensverteilung SILC | **nicht für 2025** | 2024 (16.02.2026) | 2024 | Einkommensdezile |
 | BFS-HABE (Konsumquoten, Ungleichheit) | **nicht für 2025** | 2023 | 2023 | Konsumquoten (Q5) |

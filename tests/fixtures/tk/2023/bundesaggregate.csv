@@ -1,0 +1,10 @@
+# Testkanton-Fixture, erfundene Bundesaggregate (FR-034); keine Aussage über echte Werte.
+# quelle: Testkanton-Fixture, erfundene Bundesaggregate
+# referenzjahr: 2023
+# stand: 2023-01-01
+# kanton: TK
+# status: verbindlich
+abgabeart,betrag_chf,quelle,jahr,proxy_jahr
+mineraloelsteuer_lsva,100000,Testfixture Mineralölsteuer inkl. LSVA,2023,
+zoelle,50000,Testfixture Zölle,2023,
+uebrige_bundesabgaben,30000,Testfixture übrige Bundesabgaben,2023,

@@ -1,0 +1,13 @@
+# Testkanton-Fixture, erfundene JP-Werte (FR-033, A-017); keine Aussage über echte Werte.
+# quelle: Testkanton-Fixture, erfundene JP-Basiswerte
+# referenzjahr: 2023
+# stand: 2023-01-01
+# kanton: TK
+# status: verbindlich
+ebene,abgabeart,bfs_id,betrag_chf,quelle,jahr,proxy_jahr
+kanton,gewinn,,40000,Testfixture JP Gewinn Kanton,2023,
+kanton,kapital,,4000,Testfixture JP Kapital Kanton,2023,
+gemeinde,gewinn,9001,12000,Testfixture JP Gewinn Testdorf,2023,
+gemeinde,kapital,9001,1000,Testfixture JP Kapital Testdorf,2023,
+gemeinde,gewinn,9002,8000,Testfixture JP Gewinn Testwil,2023,
+gemeinde,kapital,9002,1000,Testfixture JP Kapital Testwil,2023,

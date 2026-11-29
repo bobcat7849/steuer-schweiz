@@ -26,6 +26,15 @@ Status = Literal["verbindlich", "platzhalter", "leer"]
 AnkerStatus = Literal["belegt", "luecke", "kommend"]
 AnkerKategorie = Literal["np", "jp", "bundesaggregat"]
 AnkerEbene = Literal["bund", "kanton", "gemeinde", "sozialwerk", "versicherer"]
+JpEbene = Literal["kanton", "gemeinde"]
+JpAbgabeart = Literal["gewinn", "kapital"]
+Bundesabgabeart = Literal["mineraloelsteuer_lsva", "zoelle", "uebrige_bundesabgaben"]
+BUNDESABGABEARTEN: tuple[Bundesabgabeart, ...] = (
+    "mineraloelsteuer_lsva",
+    "zoelle",
+    "uebrige_bundesabgaben",
+)
+"""Kanonische Bundesaggregate (FR-034(a)); eine Quelle für Schema und Bericht."""
 Tarifart = Literal["grundtarif", "verheiratetentarif"]
 Satzgruppe = Literal["normal", "reduktion", "sonder"]
 SATZGRUPPEN: tuple[Satzgruppe, ...] = ("normal", "reduktion", "sonder")
@@ -491,6 +500,133 @@ class AnkerDatei(KantonsDatei):
         return self
 
 
+class JpZeile(Streng):
+    """Ein JP-Posten je Ebene und Abgabeart (FR-033, A-017).
+
+    ``betrag_chf`` ist der kalibrierte Jahreswert der Baseline. Die Skalierung
+    mit dem Steuerfuss geschieht in der Aggregation; die Datei nennt nur die
+    Basis. Kantonszeilen tragen keine ``bfs_id``, Gemeindeszeilen genau eine.
+    """
+
+    ebene: JpEbene
+    abgabeart: JpAbgabeart
+    bfs_id: int | None = None
+    betrag_chf: float = Field(ge=0, allow_inf_nan=False)
+    quelle: str = Field(min_length=1)
+    jahr: Jahr
+    proxy_jahr: Jahr | None = None
+
+    @field_validator("bfs_id", "proxy_jahr", mode="before")
+    @classmethod
+    def _leer_als_none(cls, wert: object) -> object:
+        """Leere CSV-Felder sind ``None``, kein Ersatzwert (FR-029)."""
+
+        return None if wert in ("", None) else wert
+
+    @model_validator(mode="after")
+    def _ebene_und_jahr(self) -> JpZeile:
+        if self.ebene == "kanton" and self.bfs_id is not None:
+            raise ValueError("kanton: bfs_id muss leer bleiben")
+        if self.ebene == "gemeinde" and self.bfs_id is None:
+            raise ValueError("gemeinde: bfs_id fehlt")
+        if self.proxy_jahr is not None and self.proxy_jahr != self.jahr:
+            raise ValueError("proxy_jahr muss dem jahr entsprechen")
+        return self
+
+
+class JpAufkommenDatei(KantonsDatei):
+    """JP-Aggregatblock je Ebene und Abgabeart (FR-033, A-017).
+
+    Die Datei nennt den kalibrierten Jahreswert je Kantons- und Gemeindeebene.
+    Die Gemeindewerte tragen die BFS-Nummer; der Lader prüft sie gegen die
+    erwartete Gemeindemenge (FR-029).
+    """
+
+    zeilen: tuple[JpZeile, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _vollstaendig(self) -> JpAufkommenDatei:
+        schluessel = [(zeile.ebene, zeile.abgabeart, zeile.bfs_id) for zeile in self.zeilen]
+        if len(set(schluessel)) != len(schluessel):
+            raise ValueError("Ebene/Abgabeart/Gemeinde kommt mehrfach vor")
+        kanton = [zeile for zeile in self.zeilen if zeile.ebene == "kanton"]
+        if len(kanton) != 2 or {zeile.abgabeart for zeile in kanton} != {"gewinn", "kapital"}:
+            raise ValueError("Kanton braucht Gewinn- und Kapitalsteuer je einmal")
+        gemeinden: dict[int, set[str]] = {}
+        for zeile in self.zeilen:
+            if zeile.ebene != "gemeinde":
+                continue
+            if zeile.bfs_id is None:  # vom Schema ausgeschlossen; defensiv für Typen
+                continue
+            gemeinden.setdefault(zeile.bfs_id, set()).add(zeile.abgabeart)
+        for bfs_id, arten in gemeinden.items():
+            if arten != {"gewinn", "kapital"}:
+                raise ValueError(f"Gemeinde {bfs_id}: Gewinn- und Kapitalsteuer fehlen")
+        for zeile in self.zeilen:
+            if zeile.proxy_jahr is None:
+                if zeile.jahr != self.referenzjahr:
+                    raise ValueError(
+                        f"{zeile.ebene}/{zeile.abgabeart}: jahr {zeile.jahr} ist nicht das "
+                        f"Referenzjahr {self.referenzjahr}; proxy_jahr setzen"
+                    )
+            elif zeile.jahr == self.referenzjahr:
+                raise ValueError(
+                    f"{zeile.ebene}/{zeile.abgabeart}: proxy_jahr bei Referenzjahr unzulässig"
+                )
+        return self
+
+
+class BundesaggregatZeile(Streng):
+    """Ein Bundesaggregat als kalibrierter Jahreswert (FR-034).
+
+    Die Aggregate werden nicht pro Person verteilt und nicht hochgerechnet;
+    ``betrag_chf`` ist der Jahreswert des Bundes.
+    """
+
+    abgabeart: Bundesabgabeart
+    betrag_chf: float = Field(gt=0, allow_inf_nan=False)
+    quelle: str = Field(min_length=1)
+    jahr: Jahr
+    proxy_jahr: Jahr | None = None
+
+    @field_validator("proxy_jahr", mode="before")
+    @classmethod
+    def _leer_als_none(cls, wert: object) -> object:
+        return None if wert in ("", None) else wert
+
+
+class BundesaggregateDatei(KantonsDatei):
+    """Mineralölsteuer inkl. LSVA, Zölle und übrige Bundesabgaben (FR-034)."""
+
+    zeilen: tuple[BundesaggregatZeile, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _vollstaendig(self) -> BundesaggregateDatei:
+        arten = [zeile.abgabeart for zeile in self.zeilen]
+        if len(set(arten)) != len(arten):
+            raise ValueError("Bundesabgabe kommt mehrfach vor")
+        if set(arten) != set(BUNDESABGABEARTEN) or len(arten) != 3:
+            raise ValueError(
+                "Bundesaggregate müssen Mineralölsteuer inkl. LSVA, Zölle und "
+                "übrige Bundesabgaben je einmal nennen"
+            )
+        for zeile in self.zeilen:
+            if zeile.proxy_jahr is None:
+                if zeile.jahr != self.referenzjahr:
+                    raise ValueError(
+                        f"{zeile.abgabeart}: jahr {zeile.jahr} ist nicht das Referenzjahr "
+                        f"{self.referenzjahr}; proxy_jahr setzen"
+                    )
+            else:
+                if zeile.proxy_jahr != zeile.jahr:
+                    raise ValueError(f"{zeile.abgabeart}: proxy_jahr muss dem jahr entsprechen")
+                if zeile.jahr == self.referenzjahr:
+                    raise ValueError(
+                        f"{zeile.abgabeart}: proxy_jahr ist nur für ein abweichendes jahr zulässig"
+                    )
+        return self
+
+
 class Projektkonfiguration(Streng):
     """Fixiert Kanton und Referenzjahr des Projekts (OD-03, FR-030)."""
 
@@ -525,6 +661,8 @@ class Datenstand(Streng):
     vermoegensverteilung: VermoegensverteilungDatei
     verteilung_uebrige_einkuenfte: VerteilungUebrigeEinkuenfteDatei
     verrechnungssteuer: VerrechnungssteuerDatei
+    jp_aufkommen: JpAufkommenDatei
+    bundesaggregate: BundesaggregateDatei
     quellen: tuple[Quellenangabe, ...]
 
     @property
