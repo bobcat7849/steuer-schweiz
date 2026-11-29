@@ -51,6 +51,18 @@ def test_tarif_akzeptiert_monotone_stufen() -> None:
     assert [stufe.ab for stufe in ergebnis.stufen] == [0, 10000, 50000]
 
 
+def test_tarif_akzeptiert_fallende_saetze() -> None:
+    # Keine Monotonieprüfung (FR-026): der Bundestarif fällt oben 13,2 % → 11,5 %.
+    ergebnis = tarif(
+        [
+            {"ab": 0, "satz": 13.2},
+            {"ab": 716600, "satz": 11.5},
+        ]
+    )
+
+    assert [stufe.satz for stufe in ergebnis.stufen] == [13.2, 11.5]
+
+
 def test_tarifdatei_verlangt_beide_tarifarten() -> None:
     with pytest.raises(ValidationError) as fehler:
         TarifDatei.model_validate(
@@ -66,10 +78,40 @@ def test_tarifdatei_verlangt_beide_tarifarten() -> None:
                         "stufen": [{"ab": 0, "satz": 0}],
                     }
                 ],
+                "bundestarife": [
+                    {"name": "A", "tarifart": "grundtarif", "stufen": [{"ab": 0, "satz": 0}]},
+                    {
+                        "name": "B",
+                        "tarifart": "verheiratetentarif",
+                        "stufen": [{"ab": 0, "satz": 0}],
+                    },
+                ],
             }
         )
 
     assert "verheiratetentarif" in str(fehler.value)
+
+
+def test_tarifdatei_verlangt_bundestarife() -> None:
+    with pytest.raises(ValidationError) as fehler:
+        TarifDatei.model_validate(
+            {
+                "quelle": "Fixture",
+                "referenzjahr": 2023,
+                "stand": "2023-01-01",
+                "kanton": "TK",
+                "tarife": [
+                    {"name": "A", "tarifart": "grundtarif", "stufen": [{"ab": 0, "satz": 0}]},
+                    {
+                        "name": "B",
+                        "tarifart": "verheiratetentarif",
+                        "stufen": [{"ab": 0, "satz": 0}],
+                    },
+                ],
+            }
+        )
+
+    assert "bundestarife" in str(fehler.value)
 
 
 def test_datei_verlangt_quelle_referenzjahr_und_stand() -> None:
@@ -81,6 +123,14 @@ def test_datei_verlangt_quelle_referenzjahr_und_stand() -> None:
                     {"name": "A", "tarifart": "grundtarif", "stufen": [{"ab": 0, "satz": 0}]},
                     {
                         "name": "B",
+                        "tarifart": "verheiratetentarif",
+                        "stufen": [{"ab": 0, "satz": 0}],
+                    },
+                ],
+                "bundestarife": [
+                    {"name": "C", "tarifart": "grundtarif", "stufen": [{"ab": 0, "satz": 0}]},
+                    {
+                        "name": "D",
                         "tarifart": "verheiratetentarif",
                         "stufen": [{"ab": 0, "satz": 0}],
                     },

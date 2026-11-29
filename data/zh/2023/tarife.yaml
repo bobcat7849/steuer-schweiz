@@ -62,3 +62,64 @@ tarife:
     satz: 12.0
   - ab: 354100
     satz: 13.0
+bundestarife:
+- name: Bundes-Grundtarif
+  tarifart: grundtarif
+  stufen:
+  - ab: 0
+    satz: 0.0
+  - ab: 14800
+    satz: 0.77
+  - ab: 32200
+    satz: 0.88
+  - ab: 42200
+    satz: 2.64
+  - ab: 56200
+    satz: 2.97
+  - ab: 73900
+    satz: 5.94
+  - ab: 79600
+    satz: 6.6
+  - ab: 105500
+    satz: 8.8
+  - ab: 137200
+    satz: 11.0
+  - ab: 179400
+    satz: 13.2
+  - ab: 769600
+    satz: 12.35
+  - ab: 769700
+    satz: 11.5
+- name: Bundes-Verheiratetentarif
+  tarifart: verheiratetentarif
+  stufen:
+  - ab: 0
+    satz: 0.0
+  - ab: 28800
+    satz: 1.0
+  - ab: 51800
+    satz: 2.0
+  - ab: 59400
+    satz: 3.0
+  - ab: 76700
+    satz: 4.0
+  - ab: 92000
+    satz: 5.0
+  - ab: 105400
+    satz: 6.0
+  - ab: 116900
+    satz: 7.0
+  - ab: 126500
+    satz: 8.0
+  - ab: 134200
+    satz: 9.0
+  - ab: 139900
+    satz: 10.0
+  - ab: 143800
+    satz: 11.0
+  - ab: 145800
+    satz: 12.0
+  - ab: 147700
+    satz: 13.0
+  - ab: 912600
+    satz: 11.5

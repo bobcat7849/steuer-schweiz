@@ -36,6 +36,10 @@ def test_laedt_zweiten_kanton_allein_aus_dateien(fixture_basis: Path) -> None:
     assert len(stand.steuerfuesse.gemeinden) == 2
     assert stand.steuerfuesse.kantonssteuerfuss.einkommen == 100
     assert stand.tarife.tarife[0].stufen[1].ab == 10000
+    assert [tarif.tarifart for tarif in stand.bundestarife] == [
+        "grundtarif",
+        "verheiratetentarif",
+    ]
     assert len(stand.verteilung.zeilen) == 10
     assert stand.konsumquoten.zeilen == ()
 
@@ -53,6 +57,7 @@ def test_quellen_nennen_quelle_jahr_und_stand(fixture_basis: Path) -> None:
         "abzuege.yaml",
         "verteilung_einkommen.csv",
         "konsumquoten.csv",
+        "gemeinden_erwartet.csv",
     ]
     for quelle in stand.quellen:
         assert quelle.quelle
@@ -89,7 +94,7 @@ def test_fehlende_datei_bricht_ab(fixture_kopie: Path) -> None:
 def test_alle_fehler_werden_zeilenweise_gesammelt(fixture_kopie: Path) -> None:
     tarifpfad = ordner(fixture_kopie) / "tarife.yaml"
     tarife = lies_yaml(tarifpfad)
-    tarife["tarife"][0]["stufen"][2]["satz"] = 1
+    tarife["tarife"][0]["stufen"][2]["satz"] = 150
     schreibe_yaml(tarifpfad, tarife)
 
     steuerfusspfad = ordner(fixture_kopie) / "steuerfuesse.yaml"
@@ -103,20 +108,20 @@ def test_alle_fehler_werden_zeilenweise_gesammelt(fixture_kopie: Path) -> None:
     fehler = ausnahme.value.fehler
     assert len(fehler) == 2
     assert len(str(ausnahme.value).splitlines()) == 2
-    assert any("fällt" in eintrag.meldung for eintrag in fehler)
+    assert any("100" in eintrag.meldung for eintrag in fehler)
     assert any("vermoegen" in eintrag.position for eintrag in fehler)
 
 
-def test_nicht_monotoner_tarif_bricht_import_ab(fixture_kopie: Path) -> None:
+def test_fallender_tarifsatz_bricht_import_nicht_ab(fixture_kopie: Path) -> None:
+    # Keine Monotonieprüfung: der amtliche Bundestarif fällt am oberen Rand.
     pfad = ordner(fixture_kopie) / "tarife.yaml"
     inhalt = lies_yaml(pfad)
-    inhalt["tarife"][0]["stufen"][2]["ab"] = 5000
+    inhalt["tarife"][0]["stufen"][2]["satz"] = 1
     schreibe_yaml(pfad, inhalt)
 
-    with pytest.raises(Datenfehler) as ausnahme:
-        lade(fixture_kopie)
+    stand = lade(fixture_kopie)
 
-    assert "liegt nicht über" in str(ausnahme.value)
+    assert stand.tarife.tarife[0].stufen[2].satz == 1
 
 
 def test_referenzjahr_muss_zum_ordner_passen(fixture_kopie: Path) -> None:
@@ -196,3 +201,40 @@ def test_projektkonfiguration_wird_gelesen(fixture_kopie: Path) -> None:
 
     assert projekt.kanton == "TK"
     assert projekt.referenzjahr == 2023
+
+
+def test_fehlende_gemeinde_bricht_mit_namen_ab(fixture_kopie: Path) -> None:
+    pfad = ordner(fixture_kopie) / "steuerfuesse.yaml"
+    inhalt = lies_yaml(pfad)
+    inhalt["gemeinden"] = [
+        gemeinde for gemeinde in inhalt["gemeinden"] if gemeinde["name"] != "Testwil"
+    ]
+    schreibe_yaml(pfad, inhalt)
+
+    with pytest.raises(Datenfehler) as ausnahme:
+        lade(fixture_kopie)
+
+    assert "Gemeinde fehlt: Testwil (BFS 9002)" in str(ausnahme.value)
+
+
+def test_unerwartete_gemeinde_bricht_ab(fixture_kopie: Path) -> None:
+    pfad = ordner(fixture_kopie) / "steuerfuesse.yaml"
+    inhalt = lies_yaml(pfad)
+    inhalt["gemeinden"].append(
+        {"bfs_id": 9003, "name": "Testhausen", "einkommen": 90, "vermoegen": 90}
+    )
+    schreibe_yaml(pfad, inhalt)
+
+    with pytest.raises(Datenfehler) as ausnahme:
+        lade(fixture_kopie)
+
+    assert "unerwartete Gemeinde: Testhausen (BFS 9003)" in str(ausnahme.value)
+
+
+def test_fehlende_gemeindeliste_bricht_ab(fixture_kopie: Path) -> None:
+    (ordner(fixture_kopie) / "gemeinden_erwartet.csv").unlink()
+
+    with pytest.raises(Datenfehler) as ausnahme:
+        lade(fixture_kopie)
+
+    assert "gemeinden_erwartet.csv" in str(ausnahme.value)

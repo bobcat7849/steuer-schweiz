@@ -1,0 +1,40 @@
+# Datenquellen 2025 — Verfügbarkeit und Proxy-Jahre
+
+Referenzjahr des Projekts: **2025**. Stand der Prüfung: **2026-11-29**.
+Kein Wert in `data/` wird geschätzt; fehlt eine Quelle für 2025, steht das
+neueste publizierte Jahr als Proxy, klar mit Quelle und Jahr markiert.
+
+| Quelle | Für 2025 | Publikation | Proxy | Verwendung |
+| --- | --- | --- | --- | --- |
+| ESTV-Grunddaten (Tarife, Steuerfüsse, Abzüge) | **verfügbar** | laufend | — | `data/zh/2025/*.yaml`, importiert |
+| ZH-Jahresrechnung / Geschäftsbericht | **verfügbar** | Rechnung 13.03.2026, Geschäftsbericht 15.04.2026 | — | Anker Kantonssteuer NP |
+| ESTV-Steuerstatistik 2025 (Faltblatt) | **verfügbar** | 01.06.2026 | — | Anker direkte Bundessteuer 2025 |
+| ESTV-Steuerstatistik NP/JP, Detail | **nicht für 2025** | Detail bis Steuerjahr 2023 (05.11.2026) | 2023 | JP-Block, Detailvergleich |
+| ESTV-MWST-Statistik | **nicht für 2025** | 2024 (XLSX 21.09.2026) | 2024 | MWST je Satzgruppe |
+| BFS-Einkommensverteilung SILC | **nicht für 2025** | 2024 (16.02.2026) | 2024 | Einkommensdezile |
+| BFS-HABE (Konsumquoten, Ungleichheit) | **nicht für 2025** | 2023 | 2023 | Konsumquoten (Q5) |
+
+## Was das für die Datendateien heisst
+
+- `tarife.yaml`, `steuerfuesse.yaml`, `abzuege.yaml`: echte ESTV-Werte 2025
+  (Kantonssteuerfuss 98 %, 160 Gemeinden). Der Kantonstarif und der Bundestarif
+  (eigener Verheiratetentarif) stehen 1:1 aus dem Export in `tarife.yaml`,
+  inklusive des fallenden oberen Rands des Bundestarifs (13,2 % → 11,5 %);
+  die Sätze werden unverändert übernommen, auch als Export-Gleitkommazahl
+  (z. B. 2.97 als 2.9699999999999998). Abzug
+  `MaxTechnZinssatzEE_CHF_FINMA1000_EK` trägt im ESTV-Export den Prozentwert
+  350; er wird unverändert durchgereicht, nicht als Satz gedeutet.
+- `gemeinden_erwartet.csv`: Liste der erwarteten BFS-Gemeinden; eine fehlende
+  Gemeinde in `steuerfuesse.yaml` bricht den Lauf mit ihrem Namen ab
+  (FR-029, E-004, C-001).
+- `verteilung_einkommen.csv`: **Platzhalter** (`status: platzhalter`). Die
+  BFS-Zahlen 2024 sind Dezilgrenzen, nicht Dezilmittel; die Kuratierung auf
+  `mittel_chf`/`median_chf` steht aus. Bis dahin keine offiziellen Werte.
+- `konsumquoten.csv`: **leer** (`status: leer`), HABE 2023 als Proxy-Jahr
+  vorgesehen; die Erhebung je Dezil und MWST-Satzgruppe fehlt noch (Q5).
+- `data/zh/2023/` bleibt als Historie liegen und wird nicht mehr geladen.
+
+## Korrektur zur Ausgangslage
+
+Die ZH-Jahresrechnung 2025 ist **abgeschlossen und publiziert** (Überschuss
+727 Mio. Franken, Steuererträge 9,8 Mrd. Franken). Sie ist kein Proxy-Fall.

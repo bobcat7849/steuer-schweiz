@@ -21,3 +21,75 @@ tarife:
         satz: 4
       - ab: 80000
         satz: 9
+# Bundestarif mit fallendem oberen Rand (13,2 % → 11,5 %, FR-002(c))
+bundestarife:
+  - name: Bundes-Grundtarif
+    tarifart: grundtarif
+    stufen:
+      - ab: 0
+        satz: 0
+      - ab: 14500
+        satz: 1
+      - ab: 31600
+        satz: 2
+      - ab: 41400
+        satz: 3
+      - ab: 55200
+        satz: 4
+      - ab: 72500
+        satz: 5
+      - ab: 78100
+        satz: 6
+      - ab: 103600
+        satz: 7
+      - ab: 134600
+        satz: 8
+      - ab: 176000
+        satz: 9
+      - ab: 212400
+        satz: 10
+      - ab: 261500
+        satz: 11
+      - ab: 310100
+        satz: 11.5
+      - ab: 350200
+        satz: 12.35
+      - ab: 443600
+        satz: 13.2
+      - ab: 716600
+        satz: 11.5
+  - name: Bundes-Verheiratetentarif
+    tarifart: verheiratetentarif
+    stufen:
+      - ab: 0
+        satz: 0
+      - ab: 29000
+        satz: 1
+      - ab: 63200
+        satz: 2
+      - ab: 82800
+        satz: 3
+      - ab: 110400
+        satz: 4
+      - ab: 145000
+        satz: 5
+      - ab: 156200
+        satz: 6
+      - ab: 207200
+        satz: 7
+      - ab: 269200
+        satz: 8
+      - ab: 352000
+        satz: 9
+      - ab: 424800
+        satz: 10
+      - ab: 523000
+        satz: 11
+      - ab: 620200
+        satz: 11.5
+      - ab: 700400
+        satz: 12.35
+      - ab: 887200
+        satz: 13.2
+      - ab: 1433200
+        satz: 11.5

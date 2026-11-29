@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 from .schema import (
     AbzuegeDatei,
     Datenstand,
+    GemeindenErwartetDatei,
     KonsumquotenDatei,
     Projektkonfiguration,
     Quellenangabe,
@@ -66,12 +67,40 @@ def _meldung(text: str) -> str:
     return text
 
 
-def _fehler_aus(datei: str, ausnahme: ValidationError, praefix: str = "") -> list[Dateifehler]:
+def _position(ort: list[str], praefix: str, zeilen_offset: int | None) -> str:
+    """Bildet den pydantic-Fehlerort auf die Position in der Datei ab."""
+
+    if zeilen_offset is not None:
+        if len(ort) >= 2 and ort[0] == "zeilen" and ort[1].isdigit():
+            # Zeilennummer aus dem CSV: Kopfzeile plus Offset plus Index.
+            position = f"Zeile {int(ort[1]) + zeilen_offset + 2}"
+            if len(ort) > 2:
+                position += "." + ".".join(ort[2:])
+            return position
+        return ".".join(ort) or "<datei>"
+    ort_text = ".".join(ort)
+    return f"{praefix}.{ort_text}" if praefix and ort_text else praefix or ort_text or "<datei>"
+
+
+def _fehler_aus(
+    datei: str,
+    ausnahme: ValidationError,
+    *,
+    praefix: str = "",
+    zeilen_offset: int | None = None,
+) -> list[Dateifehler]:
+    """Übersetzt einen ValidationError in Dateifehler mit Datei und Position."""
+
     fehler: list[Dateifehler] = []
     for eintrag in ausnahme.errors(include_url=False):
-        ort = ".".join(str(teil) for teil in eintrag["loc"])
-        position = f"{praefix}.{ort}" if praefix and ort else praefix or ort or "<datei>"
-        fehler.append(Dateifehler(datei=datei, position=position, meldung=_meldung(eintrag["msg"])))
+        ort = [str(teil) for teil in eintrag["loc"]]
+        fehler.append(
+            Dateifehler(
+                datei=datei,
+                position=_position(ort, praefix, zeilen_offset),
+                meldung=_meldung(eintrag["msg"]),
+            )
+        )
     return fehler
 
 
@@ -134,7 +163,6 @@ def _lade_csv[Modell: BaseModel](
     if not zeilen:
         return None, [Dateifehler(datei=datei, position="Zeile 1", meldung="CSV-Kopfzeile fehlt")]
 
-    fehler: list[Dateifehler] = []
     gelesen: list[dict[str, object]] = []
     leser = csv.DictReader(zeilen)
     for zeile in leser:
@@ -145,25 +173,19 @@ def _lade_csv[Modell: BaseModel](
     try:
         return modell.model_validate({**kopf, "zeilen": gelesen}), []
     except ValidationError as ausnahme:
-        for eintrag in ausnahme.errors(include_url=False):
-            ort = [str(teil) for teil in eintrag["loc"]]
-            if len(ort) >= 2 and ort[0] == "zeilen" and ort[1].isdigit():
-                # Zeilennummer aus dem CSV: Kopfzeile plus Offset plus Index.
-                nummer = int(ort[1]) + offset + 2
-                position = f"Zeile {nummer}"
-                if len(ort) > 2:
-                    position += "." + ".".join(ort[2:])
-            else:
-                position = ".".join(ort) or "<datei>"
-            fehler.append(
-                Dateifehler(datei=datei, position=position, meldung=_meldung(eintrag["msg"]))
-            )
-        return None, fehler
+        return None, _fehler_aus(datei, ausnahme, zeilen_offset=offset)
 
 
 def _pruefe_kopf(
     datei: str,
-    inhalt: TarifDatei | SteuerfuesseDatei | AbzuegeDatei | VerteilungDatei | KonsumquotenDatei,
+    inhalt: (
+        TarifDatei
+        | SteuerfuesseDatei
+        | AbzuegeDatei
+        | VerteilungDatei
+        | KonsumquotenDatei
+        | GemeindenErwartetDatei
+    ),
     kanton: str,
     referenzjahr: int,
 ) -> list[Dateifehler]:
@@ -186,6 +208,42 @@ def _pruefe_kopf(
                 ),
             )
         )
+    return fehler
+
+
+def _pruefe_gemeinden(
+    datei: str,
+    steuerfuesse: SteuerfuesseDatei,
+    erwartet: GemeindenErwartetDatei,
+) -> list[Dateifehler]:
+    """Vergleicht die importierten Gemeinden mit der erwarteten Menge.
+
+    Eine fehlende Gemeinde bricht mit ihrem Namen ab (FR-029, E-004); eine
+    Gemeinde ausserhalb des erwarteten Registers ist ebenso ein Datenfehler
+    (C-001).
+    """
+
+    fehler: list[Dateifehler] = []
+    vorhanden = {gemeinde.bfs_id: gemeinde.name for gemeinde in steuerfuesse.gemeinden}
+    soll = {gemeinde.bfs_id: gemeinde.name for gemeinde in erwartet.zeilen}
+    for bfs_id, name in soll.items():
+        if bfs_id not in vorhanden:
+            fehler.append(
+                Dateifehler(
+                    datei=datei,
+                    position="gemeinden",
+                    meldung=f"Gemeinde fehlt: {name} (BFS {bfs_id})",
+                )
+            )
+    for bfs_id, name in vorhanden.items():
+        if bfs_id not in soll:
+            fehler.append(
+                Dateifehler(
+                    datei=datei,
+                    position="gemeinden",
+                    meldung=f"unerwartete Gemeinde: {name} (BFS {bfs_id})",
+                )
+            )
     return fehler
 
 
@@ -220,6 +278,17 @@ def lade_daten(
     fehler.extend(dateifehler)
     konsumquoten, dateifehler = _lade_csv(ordner / "konsumquoten.csv", KonsumquotenDatei)
     fehler.extend(dateifehler)
+    erwartete_gemeinden, dateifehler = _lade_csv(
+        ordner / "gemeinden_erwartet.csv", GemeindenErwartetDatei
+    )
+    fehler.extend(dateifehler)
+
+    if steuerfuesse is not None and erwartete_gemeinden is not None:
+        fehler.extend(
+            _pruefe_gemeinden(
+                (ordner / "steuerfuesse.yaml").as_posix(), steuerfuesse, erwartete_gemeinden
+            )
+        )
 
     quellen: list[Quellenangabe] = []
     for dateiname, inhalt in (
@@ -228,6 +297,7 @@ def lade_daten(
         ("abzuege.yaml", abzuege),
         ("verteilung_einkommen.csv", verteilung),
         ("konsumquoten.csv", konsumquoten),
+        ("gemeinden_erwartet.csv", erwartete_gemeinden),
     ):
         if inhalt is None:
             continue

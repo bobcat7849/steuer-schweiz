@@ -1,0 +1,127 @@
+quelle: ESTV-Steuerrechner, Grunddaten-Export API_exportManyTaxScales (Kanton ZH)
+referenzjahr: 2025
+stand: '2026-11-29'
+status: verbindlich
+kanton: ZH
+tarife:
+- name: Grundtarif
+  tarifart: grundtarif
+  stufen:
+  - ab: 0
+    satz: 0.0
+  - ab: 6900
+    satz: 2.0
+  - ab: 11800
+    satz: 3.0
+  - ab: 16600
+    satz: 4.0
+  - ab: 24500
+    satz: 5.0
+  - ab: 34100
+    satz: 6.0
+  - ab: 45100
+    satz: 7.0
+  - ab: 58000
+    satz: 8.0
+  - ab: 75400
+    satz: 9.0
+  - ab: 109000
+    satz: 10.0
+  - ab: 142200
+    satz: 11.0
+  - ab: 194900
+    satz: 12.0
+  - ab: 263300
+    satz: 13.0
+- name: Verheiratetentarif
+  tarifart: verheiratetentarif
+  stufen:
+  - ab: 0
+    satz: 0.0
+  - ab: 13900
+    satz: 2.0
+  - ab: 20200
+    satz: 3.0
+  - ab: 28200
+    satz: 4.0
+  - ab: 37900
+    satz: 5.0
+  - ab: 49000
+    satz: 6.0
+  - ab: 63300
+    satz: 7.0
+  - ab: 95100
+    satz: 8.0
+  - ab: 127000
+    satz: 9.0
+  - ab: 174900
+    satz: 10.0
+  - ab: 232100
+    satz: 11.0
+  - ab: 294200
+    satz: 12.0
+  - ab: 365800
+    satz: 13.0
+bundestarife:
+- name: Bundes-Grundtarif
+  tarifart: grundtarif
+  stufen:
+  - ab: 0
+    satz: 0.0
+  - ab: 15200
+    satz: 0.77
+  - ab: 33200
+    satz: 0.88
+  - ab: 43500
+    satz: 2.64
+  - ab: 58000
+    satz: 2.9699999999999998
+  - ab: 76100
+    satz: 5.9399999999999995
+  - ab: 82000
+    satz: 6.6
+  - ab: 108800
+    satz: 8.8
+  - ab: 141500
+    satz: 11.0
+  - ab: 184900
+    satz: 13.2
+  - ab: 793300
+    satz: 13.2
+  - ab: 793400
+    satz: 11.5
+- name: Bundes-Verheiratetentarif
+  tarifart: verheiratetentarif
+  stufen:
+  - ab: 0
+    satz: 0.0
+  - ab: 29700
+    satz: 1.0
+  - ab: 53400
+    satz: 2.0
+  - ab: 61300
+    satz: 3.0
+  - ab: 79100
+    satz: 4.0
+  - ab: 94900
+    satz: 5.0
+  - ab: 108600
+    satz: 6.0
+  - ab: 120500
+    satz: 7.0
+  - ab: 130500
+    satz: 8.0
+  - ab: 138300
+    satz: 9.0
+  - ab: 144200
+    satz: 10.0
+  - ab: 148200
+    satz: 11.0
+  - ab: 150300
+    satz: 12.0
+  - ab: 152300
+    satz: 13.0
+  - ab: 940800
+    satz: 13.0
+  - ab: 940900
+    satz: 11.5

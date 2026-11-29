@@ -15,6 +15,10 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 KantonCode = Annotated[str, Field(pattern=r"^[A-Z]{2}$")]
 Jahr = Annotated[int, Field(ge=2000, le=2100)]
 Prozent = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
+# Abzüge tragen den ESTV-Prozentwert unverändert; der Export nennt einzelne
+# Werte über 100 (2025: 350 beim technischen Zinssatz), die nicht als Satz
+# gedeutet, sondern nur durchgereicht werden.
+Abzugsprozent = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 Betrag = Annotated[float, Field(allow_inf_nan=False)]
 
 Status = Literal["verbindlich", "platzhalter", "leer"]
@@ -44,54 +48,46 @@ class Tarifstufe(Streng):
     satz: Prozent
 
 
-def pruefe_tarifstufen(stufen: tuple[Tarifstufe, ...]) -> None:
-    """Monotonieprüfung der Tarifstufen (FR-026(b)).
+class Tarif(Streng):
+    """Statutarischer Tarif mit Stufen-Semantik (FR-002, FR-026).
 
-    Grenzen steigen streng, Sätze fallen nicht, die erste Stufe beginnt bei 0.
-    Ein Verstoss ist ein Schemafehler und bricht den Import ab (FR-026(a)).
+    Die Sätze müssen nicht monoton sein: der amtliche Bundestarif fällt am
+    oberen Rand (13,2 % → 11,5 %). Geprüft wird stattdessen der Roundtrip
+    gegen den ESTV-Export (FR-026).
     """
 
-    if not stufen:
-        raise ValueError("Tarif hat keine Stufen")
-    if stufen[0].ab != 0:
-        raise ValueError(f"erste Tarifstufe muss bei 0 beginnen, nicht bei {stufen[0].ab}")
-    for nummer, (vorher, jetzt) in enumerate(zip(stufen, stufen[1:], strict=False), start=2):
-        if jetzt.ab <= vorher.ab:
-            raise ValueError(
-                f"Stufe {nummer}: Grenze {jetzt.ab} liegt nicht über der vorigen ({vorher.ab})"
-            )
-        if jetzt.satz < vorher.satz:
-            raise ValueError(
-                f"Stufe {nummer}: Satz {jetzt.satz} fällt gegenüber der vorigen Stufe "
-                f"({vorher.satz})"
-            )
-
-
-class Tarif(Streng):
     name: str = Field(min_length=1)
     tarifart: Tarifart
     stufen: tuple[Tarifstufe, ...] = Field(min_length=1)
 
-    @model_validator(mode="after")
-    def _monoton(self) -> Tarif:
-        pruefe_tarifstufen(self.stufen)
-        return self
+
+def _pruefe_beide_arten(tarife: tuple[Tarif, ...], feld: str) -> None:
+    """Verlangt Grund- und Verheiratetentarif je einmal (FR-002(a))."""
+
+    arten = [tarif.tarifart for tarif in tarife]
+    if len(set(arten)) != len(arten):
+        raise ValueError(f"{feld}: Tarifart kommt mehrfach vor")
+    for pflicht in ("grundtarif", "verheiratetentarif"):
+        if pflicht not in arten:
+            raise ValueError(f"{feld}: Tarifart {pflicht} fehlt")
 
 
 class TarifDatei(Kopf):
-    """Kantonstarife je Veranlagungsart (FR-002, FR-019)."""
+    """Statutarische Tarife je Veranlagungsart (FR-002, FR-019).
+
+    ``tarife`` sind die Kantonstarife, ``bundestarife`` der direkte
+    Bundessteuertarif. Beide werden aus demselben ESTV-Export 1:1 übernommen
+    (FR-002(c), FR-026) und tragen die Kopf-Metadaten dieser Datei.
+    """
 
     kanton: KantonCode
     tarife: tuple[Tarif, ...] = Field(min_length=1)
+    bundestarife: tuple[Tarif, ...] = Field(min_length=1)
 
     @model_validator(mode="after")
     def _eine_je_art(self) -> TarifDatei:
-        arten = [tarif.tarifart for tarif in self.tarife]
-        if len(set(arten)) != len(arten):
-            raise ValueError("Tarifart kommt mehrfach vor")
-        for pflicht in ("grundtarif", "verheiratetentarif"):
-            if pflicht not in arten:
-                raise ValueError(f"Tarifart {pflicht} fehlt")
+        _pruefe_beide_arten(self.tarife, "tarife")
+        _pruefe_beide_arten(self.bundestarife, "bundestarife")
         return self
 
 
@@ -125,6 +121,34 @@ class SteuerfuesseDatei(Kopf):
         return self
 
 
+class ErwarteteGemeinde(Streng):
+    """Eine Gemeinde, die im Datenstand vorkommen muss (FR-029, E-004)."""
+
+    bfs_id: int = Field(gt=0)
+    name: str = Field(min_length=1)
+
+
+class GemeindenErwartetDatei(Kopf):
+    """Erwartete Gemeindemenge des Kantons (FR-029, C-001, E-004).
+
+    Die Liste ist der eingefrorene Abgleichsstand aus dem BFS-Register; fehlt
+    eine Gemeinde in den Steuerfüssen, bricht der Lauf mit ihrem Namen ab.
+    """
+
+    kanton: KantonCode
+    zeilen: tuple[ErwarteteGemeinde, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _eindeutig(self) -> GemeindenErwartetDatei:
+        ids = [gemeinde.bfs_id for gemeinde in self.zeilen]
+        if len(set(ids)) != len(ids):
+            raise ValueError("BFS-Nummer kommt mehrfach vor")
+        namen = [gemeinde.name for gemeinde in self.zeilen]
+        if len(set(namen)) != len(namen):
+            raise ValueError("Gemeindename kommt mehrfach vor")
+        return self
+
+
 class Abzug(Streng):
     """Eine Abzugsposition des ESTV-Grunddaten-Exports (FR-003(a))."""
 
@@ -132,7 +156,7 @@ class Abzug(Streng):
     bezeichnung: str = Field(min_length=1)
     format: str = Field(min_length=1)
     betrag: Betrag
-    prozent: Prozent
+    prozent: Abzugsprozent
     minimum: Betrag
     maximum: Betrag
 
@@ -246,3 +270,9 @@ class Datenstand(Streng):
     verteilung: VerteilungDatei
     konsumquoten: KonsumquotenDatei
     quellen: tuple[Quellenangabe, ...]
+
+    @property
+    def bundestarife(self) -> tuple[Tarif, ...]:
+        """Bundestarife aus der Tarifdatei, ohne zweite Quelle (FR-002(c))."""
+
+        return self.tarife.bundestarife

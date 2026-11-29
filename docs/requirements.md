@@ -2,7 +2,7 @@
 
 **Status:** Verbindlich (freigegeben durch den Nutzer nach Prototyp-Verifikation). Die Entscheide Q1–Q15, die Prototyp-Korrekturen und die Entscheide zu JP-Aggregatblock, MWST-Satzgruppen, Kalibrierungsverfahren, Kirchensteuer-Ausschluss, Oberflächen-Abgrenzung und Bundesaggregaten sind bindend.
 **Pilot:** Kanton Zürich, mit allen Gemeinden.
-**Referenzjahr:** neuestes Jahr, für das alle Quellen vollständig sind; Ziel ca. 2023, Fixierung beim Design (Q8).
+**Referenzjahr:** 2025; Proxy-Jahre je Quelle dokumentiert (Details: `docs/datenquellen-2025.md`).
 **Sprache:** Deutsch.
 
 ## 1. Zweck
@@ -65,7 +65,7 @@ Belege: Steuergesetz Kanton Zürich §§ 2 Abs. 2, 35, 47; BSV, "Beiträge an di
 
 ### 2.4 Datenbasis
 
-Eingabedaten sind öffentliche, aggregierte Statistiken: ESTV-Grunddaten (Gemeindesteuerfüsse, Kantonstarife, Abzüge, Steuerjahre 2010–2025), Einkommens- und Haushaltsverteilung (BFS), Konsumquoten je Einkommensdezil und MWST-Satzgruppe mit Satzgruppen-Skalierungsfaktoren (BFS/HBS), Vermögensverteilung (ESTV-Verteilungsstatistik), Bevölkerungsstruktur und mittleres Reineinkommen je Gemeinde (BFS, ESTV-Statistik), Beitragssätze und Bemessungsgrenzen (BSV), Kalibrierungsanker getrennt für natürliche Personen, juristische Personen und Bundesaggregate, je Ebene und Abgabeart, mit Quelle (ESTV, BSV, ESTV-MWST-Statistik, Jahresrechnung Kanton Zürich); JP-Anteile aus ESTV-Steuerstatistik und Jahresrechnung; Bundesaggregate (Mineralölsteuer/LSVA, Zölle, übrige Bundesabgaben) aus ESTV/EZV-Statistik und Jahresrechnung Bund. Jede Datei trägt Quelle, Referenzjahr und Stand, per FR-027.
+Eingabedaten sind öffentliche, aggregierte Statistiken: ESTV-Grunddaten (Gemeindesteuerfüsse, Kantonstarife, Abzüge, Steuerjahre 2010–2025), Einkommens- und Haushaltsverteilung (BFS), Konsumquoten je Einkommensdezil und MWST-Satzgruppe mit Satzgruppen-Skalierungsfaktoren (BFS/HBS), Vermögensverteilung (ESTV-Verteilungsstatistik), Bevölkerungsstruktur und mittleres Reineinkommen je Gemeinde (BFS, ESTV-Statistik), Beitragssätze und Bemessungsgrenzen (BSV), Kalibrierungsanker getrennt für natürliche Personen, juristische Personen und Bundesaggregate, je Ebene und Abgabeart, mit Quelle (ESTV, BSV, ESTV-MWST-Statistik, Jahresrechnung Kanton Zürich); JP-Anteile aus ESTV-Steuerstatistik und Jahresrechnung; Bundesaggregate (Mineralölsteuer/LSVA, Zölle, übrige Bundesabgaben) aus ESTV/EZV-Statistik und Jahresrechnung Bund. Jede Datei trägt Quelle, Referenzjahr, Proxy-Jahr (falls abweichend) und Stand, per FR-027.
 
 ### 2.5 Verworfene Optionen
 
@@ -81,7 +81,7 @@ Eingabedaten sind öffentliche, aggregierte Statistiken: ESTV-Grunddaten (Gemein
 | --- | --- |
 | **Einfacher Tarif** | Gesetzlich festgelegter Steuertarif, der mit Steuerfüssen vervielfacht wird. |
 | **Steuerfuss** | Prozentsatz, mit dem der einfache Tarif vervielfacht wird; je Ebene (Kanton, Gemeinde) eigener Wert. |
-| **Splitskala** | Tarif für gemeinsam veranlagte Paare; angenommen als Splitting (2 × halb), im Kanton Zürich als eigener Verheiratetentarif. Annahme mit Prüfauftrag (A-016). |
+| **Verheiratetentarif** | Eigene Stufentabelle für gemeinsam veranlagte Paare; im Kanton Zürich aus dem ESTV-Export (A-016). |
 | **Einfache Staatssteuer** | Steuerbetrag nach einfachem Tarif, vor Anwendung der Steuerfüsse. |
 | **Progressiver Tarif** | Tarif, dessen Grenzsteuersatz mit steigendem Einkommen zunimmt. |
 | **Grenzsteuersatz** | Anteil der letzten zusätzlichen Einkommenseinheit, der an Steuern und Abgaben abgeht. |
@@ -127,7 +127,7 @@ Als Nutzer will ich die gesamte jährliche Belastung eines beschriebenen Haushal
   - (d) mit getrenntem Arbeitnehmer- und Arbeitgeberanteil (Q11)
   - (e) jede Belastungs- oder Einkommenszahl nennt ihre Bezugsbasis: Totalbelastung inklusive Arbeitgeberanteil oder verfügbares Einkommen ohne Arbeitgeberanteil
 - **FR-002**: Das System MUSS die direkten Steuern nach dem geltenden Tarif und den Steuerfüssen der zuständigen Ebenen berechnen.
-  - (a) Grund- oder Verheiratetentarif nach Zivilstand, Haushalt und Kindern; Splitskala für gemeinsam veranlagte Paare (Q1)
+  - (a) Grund- oder Verheiratetentarif nach Zivilstand, Haushalt und Kindern; der Verheiratetentarif ist eine eigene Stufentabelle aus der Datendatei (A-016)
   - (b) Kantons- und Gemeindesteuer als Vielfaches des einfachen Tarifs
   - (c) Die direkte Bundessteuer wird mit dem Bundestarif berechnet; Bund und Kanton haben eigene Tarife und eigene Abzüge. Die direkte Bundessteuer ist in Version 1 nicht Szenario-Parameter (Q3)
   - (d) Das steuerbare Einkommen wird nach FR-003 ermittelt
@@ -222,10 +222,9 @@ Als Datenverantwortlicher will ich Tarife, Steuerfüsse und Verteilungen als gep
 #### Funktionale Anforderungen
 
 - **FR-025**: Das System MUSS alle fachlichen Zahlen aus versionierten Eingabedateien laden; keine Tarif-, Steuerfuss- oder Verteilungswerte dürfen im Code stehen.
-- **FR-026**: Das System MUSS Eingabedaten gegen ein definiertes Schema prüfen und Fehler mit Datei und Position melden.
+- **FR-026**: Das System MUSS Eingabedaten gegen ein definiertes Schema prüfen und Fehler mit Datei und Position melden. Statutarische Tarife (Bund, Kanton) werden 1:1 aus dem ESTV-Export übernommen und per Roundtrip gegen die Quelle geprüft; eine Monotonieprüfung findet nicht statt.
   - (a) Bei einem Schemafehler MUSS der Lauf abbrechen
-  - (b) Tarifstufen werden auf Monotonie geprüft: Grenzen aufsteigend, Sätze nicht fallend
-- **FR-027**: Das System MUSS je Eingabedatei Quelle, Referenzjahr und Stand erfassen und im Ergebnis ausweisen.
+- **FR-027**: Das System MUSS je Eingabedatei Quelle, Referenzjahr, Proxy-Jahr (falls abweichend) und Stand erfassen und im Ergebnis ausweisen.
 - **FR-028**: Das System MUSS einen weiteren Kanton allein durch Datendateien ergänzen, ohne die Berechnungslogik zu ändern.
 - **FR-029**: Fehlt ein Pflichtwert (z. B. der Steuerfuss einer Gemeinde), MUSS das System den Lauf abbrechen und den fehlenden Wert melden; es darf keinen Ersatzwert annehmen.
 - **FR-030**: Das System MUSS den Datenstand eines Laufs im Ergebnis ausweisen.
@@ -239,7 +238,7 @@ Als Nutzer will ich Tarife und Steuerfüsse in einer Weboberfläche ändern und 
 - **FR-031**: Das System MUSS in Version 1 eine interaktive Weboberfläche bereitstellen, in der Tarifstufen und Steuerfüsse über Schieberegler oder Felder geändert werden können (Q13).
   - (a) Der Vergleich Baseline gegen Szenario zeigt die drei Metriken aus FR-023 und aktualisiert sich ohne manuellen Neuaufruf
   - (b) Die Oberfläche mischt Totalbelastung und verfügbares Einkommen nicht und zeigt die Bezugsbasis je Zahl
-  - (c) Die Tarifstufen des einfachen Tarifs werden als Stufenkurve (Einkommen × Grenzsteuersatz) dargestellt; die Stufenpunkte sind mit der Maus in Grenze und Satz verschiebbar, jede Änderung löst eine Neuberechnung aus, die Baseline-Kurve bleibt sichtbar, und eine nicht-monotone Konfiguration erzeugt eine Warnung nach FR-026; numerische Eingabefelder dürfen parallel bestehen
+  - (c) Die Tarifstufen des einfachen Tarifs werden als Stufenkurve (Einkommen × Grenzsteuersatz) dargestellt; die Stufenpunkte sind mit der Maus in Grenze und Satz verschiebbar; beim Ziehen greift eine Klemmung; es gibt keine Monotoniewarnung und keinen Monotoniezwang; jede Änderung löst eine Neuberechnung aus, die Baseline-Kurve bleibt sichtbar; numerische Eingabefelder dürfen parallel bestehen
   - (d) Ausschliesslich Tarifstufen und Steuerfüsse sind änderbar; alle übrigen Parameter, insbesondere Abzüge, sind schreibgeschützt (per FR-019)
   - (e) Das Einnahmen-Panel folgt der Gliederung aus FR-023(a) und zeigt NP-Teil, JP-Teil und Bundesaggregate getrennt sowie den Total
   - (f) Die Oberfläche enthält keine Einzelfall- oder Haushaltseingabe und keine geführten Durchläufe
@@ -291,7 +290,7 @@ Als Nutzer will ich Tarife und Steuerfüsse in einer Weboberfläche ändern und 
 - **A-013**: Die ganze Wohnbevölkerung ist enthalten; Selbstständige und Nichterwerbstätige folgen eigenen Beitragsregeln (Q5).
 - **A-014**: Interkantonale Aufteilung und Wegzüge werden nicht modelliert.
 - **A-015**: In allen Szenarien gilt dieselbe synthetische Bevölkerung; Verhaltensreaktionen wie Wegzüge oder Änderungen des Arbeitsangebots werden nicht modelliert (Q4).
-- **A-016**: Die Gleichsetzung von Verheiratetentarif und Splitting (2 × halb) ist eine Annahme. Prüfauftrag: vor dem ESTV-Import gegen das ZH-StG prüfen.
+- **A-016**: Die ZH-Verheirateten-Prüfung ist durch den Datenbefund 2026-11-29 gelöst: Der ESTV-Export liefert einen expliziten ZH-Verheirateten-Tarif (eigene Stufentabelle, kein Splitting). Das Modell rechnet mit diesem Tarif aus der Datendatei; ein Splitting-Faktor existiert nicht. Der Bundestarif wird analog 1:1 aus dem Export übernommen, inklusive der fallenden Grenzsätze oben.
 - **A-017**: Der JP-Aggregatblock reagiert proportional auf Änderungen der Steuerfüsse; Gewinn- und Kapitalbasis bleiben konstant. JP-Tarife sind nicht Szenario-Parameter (Q3).
 
 ### 7.2 Randfälle
@@ -327,13 +326,13 @@ Alle offenen Fragen aus dem ersten Entwurf sind beantwortet. Die Entscheide sind
 
 | Offene Frage | Entscheid | Quelle |
 | --- | --- | --- |
-| OQ-001 Bezugseinheit | Haushalt ist die Veranlagungseinheit; Belastung pro Kopf zugeordnet; Splitskala, Verheirateten- und Kinderabzüge. | Q1 |
+| OQ-001 Bezugseinheit | Haushalt ist die Veranlagungseinheit; Belastung pro Kopf zugeordnet; Verheiratetentarif, Verheirateten- und Kinderabzüge. | Q1 |
 | OQ-002 Umfang | Vermögenssteuer ab Version 1 enthalten; BVG bleibt ausserhalb. In Version 1 nur Kantonstarif und Steuerfüsse als Szenario-Parameter. | Q3, Q9 |
 | OQ-003 Bevölkerung | Ganze Wohnbevölkerung des Kantons Zürich. | Q5 |
 | OQ-004 Aggregationsraum | Alle Gemeinden des Kantons Zürich; Zuordnung nach Bevölkerungsanteilen und Gemeindeeinkommen korreliert. | Q10 |
 | OQ-005 Verrechnungssteuer | Pro Person netto null; Bruttoeinnahme des Bundes mit Rückflussposition. | Q15 |
 
-Weitere Entscheide ohne frühere OQ-Nummer: Q2 (Kalibrierung ±5 % je Anker), Q4 (statische Mikrosimulation), Q5 (MWST-Konsumquoten), Q6 (drei Vergleichsmetriken; Gini im Prototyp-Review gestrichen), Q7 (Eigenbau, eqasim als Option), Q8 (Referenzjahr), Q11 (Arbeitgeberanteil in der Gesamtbelastung), Q12 (UVG/KTG-Durchschnittssätze), Q13 (Weboberfläche), Q14 (ESTV-Grunddaten).
+Weitere Entscheide ohne frühere OQ-Nummer: Q2 (Kalibrierung ±5 % je Anker), Q4 (statische Mikrosimulation), Q5 (MWST-Konsumquoten), Q6 (drei Vergleichsmetriken; Gini im Prototyp-Review gestrichen), Q7 (Eigenbau, eqasim als Option), Q8 (Referenzjahr 2025, Proxy-Politik), Q11 (Arbeitgeberanteil in der Gesamtbelastung), Q12 (UVG/KTG-Durchschnittssätze), Q13 (Weboberfläche), Q14 (ESTV-Grunddaten).
 
 Nachträglicher Entscheid aus dem Prototyp-Review: Gini gestrichen, drei Metriken (FR-023); Transfermodellierung verworfen (Abschnitt 2.5).
 
@@ -346,5 +345,11 @@ Kirchensteuer: aus dem Scope gestrichen (Nutzerentscheid; kein Einnahmeposten de
 Oberflächen-Abgrenzung: Abzüge sind keine Szenario-Parameter (FR-019); kein Einzelfall-/Haushaltsrechner und keine geführten Durchläufe (Nicht-Ziel, Abschnitt 2.5); Einnahmen-Panel granular nach FR-023(a).
 
 Bundesaggregate: Mineralölsteuer inkl. LSVA, Zölle und übrige Bundesabgaben als kalibrierte Einnahmezeilen, nicht pro Person verteilt (FR-034); Verteilung über Konsumquoten verworfen (2.5). Tarifeditor als Stufenkurve mit verschiebbaren Punkten (FR-031); änderbar bleiben nur Tarifstufen und Steuerfüsse.
+
+Monotonieregel gestrichen (Nutzerentscheid 2026-11-29): amtliche Tarife sind nicht monoton; Validierung statutarischer Tarife = Quellen-Abgleich.
+
+A-016 gelöst (Datenbefund 2026-11-29): ZH rechnet mit dem eigenen Verheirateten-Tarif aus dem ESTV-Export; ein Splitting-Faktor existiert nicht. Bundestarif 1:1 inkl. fallender Grenzsätze.
+
+Referenzjahr-Politik: 2025 für ESTV-Grunddaten und ZH-Jahresrechnung; Proxy-Jahre je Quelle (u. a. BFS SILC 2024, BFS-HABE 2023, ESTV-MWST 2024, ESTV-Steuerstatistik-Detail 2023), Quelle und Proxy-Jahr je Datendatei (FR-027), Details in `docs/datenquellen-2025.md`; Ersetzung bei Erscheinen der 2025er-Publikation.
 
 Keine offenen Fragen.

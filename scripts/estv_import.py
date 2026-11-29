@@ -7,17 +7,23 @@ weiterveröffentlicht (C-009).
 
 Aufruf::
 
-    uv run python scripts/estv_import.py --jahr 2023
+    uv run python scripts/estv_import.py --jahr 2025 --stand 2026-11-29
 
 Die Endpunkte sind die des ESTV-Steuerrechners (Grunddaten abrufen):
-``API_exportManyTaxScales``, ``API_exportManySimpleRates``,
-``API_exportManyDeductions``.
+``API_exportManyTaxScales`` (Kanton- und Bundestarife),
+``API_exportManySimpleRates``, ``API_exportManyDeductions``.
+
+Alle Exporte werden zuerst geholt und geprüft; geschrieben wird in einen
+Staging-Ordner und erst danach atomar an den Platz verschoben. Ein Abbruch
+hinterlässt keinen Teilzustand.
 """
 
 from __future__ import annotations
 
 import argparse
 import json
+import os
+import shutil
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -64,10 +70,15 @@ def schreibe(pfad: Path, modell: BaseModel) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--jahr", type=int, required=True, help="ESTV-Steuerjahr, z. B. 2023")
+    parser.add_argument("--jahr", type=int, required=True, help="ESTV-Steuerjahr, z. B. 2025")
     parser.add_argument("--kanton", default="ZH", help="Kantonskürzel (Vorgabe: ZH)")
     parser.add_argument("--ziel", type=Path, help="Zielordner (Vorgabe: data/<kanton>/<jahr>)")
-    parser.add_argument("--stand", type=date.fromisoformat, default=date.today())
+    parser.add_argument(
+        "--stand",
+        type=date.fromisoformat,
+        required=True,
+        help="Stand der Daten als ISO-Datum, z. B. 2026-11-29",
+    )
     argumente = parser.parse_args()
 
     kanton = argumente.kanton.upper()
@@ -75,34 +86,45 @@ def main() -> int:
         parser.error(f"Kanton {kanton} ist im Import noch nicht hinterlegt")
     gruppe = KANTON_GRUPPEN[kanton]
     ziel = argumente.ziel or Path("data") / kanton.lower() / str(argumente.jahr)
+    stand = argumente.stand
 
-    schreibe(
-        ziel / "tarife.yaml",
-        tarife_aus_estv(
+    # Erst holen und umwandeln: ein Fehler schreibt noch keine Datei.
+    modelle: dict[str, BaseModel] = {
+        "tarife.yaml": tarife_aus_estv(
             hole("API_exportManyTaxScales", argumente.jahr, gruppe),
             kanton,
             argumente.jahr,
-            argumente.stand,
+            stand,
         ),
-    )
-    schreibe(
-        ziel / "steuerfuesse.yaml",
-        steuerfuesse_aus_estv(
+        "steuerfuesse.yaml": steuerfuesse_aus_estv(
             hole("API_exportManySimpleRates", argumente.jahr, gruppe),
             kanton,
             argumente.jahr,
-            argumente.stand,
+            stand,
         ),
-    )
-    schreibe(
-        ziel / "abzuege.yaml",
-        abzuege_aus_estv(
+        "abzuege.yaml": abzuege_aus_estv(
             hole("API_exportManyDeductions", argumente.jahr, gruppe),
             kanton,
             argumente.jahr,
-            argumente.stand,
+            stand,
         ),
-    )
+    }
+
+    for name in modelle:
+        if (ziel / name).exists():
+            print(f"überschreibt vorhandene Datei: {ziel / name}")
+
+    staging = ziel.parent / f".{ziel.name}.staging"
+    shutil.rmtree(staging, ignore_errors=True)
+    try:
+        for name, modell in modelle.items():
+            schreibe(staging / name, modell)
+        ziel.mkdir(parents=True, exist_ok=True)
+        for name in modelle:
+            os.replace(staging / name, ziel / name)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+    print(f"Datenstand geschrieben: {ziel}")
     return 0
 
 
