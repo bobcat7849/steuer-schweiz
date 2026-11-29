@@ -1,0 +1,142 @@
+# Stack — Steuerbelastung und Steueraufkommen Schweiz
+
+**Für den Agenten:** vor Codearbeit lesen. Record der technischen Schichten (AI Unified Process); Befehle unten.
+**Status:** Entwurf zur Nutzerfreigabe, nicht committet. Neue Architektur-Entscheide: ADR-001 (Stack), ADR-002 (Live-Performance), beide `Proposed`. Die Fach-Entscheide Q1–Q15 samt Prototyp-Korrekturen stehen verbindlich in `docs/requirements.md` Abschnitt 9 und werden hier nicht erneut begründet.
+**Pilot:** Kanton Zürich mit allen Gemeinden (C-001). **Referenzjahr:** offen (OD-03).
+**Stand:** 2026-11-28
+
+## Layers
+
+| Layer       | Technology                                                          | Skill | Test skill | Location                     |
+|-------------|---------------------------------------------------------------------|-------|------------|------------------------------|
+| Migration   | –                                                                   | –     | –          | –                            |
+| Persistence | –                                                                   | –     | –          | –                            |
+| Client      | –                                                                   | –     | –          | –                            |
+| Service     | Python 3.12+ (uv-Projekt), Numpy/pandas, pydantic                    | –     | –          | `src/steuerschweiz/`         |
+| API         | FastAPI, interner JSON-Dienst der Oberfläche                        | –     | –          | `src/steuerschweiz/web/`     |
+| UI          | Statisches HTML/JS/SVG, von FastAPI ausgeliefert, kein Build-Schritt | –     | –          | `src/steuerschweiz/web/static/` |
+| E2E         | Playwright                                                          | –     | –          | `tests/e2e/`                 |
+
+- Keine Datenbank, daher kein Migration- und kein Persistence-Layer: alle fachlichen Zahlen liegen als versionierte Datendateien unter `data/` (FR-025, C-002, C-005); Lader und Schemas sind das Service-Modul `steuerschweiz.daten`.
+- Kein Client-Layer: der Lauf rechnet ohne Netzwerk (NFR-009). ESTV-JSON-Endpunkte sind nur ein Kandidat für den Offline-Importpfad (OD-02).
+- Keine Layer-Skills installiert: `/use-case-implement` baut diese Layer aus eigenem Wissen. Test-Spalte `–` heisst hier «kein installiertes Layer-Skill», nicht «keine Tests» — getestet wird mit pytest in-process (Service, API) und Playwright gegen die laufende App (E2E). Für E2E ist das Plugin `aiup-playwright` (Test-Skill `playwright-e2e-test`, tests against running application) zu installieren.
+
+**Fachschichten des Projekts, auf die Layer gemappt:**
+
+| Fachschicht                  | Technologie-Entscheid                                                                                          | Ort                        |
+|------------------------------|-----------------------------------------------------------------------------------------------------------------|-----------------------------|
+| Datenimport                  | pydantic-Schemas je Dateiart; YAML (Parameter) und CSV (Verteilungen, Tabellen); Validierung mit Abbruch, Quelle/Referenzjahr/Stand je Datei | `steuerschweiz.daten`       |
+| Bevölkerungsgenerator        | Numpy, geseedeter Generator (NFR-002); Lognormal je Dezil, Spitzenschwanz, korrelierte Gemeindezuteilung          | `steuerschweiz.bevoelkerung` |
+| Steuer-/Simulations-Engine   | reine, DOM- und IO-freie Numpy-Funktionen, vektorisiert (im Prototyp als reines Modul bewiesen)                  | `steuerschweiz.engine`      |
+| Kalibrierung                 | eigener Modulschritt: Engine-Läufe gegen die Anker-Tafel, Faktor-Iteration in 1-%-Schritten (FR-016(f), NFR-012) | `steuerschweiz.kalibrierung` |
+| Szenario-/Metrik-Aggregation | Numpy/pandas-Aggregation, Bericht als Markdown, Szenarien als Dateien versioniert                               | `steuerschweiz.aggregation`  |
+| Weboberfläche                | FastAPI + statisches Frontend als Schale über der Engine (SVG-Stufenkurve mit ziehbaren Punkten, Prototyp-erprobt) | `steuerschweiz.web`         |
+
+**Integration layer:**
+
+| Use case offered through | Tested in | Test skill |
+|--------------------------|-----------|------------|
+| UI                       | API       | – (pytest + FastAPI TestClient, in-process) |
+| API                      | API       | – (pytest + FastAPI TestClient, in-process) |
+| Service                  | Service   | – (pytest, in-process; CLI-Läufe nach FR-032) |
+
+**E2E scope:** Use cases and test cases (Vorschlag, OD-06): Browser-Test für UC-08; die TC-*-Journeys folgen, sobald Testfälle definiert sind.
+
+## Module layout
+
+```
+steuer-schweiz/
+├── data/                          versionierte Eingabedateien (committet), je Datei quelle/referenzjahr/stand (FR-027)
+│   ├── zh/<referenzjahr>/         Tarife (Stufen {ab, satz}), Steuerfüsse (Kanton + je Gemeinde), Abzüge,
+│   │                              Sozialparameter/-grenzen, Konsumquoten je Dezil × Satzgruppe,
+│   │                              Einkommens-/Haushalts-/Vermögensverteilungen, Gemeinden (Anteil,
+│   │                              mittleres Reineinkommen, Steuerfuss), Anker je Ebene/Steuerart,
+│   │                              JP-Basiswerte, Bundesaggregate
+│   ├── zh/kalibrierung/           Kalibrierungsfaktoren (Erzeugnis der Kalibrierung, Teil des Datenstands)
+│   └── <testkanton>/…             NFR-010/FR-028: zweiter Kanton allein mit Dateien
+├── src/steuerschweiz/
+│   ├── daten/        FR-025–FR-030: Schemas, Lader, Monotonieprüfung, Pflichtwert-Abbruch, Datenstand
+│   ├── bevoelkerung/ FR-009–FR-013: Generator mit Seed, Spitzenschwanz, korrelierte Gemeindezuteilung,
+│   │                             Soll/Ist-Validierungsbericht
+│   ├── engine/       FR-001–FR-008: reine Rechenkern-Funktionen (vektorisiert, ohne IO)
+│   ├── kalibrierung/ FR-016, NFR-012: Anker-Abgleich, Iteration in 1-%-Schritten
+│   ├── aggregation/  FR-014–FR-024, FR-033, FR-034: Aufkommen je Ebene/Art/Empfänger, Dezile,
+│   │                             JP-Block, Bundesaggregate, Szenarien, Bericht
+│   ├── web/          FR-031: FastAPI-App (api.py) und static/ (HTML/JS/SVG)
+│   └── cli.py        FR-032: lauf, kalibriere, szenario, bericht
+├── dist/bevoelkerung/    Bevölkerungs-Cache (Parquet, deterministisch erzeugbar, nicht committet)
+├── ergebnisse/           Szenario-Versionierung und Berichte (FR-021, FR-030)
+└── tests/                pytest; tests/e2e/ (Playwright)
+```
+
+**Startpunkt Prototyp, kein Doppel-Bau.** Der Prototyp (Wegwerf-Artefakt, Commit `4886729`) hat die Fachlogik als reines, DOM-freies Modul und die Seite als dünne Hülle bewiesen. Seine getestete Struktur wird überführt:
+
+| Getestete Prototyp-Struktur                                                        | Ziel-Modul             |
+|------------------------------------------------------------------------------------|------------------------|
+| Stufen-Semantik `{ab, satz}`, `einfacherTarif` (Klemmen überlappender Grenzen), `tarifProbleme` (start/grenze/satz) | `engine.tarif`   |
+| `steuerfall`: Sozialabgaben → Abzüge → steuerbar → einfacher Tarif × Steuerfüsse (C-006) | `engine.haushalt` |
+| `mitMwst`: drei Satzgruppen, Steueranteil satz/(100+satz) (A-005)                    | `engine.mwst`          |
+| `setzeDezile`: personengewichtet, auf der Baseline fixiert (FR-022)                  | `aggregation.dezile`   |
+| `dezilAufkommen`: nur pro-Person-Anteile, eine Quelle für zwei Panels                 | `aggregation.aufkommen` |
+| `kennzahlen`: NP/JP/Bundesaggregate getrennt, `totalProPerson` vs. `totalAggregat`   | `aggregation.kennzahlen` |
+| `jpAufkommen`: Skalierung mit dem Steuerfuss, Basis konstant (A-017)                 | `aggregation.jp`       |
+| Anker-Tafel (je Ebene/Steuerart, Abweichung, ±5 %)                                  | `kalibrierung.anker`  |
+| SVG-Stufenkurve, ziehbare Punkte, erste Grenze fest 0, Warnung bei Nichtmonotonie    | `web/static`           |
+
+Neu gegenüber dem Prototyp: Vermögenssteuer (Q9), Erwerbsstatus (FR-004(c)), Alter, korrelierte Gemeindezuteilung (FR-009(a), im Prototyp noch unabhängig), Kalibrierungs-Iteration (FR-016(f)), Import aus Dateien statt Codekonstanten (FR-025), CLI-Läufe und Szenario-Versionierung.
+
+## Datenfluss
+
+1. **Import (offline):** `data/` → Schema- und Monotonieprüfung, Abbruch bei Fehler oder fehlendem Pflichtwert (FR-026, FR-029) → Parameterobjekt + Datenstand (FR-027, FR-030). Kein Netz zur Laufzeit (NFR-009).
+2. **Bevölkerung:** Verteilungen + Seed → Haushalts-Arrays (FR-009–FR-012) → Soll/Ist-Validierungsbericht (FR-013) → Cache `dist/bevoelkerung/*.parquet` plus fixierte Baseline-Dezilgrenzen (FR-022). Deterministisch (FR-010, NFR-002).
+3. **Baseline und Kalibrierung:** Engine-Lauf → Abgleich je Anker gegen die Tafel (NFR-012, ±5 % je Anker) → Faktor-Iteration in 1-%-Schritten (FR-016(f)) → Faktoren nach `data/zh/kalibrierung/` → finaler Basislauf, vollständig in höchstens fünf Minuten (NFR-003).
+4. **Szenario:** Kopie der Parameter; ausschliesslich Tarifstufen des einfachen Kantonstarifs und Steuerfüsse sind änderbar (FR-019) → Engine-Lauf auf derselben Bevölkerung und denselben Dezilgrenzen (FR-020, FR-022) → drei Metriken (FR-023) → versioniertes Ergebnis und Bericht (FR-021, NFR-004–NFR-007).
+5. **Web (Schale):** Beim Start lädt die App Bevölkerung und Baseline einmal in den Speicher. Jede Änderung → `POST /api/rechne` → exakt dieselbe Engine-Funktion wie im CLI (FR-032 by construction) → Metriken-JSON → Panels aktualisieren sich ohne manuellen Neuaufruf (FR-031(a)). Budget-Abschätzung ca. 0.2–0.5 s pro Lauf, gut unter NFR-013 (5 s); Begründung und Messpflicht in ADR-002.
+
+## API contract
+
+Interner JSON-Dienst der Oberfläche, kein öffentlicher Vertrag, code-first (das von FastAPI erzeugte OpenAPI-Dokument ist Ausgabe, nie Input). Endpunkte:
+
+- `GET /api/stand` — Datenstand: Quellen, Referenzjahr, Seed, Version der Kalibrierungsfaktoren (FR-030, NFR-004).
+- `GET /api/baseline` — Baseline-Parameter und Baseline-Metriken.
+- `POST /api/rechne` — Body: Szenario-Parameter (Tarifstufen, Steuerfüsse; pydantic-geprüft). Response: drei Metriken nach FR-023, Anker-Abweichungen, Bezugsbasis je Zahl (FR-001(e)), Tarif-Warnungen.
+- `GET /api/gemeinden` — Gemeinden mit Steuerfuss und Anteil für die Regler.
+
+Nicht-monotone Tarifstufen: Antwort mit `warnungen`, der Lauf rechnet weiter (FR-031(c), FR-026(b), Prototyp-Verhalten). Fehlende Pflichtwerte im Szenario-Body: 422 mit Meldung, kein Ersatzwert (FR-029).
+
+## Commands
+
+| Purpose            | Command |
+|--------------------|---------|
+| Build              | `uv sync` |
+| Unit tests         | `uv run pytest` |
+| Integration tests  | `uv run pytest` (in-process, gleiche Suite) |
+| End-to-end tests   | `uv run playwright test` |
+| Lint und Format    | `uv run ruff check` · `uv run ruff format --check` |
+| Typen              | `uv run pyright` |
+| Voller Lauf (Baseline + Kalibrierung) | `uv run steuerschweiz lauf --kanton zh` |
+| Szenario-Lauf      | `uv run steuerschweiz szenario --kanton zh --datei <szenario.yaml>` |
+| Live-App           | `uv run steuerschweiz web --kanton zh` |
+
+## Markers
+
+Jedes Layer-Skill pflegt eigene Zeilen hier; noch ist keines installiert. Nicht von Hand editieren, sondern das Layer-Skill erneut laufen lassen.
+
+| Layer | Skill | Kind | Marker to grep for |
+|-------|-------|------|--------------------|
+| All   | –     | Code | `# UC-XXX BR-YYY:` direkt über der Funktion, die die Regel erzwingt |
+
+## Offene Designfragen
+
+Nicht entschieden; jede Antwort wird entweder ADR-Update, Anforderungen-Notiz (nur OD-03) oder Ticket-Detail.
+
+| ID   | Frage | Kontext |
+|------|-------|---------|
+| OD-01 | Performance-Strategie Live-Rekalkulation bei ~700'000 Haushalten | ADR-002 schlägt den vollen vektorisierten Lauf vor (Abschätzung 0.2–0.5 s). Offen: der Messwert auf der Referenzhardware (4 Kerne, 16 GB); falls über 1 s: erst float32/Chunking; erst zuletzt eine reduzierte Stichprobe nur für die Oberfläche — sie wäre ein zweites Oracle gegen FR-032 und braucht einen ausdrücklichen Nutzerentscheid. |
+| OD-02 | ESTV-Import-Pfad | JSON-Endpunkte der ESTV direkt beziehen (Skript; C-009: Rohdaten nicht unverändert weiterveröffentlichen) oder manuell kuratierte Dateien. Offen: welche Endpunkte Gemeindesteuerfüsse, Kantonstarife und Abzüge der Steuerjahre 2010–2025 liefern; Automatisierungsgrad und Update-Kadenz. Die Laufzeit bleibt offline (NFR-009). |
+| OD-03 | Referenzjahr (Q8) | Ziel ca. 2023; Fixierung erst nach Verfügbarkeitsprüfung aller Quellen (ESTV-Grunddaten, MWST-Statistik, Jahresrechnungen Bund/Kanton). Nutzerentscheid; betrifft den Datenstand aller Dateien unter `data/`. |
+| OD-04 | Kalibrierungs-Workflow und -Hebel | Wiederholbares Werkzeug (CLI-Schritt `kalibriere`, Teil des Basislaufs) oder einmaliges Skript. Und: die Satzgruppen-Skalierungsfaktoren der MWST sind gesetzt (A-006); offen, welche Hebel die NP-Anker (direkte Bundessteuer, Kantons-/Gemeindesteuer NP) justieren dürfen — Einkommensverteilung, Hochrechnungsgewichte oder Spitzenschwanz-Parameter; jede Wahl wirkt auf die Verteilungsmetriken. |
+| OD-05 | Verheiratetentarif (A-016) | Prüfauftrag gegen StG ZH vor dem ESTV-Import: eigener Verheiratetentarif mit eigenen Stufen (zweite Datendatei) oder Splitting-Faktor. Betrifft das Tarif-Schema des Datenimports und die Engine. Bis zur Klärung gilt der Splitting-Faktor als Datendatei. |
+| OD-06 | E2E-Umfang | Vorschlag «Use cases and test cases» (Browser-Test für UC-08; TC-* folgen). Zu bestätigen. |
+| OD-07 | Frontend-Anteil | Vorschlag: statisches HTML/JS/SVG ohne Build-Schritt (Prototyp-erprobt). Alternative: HTMX oder ein kleines Framework, falls gewünscht. |
+| OD-08 | Bevölkerungs-Cache-Format | Vorschlag Parquet (pyarrow-Abhängigkeit, Metadaten im File); Alternative NPZ mit Sidecar-YAML (nur Numpy-Abhängigkeit). |
