@@ -1,7 +1,7 @@
 # Stack — Steuerbelastung und Steueraufkommen Schweiz
 
 **Für den Agenten:** vor Codearbeit lesen. Record der technischen Schichten (AI Unified Process); Befehle unten.
-**Status:** Entwurf zur Nutzerfreigabe, nicht committet. Neue Architektur-Entscheide: ADR-001 (Stack), ADR-002 (Live-Performance), beide `Proposed`. Die Fach-Entscheide Q1–Q15 samt Prototyp-Korrekturen stehen verbindlich in `docs/requirements.md` Abschnitt 9 und werden hier nicht erneut begründet.
+**Status:** Verbindlich (freigegeben durch den Nutzer, 2026-11-29). Architektur-Entscheide: ADR-001 (Stack), ADR-002 (Live-Performance), beide Accepted. OD-02 entschieden (ESTV-Grunddaten-Export); OD-04 wartet auf Nutzerentscheid. Die Fach-Entscheide Q1–Q15 samt Prototyp-Korrekturen stehen verbindlich in `docs/requirements.md` Abschnitt 9 und werden hier nicht erneut begründet.
 **Pilot:** Kanton Zürich mit allen Gemeinden (C-001). **Referenzjahr:** offen (OD-03).
 **Stand:** 2026-11-28
 
@@ -18,7 +18,7 @@
 | E2E         | Playwright                                                          | –     | –          | `tests/e2e/`                 |
 
 - Keine Datenbank, daher kein Migration- und kein Persistence-Layer: alle fachlichen Zahlen liegen als versionierte Datendateien unter `data/` (FR-025, C-002, C-005); Lader und Schemas sind das Service-Modul `steuerschweiz.daten`.
-- Kein Client-Layer: der Lauf rechnet ohne Netzwerk (NFR-009). ESTV-JSON-Endpunkte sind nur ein Kandidat für den Offline-Importpfad (OD-02).
+- Kein Client-Layer: der Lauf rechnet ohne Netzwerk (NFR-009). ESTV-Grunddaten-Export ist der entschiedene Offline-Importpfad (OD-02); der Einleseweg ist Implementation-Detail von Ticket #2.
 - Keine Layer-Skills installiert: `/use-case-implement` baut diese Layer aus eigenem Wissen. Test-Spalte `–` heisst hier «kein installiertes Layer-Skill», nicht «keine Tests» — getestet wird mit pytest in-process (Service, API) und Playwright gegen die laufende App (E2E). Für E2E ist das Plugin `aiup-playwright` (Test-Skill `playwright-e2e-test`, tests against running application) zu installieren.
 
 **Fachschichten des Projekts, auf die Layer gemappt:**
@@ -128,14 +128,14 @@ Jedes Layer-Skill pflegt eigene Zeilen hier; noch ist keines installiert. Nicht 
 
 ## Offene Designfragen
 
-Nicht entschieden; jede Antwort wird entweder ADR-Update, Anforderungen-Notiz (nur OD-03) oder Ticket-Detail.
+Nicht entschieden, ausser wo ein Entscheid vermerkt ist; jede Antwort wird ADR-Update, Anforderungen-Notiz (nur OD-03) oder Ticket-Detail.
 
 | ID   | Frage | Kontext |
 |------|-------|---------|
 | OD-01 | Performance-Strategie Live-Rekalkulation bei ~700'000 Haushalten | ADR-002 schlägt den vollen vektorisierten Lauf vor (Abschätzung 0.2–0.5 s). Offen: der Messwert auf der Referenzhardware (4 Kerne, 16 GB); falls über 1 s: erst float32/Chunking; erst zuletzt eine reduzierte Stichprobe nur für die Oberfläche — sie wäre ein zweites Oracle gegen FR-032 und braucht einen ausdrücklichen Nutzerentscheid. |
-| OD-02 | ESTV-Import-Pfad | JSON-Endpunkte der ESTV direkt beziehen (Skript; C-009: Rohdaten nicht unverändert weiterveröffentlichen) oder manuell kuratierte Dateien. Offen: welche Endpunkte Gemeindesteuerfüsse, Kantonstarife und Abzüge der Steuerjahre 2010–2025 liefern; Automatisierungsgrad und Update-Kadenz. Die Laufzeit bleibt offline (NFR-009). |
+| OD-02 | ESTV-Import-Pfad | **Entschieden (2026-11-29):** ESTV-Grunddaten-Export (Grunddaten-Modul des ESTV-Steuerrechners); Rohdaten werden nicht unverändert weiterveröffentlicht (C-009). Wie der Export eingelesen wird — JSON-Endpunkte oder kuratierte Dateien — ist Implementation-Detail von Ticket #2, keine offene Designfrage. Die Laufzeit bleibt offline (NFR-009). |
 | OD-03 | Referenzjahr (Q8) | Ziel ca. 2023; Fixierung erst nach Verfügbarkeitsprüfung aller Quellen (ESTV-Grunddaten, MWST-Statistik, Jahresrechnungen Bund/Kanton). Nutzerentscheid; betrifft den Datenstand aller Dateien unter `data/`. |
-| OD-04 | Kalibrierungs-Workflow und -Hebel | Wiederholbares Werkzeug (CLI-Schritt `kalibriere`, Teil des Basislaufs) oder einmaliges Skript. Und: die Satzgruppen-Skalierungsfaktoren der MWST sind gesetzt (A-006); offen, welche Hebel die NP-Anker (direkte Bundessteuer, Kantons-/Gemeindesteuer NP) justieren dürfen — Einkommensverteilung, Hochrechnungsgewichte oder Spitzenschwanz-Parameter; jede Wahl wirkt auf die Verteilungsmetriken. |
+| OD-04 | Kalibrierungs-Workflow und -Hebel | **Vorbefüllt, wartet auf Nutzerentscheid:** Workflow als wiederholbares Werkzeug (CLI-Schritt `kalibriere`, Teil des Basislaufs — umgesetzt in Ticket #8). Hebel-Vorschlag zur Freigabe: Kalibrierung greift ausschliesslich an Modell-Inputs an — MWST-Satzgruppen-Skalierungsfaktoren (A-006) sowie Einkommensverteilungs- und Konsumquoten-Parameter; nie ein direkter Multiplikator auf ein Anker-Aufkommen (keine Kalibrierung per Konstruktion). Ausstehender Nutzerentscheid: die endgültige Hebelmenge, da jede Wahl auf die Verteilungsmetriken wirkt. |
 | OD-05 | Verheiratetentarif (A-016) | Prüfauftrag gegen StG ZH vor dem ESTV-Import: eigener Verheiratetentarif mit eigenen Stufen (zweite Datendatei) oder Splitting-Faktor. Betrifft das Tarif-Schema des Datenimports und die Engine. Bis zur Klärung gilt der Splitting-Faktor als Datendatei. |
 | OD-06 | E2E-Umfang | Vorschlag «Use cases and test cases» (Browser-Test für UC-08; TC-* folgen). Zu bestätigen. |
 | OD-07 | Frontend-Anteil | Vorschlag: statisches HTML/JS/SVG ohne Build-Schritt (Prototyp-erprobt). Alternative: HTMX oder ein kleines Framework, falls gewünscht. |
