@@ -78,7 +78,7 @@ def _dezilaufkommen(
     """Summe des Pro-Person-Aufkommens je Dezil (FR-023(a), FR-022)."""
 
     haushalte = engine_bericht.haushalte
-    je_haushalt = haushalte.steuern + haushalte.sozial_an + haushalte.sozial_ag
+    je_haushalt = haushalte.belastung
     summen = np.bincount(dezile, weights=je_haushalt * gewichte, minlength=11)
     return tuple(float(wert) for wert in summen[1:])
 
@@ -103,11 +103,15 @@ def fuehre_aus(
 
     anker = lade_anker(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
     gewichte = bevoelkerung.haushalte.gewicht
-    totale = Totale.aus(engine_bericht.haushalte, gewichte)
+    totale = Totale.aus(
+        engine_bericht.haushalte,
+        gewichte,
+        verrechnungssteuer_satz=datenstand.verrechnungssteuer.satz_anteil,
+    )
     abgleich = gleiche_ab(anker, totale)
 
     dezile = _dezilaufkommen(engine_bericht, bevoelkerung.haushalte.dezil, gewichte)
-    summe_pro_person = totale.steuern + totale.sozial_an + totale.sozial_ag
+    summe_pro_person = totale.belastung
     differenz_dezile = summe_pro_person - float(sum(dezile))
 
     return Lauf(

@@ -1,6 +1,43 @@
-# quelle: BFS/HABE — Konsumquoten je Dezil und MWST-Satzgruppe noch nicht erhoben (Q5); HABE 2023 als Proxy-Jahr vorgesehen
+# quelle: BFS-HABE 2023 (Proxy für 2025 gemäss Proxy-Politik); Annahme: Quintile der Bruttoeinkommensverteilung auf Dezile interpoliert und Satzgruppen aus den HABE-Ausgabenkategorien (Nahrungsmittel = Reduktion, Gast/Beherbergung = Normal/Sonder, übrige Waren und Dienste = Normal) abgeleitet. Nicht steuerbare Ausgaben (Wohnen, Gesundheit) sind proportional auf die Satzgruppen verteilt; die Satzgruppen-Skalierungsfaktoren korrigieren dies in #1.8. Tiefstes Dezil 1.02 = dokumentierte Entsparen-Annahme (E-006, BFS: unterste Einkommensklasse gibt oft mehr aus als einnimmt).
+# ANNAHME_GRENZKONSUM Der Grenzkonsum folgt der festen Konsumquote des Dezils; eine zusätzliche Einkommenseinheit wird mit derselben Quote konsumiert (statische Vereinfachung, siehe haushalt.py).
 # referenzjahr: 2025
 # stand: 2026-11-29
 # kanton: ZH
-# status: leer
+# status: platzhalter
+# mwst_satz_normal: 8.1
+# mwst_satz_reduktion: 2.6
+# mwst_satz_sonder: 3.8
+# skalierungsfaktor_normal: 1.0
+# skalierungsfaktor_reduktion: 1.0
+# skalierungsfaktor_sonder: 1.0
 dezil,satzgruppe,quote
+1,normal,0.719100
+1,reduktion,0.274992
+1,sonder,0.025908
+2,normal,0.561885
+2,reduktion,0.214871
+2,sonder,0.020244
+3,normal,0.504161
+3,reduktion,0.153364
+3,sonder,0.020475
+4,normal,0.446160
+4,reduktion,0.135720
+4,sonder,0.018120
+5,normal,0.428918
+5,reduktion,0.115322
+5,sonder,0.017759
+6,normal,0.404496
+6,reduktion,0.108756
+6,sonder,0.016748
+7,normal,0.396094
+7,reduktion,0.091778
+7,sonder,0.016128
+8,normal,0.366229
+8,reduktion,0.084859
+8,sonder,0.014912
+9,normal,0.337824
+9,reduktion,0.061106
+9,sonder,0.015070
+10,normal,0.274992
+10,reduktion,0.049741
+10,sonder,0.012267

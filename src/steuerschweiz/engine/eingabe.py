@@ -52,6 +52,9 @@ class Bevoelkerung:
     gemeinde: NDArray[np.int64]
     """(n,) Position in ``steuerfuesse.gemeinden`` (Index-Vertrag mit dem Generator)."""
 
+    dezil: NDArray[np.int64]
+    """(n,) fixiertes Baseline-Dezil 1–10 (FR-022); Grundlage der MWST-Konsumquote."""
+
     vermoegen: Array | None = None  # (n,) steuerbares Vermögen; None = Interim
 
     @property
@@ -79,6 +82,7 @@ class Bevoelkerung:
             ("verheiratet", self.verheiratet),
             ("kinder", self.kinder),
             ("gemeinde", self.gemeinde),
+            ("dezil", self.dezil),
         ):
             if feld.ndim != 1:
                 raise ValueError(f"Bevölkerung: {name} muss eindimensional sein")
@@ -97,6 +101,7 @@ class Bevoelkerung:
             ("verheiratet", self.verheiratet),
             ("kinder", self.kinder),
             ("gemeinde", self.gemeinde),
+            ("dezil", self.dezil),
         ):
             if len(feld) != anzahl:
                 raise ValueError(f"Bevölkerung: {name} hat {len(feld)} statt {anzahl} Zeilen")
@@ -116,6 +121,8 @@ class Bevoelkerung:
             raise ValueError("Bevölkerung: Kinder müssen ganze Zahlen ab 0 sein")
         if np.any(self.gemeinde < 0) or np.any(self.gemeinde >= anzahl_gemeinden):
             raise ValueError(f"Bevölkerung: Gemeindezuordnung ausserhalb 0..{anzahl_gemeinden - 1}")
+        if np.any(self.dezil < 1) or np.any(self.dezil > 10):
+            raise ValueError("Bevölkerung: Dezil muss zwischen 1 und 10 liegen")
         if self.vermoegen is not None and not np.all(np.isfinite(self.vermoegen)):
             raise ValueError("Bevölkerung: Vermögen enthält keinen gültigen Wert")
 

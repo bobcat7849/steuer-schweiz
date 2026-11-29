@@ -101,5 +101,6 @@ def als_engine_eingabe(bevoelkerung: Bevoelkerung) -> EngineBevoelkerung:
         verheiratet=haushalte.erwachsene == 2,
         kinder=haushalte.kinder,
         gemeinde=haushalte.gemeinde,
+        dezil=haushalte.dezil,
         vermoegen=None,
     )

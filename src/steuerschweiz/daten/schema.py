@@ -27,7 +27,9 @@ AnkerStatus = Literal["belegt", "luecke", "kommend"]
 AnkerKategorie = Literal["np", "jp", "bundesaggregat"]
 AnkerEbene = Literal["bund", "kanton", "gemeinde", "sozialwerk", "versicherer"]
 Tarifart = Literal["grundtarif", "verheiratetentarif"]
-Satzgruppe = Literal["normal", "reduziert", "sondersatz"]
+Satzgruppe = Literal["normal", "reduktion", "sonder"]
+SATZGRUPPEN: tuple[Satzgruppe, ...] = ("normal", "reduktion", "sonder")
+"""Kanonische Satzgruppen; eine Quelle für Schema und Engine (FR-005(a))."""
 ErwerbsstatusName = Literal["angestellt", "selbststaendig", "nichterwerbstaetig"]
 BeitragId = Literal["ahv_iv_eo", "alv", "uvg", "ktg"]
 AhvRegel = Literal["geteilt", "voll", "keine"]
@@ -262,24 +264,71 @@ class VerteilungUebrigeEinkuenfteDatei(KantonsDatei):
 
 
 class Konsumquote(Streng):
-    """Konsumquote je Dezil und MWST-Satzgruppe (FR-005, A-006)."""
+    """Konsumquote je Dezil und MWST-Satzgruppe (FR-005, A-006).
+
+    ``quote`` ist der Anteil des Bruttoeinkommens, der in dieser Satzgruppe
+    konsumiert wird. Die Summe über die drei Satzgruppen ist die Konsumquote
+    des Dezils; sie darf über eins liegen (Entsparen, E-006) und wird nicht
+    gedeckelt.
+    """
 
     dezil: int = Field(ge=1, le=10)
     satzgruppe: Satzgruppe
-    quote: float = Field(ge=0, le=1, allow_inf_nan=False)
+    quote: float = Field(ge=0, allow_inf_nan=False)
+
+
+Skalierungsfaktor = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 
 
 class KonsumquotenDatei(KantonsDatei):
-    """Vorbereitet, bis die BFS/HABE-Konsumquoten vorliegen (Q5)."""
+    """Konsumquoten je Dezil und Satzgruppe samt MWST-Sätzen (FR-005, A-006).
 
-    zeilen: tuple[Konsumquote, ...] = Field(default=())
+    Die Datei trägt neben den 30 Pflichtzeilen die drei MWST-Sätze und die
+    Satzgruppen-Skalierungsfaktoren. Die Faktoren sind hier als Datendatei-Feld
+    vorbereitet; angewendet werden sie in der Kalibrierung (#1.8), nicht in der
+    Engine dieses Tickets. Die Summe je Dezil muss nicht steigend sein: flache
+    HBS-Werte sind zulässig (NFR-010); nur ein Anstieg ist ein Datenfehler.
+    """
+
+    mwst_satz_normal: Prozent
+    mwst_satz_reduktion: Prozent
+    mwst_satz_sonder: Prozent
+    skalierungsfaktor_normal: Skalierungsfaktor
+    skalierungsfaktor_reduktion: Skalierungsfaktor
+    skalierungsfaktor_sonder: Skalierungsfaktor
+    zeilen: tuple[Konsumquote, ...] = Field(max_length=30)
 
     @model_validator(mode="after")
-    def _eindeutig(self) -> KonsumquotenDatei:
+    def _vollstaendig(self) -> KonsumquotenDatei:
         paare = [(zeile.dezil, zeile.satzgruppe) for zeile in self.zeilen]
         if len(set(paare)) != len(paare):
             raise ValueError("Dezil/Satzgruppe kommt mehrfach vor")
+        erwartet = {(dezil, satzgruppe) for dezil in range(1, 11) for satzgruppe in SATZGRUPPEN}
+        if set(paare) != erwartet:
+            raise ValueError("jedes Dezil braucht Normal-, Reduktions- und Sondersatz")
+        summen = [
+            sum(zeile.quote for zeile in self.zeilen if zeile.dezil == dezil)
+            for dezil in range(1, 11)
+        ]
+        for dezil in range(1, 10):
+            if summen[dezil - 1] < summen[dezil]:
+                raise ValueError(
+                    f"Konsumquote Dezil {dezil} ({summen[dezil - 1]}) darf nicht "
+                    f"unter Dezil {dezil + 1} ({summen[dezil]}) liegen"
+                )
         return self
+
+
+class VerrechnungssteuerDatei(KantonsDatei):
+    """Verrechnungssteuersatz als Parameter (FR-006, Q15)."""
+
+    satz: Prozent
+
+    @property
+    def satz_anteil(self) -> float:
+        """Satz als Bruchteil für die Engine (eine Umrechnungsstelle)."""
+
+        return self.satz / 100.0
 
 
 class Beitrag(Streng):
@@ -366,7 +415,7 @@ class Anker(Streng):
 
     ``belegt`` trägt einen Wert und die Modellfelder, gegen die verglichen wird;
     ``luecke`` nennt eine fehlende offizielle Vergleichsgrösse (FR-016(g));
-    ``kommend`` ist ein noch nicht umgesetzter Posten (MWST, JP, Bundesaggregate).
+    ``kommend`` ist ein noch nicht umgesetzter Posten (JP, Bundesaggregate).
     ``modell`` ist eine mit ``+`` verbundene Liste von Schlüsseln aus
     ``Totale.je_abgabeart()``; die Prüfung gegen die Engine macht
     :mod:`steuerschweiz.kalibrierung.anker`.
@@ -475,6 +524,7 @@ class Datenstand(Streng):
     vermoegenstarif: VermoegenstarifDatei
     vermoegensverteilung: VermoegensverteilungDatei
     verteilung_uebrige_einkuenfte: VerteilungUebrigeEinkuenfteDatei
+    verrechnungssteuer: VerrechnungssteuerDatei
     quellen: tuple[Quellenangabe, ...]
 
     @property

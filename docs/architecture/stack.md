@@ -25,7 +25,7 @@
 
 | Fachschicht                  | Technologie-Entscheid                                                                                          | Ort                        |
 |------------------------------|-----------------------------------------------------------------------------------------------------------------|-----------------------------|
-| Datenimport                  | pydantic-Schemas und Laden aller Dateiarten in `steuerschweiz.daten` (elf je Kanton/Jahr, zuzüglich `data/projekt.yaml`); YAML (Parameter) und CSV (Verteilungen, Tabellen); Validierung mit Abbruch, Quelle/Referenzjahr/Proxy-Jahr/Stand je Datei; `uv run validate` prüft alle | `steuerschweiz.daten`       |
+| Datenimport                  | pydantic-Schemas und Laden aller Dateiarten in `steuerschweiz.daten` (zwölf je Kanton/Jahr, zuzüglich `data/projekt.yaml`); YAML (Parameter) und CSV (Verteilungen, Tabellen); Validierung mit Abbruch, Quelle/Referenzjahr/Proxy-Jahr/Stand je Datei; `uv run validate` prüft alle | `steuerschweiz.daten`       |
 | Bevölkerungsgenerator        | Numpy, geseedeter Generator (NFR-002); Lognormal je Dezil, Spitzenschwanz, korrelierte Gemeindezuteilung          | `steuerschweiz.bevoelkerung` |
 | Steuer-/Simulations-Engine   | reine Funktionsschicht: `simuliere(szenario, datenstand, bevoelkerung)` — kein Parameter-Objekt, kein IO; DOM-frei, vektorisiert (im Prototyp als reines Modul bewiesen) | `steuerschweiz.engine`      |
 | Kalibrierung                 | eigener Modulschritt: Engine-Läufe gegen die Anker-Tafel, Faktor-Iteration in 1-%-Schritten (FR-016(f), NFR-012) | `steuerschweiz.kalibrierung` |
@@ -48,12 +48,12 @@
 steuer-schweiz/
 ├── data/                          versionierte Eingabedateien (committet), je Datei quelle/referenzjahr/stand (FR-027)
 │   ├── projekt.yaml               Projektkonfiguration: Kanton und Referenzjahr (OD-03, FR-030)
-│   ├── zh/<referenzjahr>/         elf Dateiarten: tarife.yaml (inkl. Bundestarife), steuerfuesse.yaml
+│   ├── zh/<referenzjahr>/         zwölf Dateiarten: tarife.yaml (inkl. Bundestarife), steuerfuesse.yaml
 │   │                              (Kantons-/Gemeindesteuerfüsse), abzuege.yaml, verteilung_einkommen.csv,
 │   │                              konsumquoten.csv, gemeinden_erwartet.csv, sozialabgaben.yaml,
 │   │                              vermoegenstarif.yaml, verteilung_vermoegen.csv,
-│   │                              verteilung_uebrige_einkuenfte.csv (A-011), bevoelkerung.yaml;
-│   │                              Anker, JP-Basiswerte, Bundesaggregate folgen mit #1.4–#1.7
+│   │                              verteilung_uebrige_einkuenfte.csv (A-011), verrechnungssteuer.yaml,
+│   │                              bevoelkerung.yaml; Anker, JP-Basiswerte, Bundesaggregate folgen mit #1.4–#1.7
 │   ├── zh/kalibrierung/           Kalibrierungsfaktoren (Erzeugnis der Kalibrierung, Teil des Datenstands)
 │   └── <testkanton>/…             NFR-010/FR-028: zweiter Kanton allein mit Dateien
 ├── src/steuerschweiz/

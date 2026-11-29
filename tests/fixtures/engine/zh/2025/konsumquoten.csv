@@ -1,6 +1,42 @@
-# quelle: Test-Fixture, noch keine Konsumquoten (Q5)
+# quelle: Test-Fixture, erfundene, streng fallende Konsumquoten (keine Werte-Assertion)
 # referenzjahr: 2025
 # stand: 2026-11-29
 # kanton: ZH
-# status: leer
+# status: platzhalter
+# mwst_satz_normal: 8.1
+# mwst_satz_reduktion: 2.6
+# mwst_satz_sonder: 3.8
+# skalierungsfaktor_normal: 1.0
+# skalierungsfaktor_reduktion: 1.0
+# skalierungsfaktor_sonder: 1.0
 dezil,satzgruppe,quote
+1,normal,0.72
+1,reduktion,0.25
+1,sonder,0.05
+2,normal,0.65
+2,reduktion,0.27
+2,sonder,0.04
+3,normal,0.60
+3,reduktion,0.25
+3,sonder,0.03
+4,normal,0.50
+4,reduktion,0.18
+4,sonder,0.02
+5,normal,0.30
+5,reduktion,0.10
+5,sonder,0.02
+6,normal,0.29
+6,reduktion,0.09
+6,sonder,0.02
+7,normal,0.28
+7,reduktion,0.08
+7,sonder,0.02
+8,normal,0.27
+8,reduktion,0.07
+8,sonder,0.02
+9,normal,0.26
+9,reduktion,0.06
+9,sonder,0.02
+10,normal,0.25
+10,reduktion,0.05
+10,sonder,0.02

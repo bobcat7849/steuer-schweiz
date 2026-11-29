@@ -32,8 +32,10 @@ und Jahr markiert.
 - `verteilung_einkommen.csv`: **Platzhalter** (`status: platzhalter`). Die
   BFS-Zahlen 2024 sind Dezilgrenzen, nicht Dezilmittel; die Kuratierung auf
   `mittel_chf`/`median_chf` steht aus. Bis dahin keine offiziellen Werte.
-- `konsumquoten.csv`: **leer** (`status: leer`), HABE 2023 als Proxy-Jahr
-  vorgesehen; die Erhebung je Dezil und MWST-Satzgruppe fehlt noch (Q5).
+- `konsumquoten.csv`: **gefüllt** (`status: platzhalter`), 30 Pflichtzeilen
+  (Dezil × Normal/Reduktion/Sonder) auf Basis der BFS-HABE 2023 als Proxy für
+  2025; Quintile auf Dezile interpoliert, Satzgruppen aus HABE-Kategorien
+  abgeleitet (Q5, FR-005).
 - `bevoelkerung.yaml`: **Platzhalter** (`status: platzhalter`); geschätzte
   Generatorparameter: Haushaltstypen, Alter, Erwerbsstatus, Spitzenschwanz,
   Toleranzen.

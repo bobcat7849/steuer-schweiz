@@ -120,6 +120,14 @@ def _totale(**werte: float) -> Totale:
         "uvg_ag": 0.0,
         "ktg_an": 0.0,
         "ktg_ag": 0.0,
+        "konsum": 0.0,
+        "mwst_normal": 0.0,
+        "mwst_reduktion": 0.0,
+        "mwst_sonder": 0.0,
+        "mwst": 0.0,
+        "verrechnungssteuer_brutto": 0.0,
+        "verrechnungssteuer_rueckfluss": 0.0,
+        "brutto": 0.0,
         "steuern": 0.0,
         "sozial_an": 0.0,
         "sozial_ag": 0.0,
@@ -186,3 +194,42 @@ def test_unbekanntes_modellfeld_bricht_ab() -> None:
 
     with pytest.raises(AnkerFehler, match="unbekannte Modellfelder"):
         gleiche_ab(_datei(anker), _totale())
+
+
+def test_mwst_satzgruppe_wird_eigen_abgeglichen() -> None:
+    """FR-005(c)/NFR-012: jede Satzgruppe hat ihre eigene Ankerzeile."""
+
+    anker = _anker(
+        id="mwst_normal",
+        abgabeart="mwst_normal",
+        modell="mwst_normal",
+        wert_chf=100.0,
+    )
+
+    abgleich = gleiche_ab(_datei(anker), _totale(mwst_normal=105.0))
+
+    assert abgleich[0].modellwert == pytest.approx(105.0)
+    assert abgleich[0].abweichung == pytest.approx(0.05)
+    assert abgleich[0].status == "ok"
+
+
+def test_vst_anker_ist_netto_null_abgeglichen() -> None:
+    """Q15: Bruttoeinnahme plus Rückfluss ergibt im Personenmodell null."""
+
+    anker = _anker(
+        id="vst_netto",
+        kategorie="bundesaggregat",
+        abgabeart="verrechnungssteuer",
+        modell="verrechnungssteuer_brutto+verrechnungssteuer_rueckfluss",
+        status="luecke",
+        wert_chf=None,
+        bemerkung="keine kantonale Aufteilung",
+    )
+
+    abgleich = gleiche_ab(
+        _datei(anker),
+        _totale(verrechnungssteuer_brutto=900.0, verrechnungssteuer_rueckfluss=-900.0),
+    )
+
+    assert abgleich[0].status == "Lücke"
+    assert abgleich[0].modellwert is None

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 from pydantic import ValidationError
 
@@ -11,6 +13,7 @@ from steuerschweiz.daten.schema import (
     Beitrag,
     Gemeinde,
     Konsumquote,
+    KonsumquotenDatei,
     SozialabgabenDatei,
     Tarif,
     TarifDatei,
@@ -209,6 +212,82 @@ def test_konsumquote_verlangt_bekannte_satzgruppe() -> None:
         Konsumquote.model_validate({"dezil": 1, "satzgruppe": "normalsteuer", "quote": 0.7})
 
     assert "satzgruppe" in str(fehler.value)
+
+
+def _konsumquoten(**aenderungen: object) -> dict[str, Any]:
+    daten: dict[str, Any] = {
+        "quelle": "Fixture",
+        "referenzjahr": 2023,
+        "stand": "2023-01-01",
+        "kanton": "TK",
+        "mwst_satz_normal": 8.1,
+        "mwst_satz_reduktion": 2.6,
+        "mwst_satz_sonder": 3.8,
+        "skalierungsfaktor_normal": 1.0,
+        "skalierungsfaktor_reduktion": 1.0,
+        "skalierungsfaktor_sonder": 1.0,
+        "zeilen": [
+            {"dezil": dezil, "satzgruppe": satzgruppe, "quote": quote}
+            for dezil, quote in zip(
+                range(1, 11),
+                [1.0, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1],
+                strict=True,
+            )
+            for satzgruppe in ("normal", "reduktion", "sonder")
+        ],
+    }
+    daten.update(aenderungen)
+    return daten
+
+
+def test_konsumquoten_verlangen_drei_satzgruppen_je_dezil() -> None:
+    """FR-005(a): 30 Pflichtzeilen, nicht nur eine Teilliste."""
+
+    daten = _konsumquoten()
+    daten["zeilen"] = [
+        zeile for zeile in daten["zeilen"] if zeile["satzgruppe"] != "sonder" or zeile["dezil"] != 1
+    ]
+
+    with pytest.raises(ValidationError) as fehler:
+        KonsumquotenDatei.model_validate(daten)
+
+    assert "jedes Dezil" in str(fehler.value)
+
+
+def test_konsumquoten_summe_darf_nicht_steigen() -> None:
+    daten = _konsumquoten()
+    daten["zeilen"][0]["quote"] = 0.05
+    daten["zeilen"][1]["quote"] = 0.05
+    daten["zeilen"][2]["quote"] = 0.05
+
+    with pytest.raises(ValidationError) as fehler:
+        KonsumquotenDatei.model_validate(daten)
+
+    assert "darf nicht unter" in str(fehler.value)
+
+
+def test_konsumquoten_flache_summen_sind_zulaessig() -> None:
+    """NFR-010: flache HBS-Werte müssen durchlaufen, nur ein Anstieg ist falsch."""
+
+    daten = _konsumquoten()
+    for zeile in daten["zeilen"]:
+        if zeile["dezil"] == 2:
+            zeile["quote"] = 1.0
+
+    ergebnis = KonsumquotenDatei.model_validate(daten)
+
+    assert len(ergebnis.zeilen) == 30
+
+
+def test_konsumquoten_verlangen_mwst_saetze_und_faktoren() -> None:
+    for fehlend in ("mwst_satz_normal", "skalierungsfaktor_sonder"):
+        daten = _konsumquoten()
+        daten.pop(fehlend)
+
+        with pytest.raises(ValidationError) as fehler:
+            KonsumquotenDatei.model_validate(daten)
+
+        assert fehlend in str(fehler.value)
 
 
 def beitrag(**aenderungen: object) -> dict[str, object]:

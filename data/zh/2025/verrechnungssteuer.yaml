@@ -1,0 +1,12 @@
+# Verrechnungssteuer-Satz als Parameter (FR-006, Q15, FR-025)
+# quelle: ESTV, Verrechnungssteuer: 35 % auf Kapitalerträgen (Art. 13 VStG); Steuerstatistik 2025 für die Bruttoeinnahmen
+# referenzjahr: 2025
+# stand: 2026-11-29
+# kanton: ZH
+# status: verbindlich
+kanton: ZH
+referenzjahr: 2025
+stand: 2026-11-29
+status: verbindlich
+quelle: "ESTV, Verrechnungssteuer 35 % auf Kapitalerträgen (Art. 13 VStG); ESTV-Steuerstatistik 2025: Eingänge 40'498 Mio, Rückerstattung 32'394 Mio, Ertrag 6'104 Mio (national)"
+satz: 35.0

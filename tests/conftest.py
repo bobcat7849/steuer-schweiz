@@ -44,6 +44,7 @@ def baue_bevoelkerung(
     verheiratet: list[bool] | None = None,
     kinder: list[int] | None = None,
     gemeinde: list[int] | None = None,
+    dezil: list[int] | None = None,
     vermoegen: list[float] | None = None,
     ohne_vermoegen: bool = False,
 ) -> Bevoelkerung:
@@ -51,8 +52,9 @@ def baue_bevoelkerung(
 
     Ohne ausdrücklichen Status gilt: eigenes Erwerbseinkommen → angestellt,
     sonst nichterwerbstätig. Ohne übrige Einkünfte sind sie null; ohne
-    Vermögensliste ist das Vermögen null, mit ``ohne_vermoegen`` liefert die
-    Engine das Interim der Verteilungsdatei.
+    Dezilliste liegt der Fixture-Haushalt in Dezil 5 (mittlere Konsumquote);
+    ohne Vermögensliste ist das Vermögen null, mit ``ohne_vermoegen`` liefert
+    die Engine das Interim der Verteilungsdatei.
     """
 
     anzahl = len(einkommen)
@@ -75,6 +77,7 @@ def baue_bevoelkerung(
         ),
         kinder=np.array(kinder if kinder is not None else [0] * anzahl, dtype=np.int64),
         gemeinde=np.array(gemeinde if gemeinde is not None else [0] * anzahl, dtype=np.int64),
+        dezil=np.array(dezil if dezil is not None else [5] * anzahl, dtype=np.int64),
         vermoegen=None
         if ohne_vermoegen
         else np.array(vermoegen if vermoegen is not None else [0.0] * anzahl, dtype=np.float64),

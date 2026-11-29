@@ -17,15 +17,15 @@ Array = NDArray[np.float64]
 
 BEZUGSBASIS = (
     "Totalbelastung: Steuern plus Arbeitnehmer- und Arbeitgeberanteil der "
-    "Sozialabgaben, ohne MWST und ohne Bundesaggregate",
+    "Sozialabgaben plus MWST, ohne Bundesaggregate",
     "Bruttoeinkommen: Erwerbseinkommen plus übrige Einkünfte (Kapitalerträge, A-011)",
     "Verfügbares Einkommen: Bruttoeinkommen minus Arbeitnehmeranteil minus Steuern, "
-    "ohne Arbeitgeberanteil",
+    "ohne MWST und ohne Arbeitgeberanteil (Glossar, requirements.md)",
     "Durchschnittsbelastungssatz: Totalbelastung geteilt durch Bruttoeinkommen",
     "Grenzbelastungssatz: Belastung einer zusätzlichen Einheit Erwerbseinkommen aus "
-    "Steuern und Sozialabgaben; Grenzsteuersatz: nur die Steuern, und zugleich die "
-    "Belastung einer zusätzlichen Einheit übriger Einkünfte (keine Sozialabgaben, "
-    "keine Berufskosten)",
+    "Steuern, Sozialabgaben und MWST auf dem Grenzkonsum; Grenzsteuersatz: nur die "
+    "Steuern inklusive MWST, und zugleich die Belastung einer zusätzlichen Einheit "
+    "übriger Einkünfte (keine Sozialabgaben, keine Berufskosten)",
 )
 
 
@@ -70,6 +70,12 @@ class Haushaltsbelastung:
     uvg_ag: Array
     ktg_an: Array
     ktg_ag: Array
+    konsum: Array
+    mwst_normal: Array
+    mwst_reduktion: Array
+    mwst_sonder: Array
+    mwst: Array
+    mwst_grenzsatz: Array
     kanton_einkommen: Array
     gemeinde_einkommen: Array
     bund_dbst: Array
@@ -105,18 +111,34 @@ class Totale:
     uvg_ag: float
     ktg_an: float
     ktg_ag: float
+    konsum: float
+    mwst_normal: float
+    mwst_reduktion: float
+    mwst_sonder: float
+    mwst: float
+    verrechnungssteuer_brutto: float
+    verrechnungssteuer_rueckfluss: float
+    brutto: float
     steuern: float
     sozial_an: float
     sozial_ag: float
     belastung: float
 
     @classmethod
-    def aus(cls, haushalte: Haushaltsbelastung, gewichte: Array | None = None) -> Totale:
+    def aus(
+        cls,
+        haushalte: Haushaltsbelastung,
+        gewichte: Array | None = None,
+        *,
+        verrechnungssteuer_satz: float,
+    ) -> Totale:
         """Summen je Ebene und Abgabeart; ``gewichte`` rechnet auf die Bevölkerung hoch.
 
         Ohne Gewichte sind die Summen die Modellstichprobe; mit Gewichten
         (FR-015) ist jede Haushaltsgrösse mit ihrem Hochrechnungsgewicht
-        multipliziert.
+        multipliziert. Die Verrechnungssteuer ist kein Personenposten: sie wird
+        als Bundesaggregat aus den modellierten Kapitalerträgen (A-011) mit
+        Bruttoeinnahme und gleich hohem Rückfluss ausgewiesen (Q15, FR-006).
         """
 
         def summe(feld: Array) -> float:
@@ -127,6 +149,10 @@ class Totale:
         steuern = summe(haushalte.steuern)
         sozial_an = summe(haushalte.sozial_an)
         sozial_ag = summe(haushalte.sozial_ag)
+        mwst = summe(haushalte.mwst)
+        verrechnungssteuer_brutto = (
+            summe(np.maximum(haushalte.uebrige, 0.0)) * verrechnungssteuer_satz
+        )
         return cls(
             bund_dbst=summe(haushalte.bund_dbst),
             kanton_einkommen=summe(haushalte.kanton_einkommen),
@@ -141,17 +167,28 @@ class Totale:
             uvg_ag=summe(haushalte.uvg_ag),
             ktg_an=summe(haushalte.ktg_an),
             ktg_ag=summe(haushalte.ktg_ag),
+            konsum=summe(haushalte.konsum),
+            mwst_normal=summe(haushalte.mwst_normal),
+            mwst_reduktion=summe(haushalte.mwst_reduktion),
+            mwst_sonder=summe(haushalte.mwst_sonder),
+            mwst=mwst,
+            verrechnungssteuer_brutto=verrechnungssteuer_brutto,
+            verrechnungssteuer_rueckfluss=-verrechnungssteuer_brutto,
+            brutto=summe(haushalte.brutto),
             steuern=steuern,
             sozial_an=sozial_an,
             sozial_ag=sozial_ag,
-            belastung=steuern + sozial_an + sozial_ag,
+            belastung=steuern + sozial_an + sozial_ag + mwst,
         )
 
     def je_ebene(self) -> dict[str, float]:
-        """Aufkommen je Empfänger (FR-017)."""
+        """Aufkommen je Empfänger (FR-017); VST netto null im Bundesanteil (Q15)."""
 
         return {
-            "bund": self.bund_dbst,
+            "bund": self.bund_dbst
+            + self.mwst
+            + self.verrechnungssteuer_brutto
+            + self.verrechnungssteuer_rueckfluss,
             "kanton": self.kanton_einkommen + self.kanton_vermoegen,
             "gemeinde": self.gemeinde_einkommen + self.gemeinde_vermoegen,
             "sozialwerk": self.ahv_an + self.ahv_ag + self.alv_an + self.alv_ag,
@@ -167,6 +204,11 @@ class Totale:
             "gemeinde_einkommen": self.gemeinde_einkommen,
             "kanton_vermoegen": self.kanton_vermoegen,
             "gemeinde_vermoegen": self.gemeinde_vermoegen,
+            "mwst_normal": self.mwst_normal,
+            "mwst_reduktion": self.mwst_reduktion,
+            "mwst_sonder": self.mwst_sonder,
+            "verrechnungssteuer_brutto": self.verrechnungssteuer_brutto,
+            "verrechnungssteuer_rueckfluss": self.verrechnungssteuer_rueckfluss,
             "ahv_an": self.ahv_an,
             "ahv_ag": self.ahv_ag,
             "alv_an": self.alv_an,

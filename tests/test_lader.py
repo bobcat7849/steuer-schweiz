@@ -41,7 +41,7 @@ def test_laedt_zweiten_kanton_allein_aus_dateien(fixture_basis: Path) -> None:
         "verheiratetentarif",
     ]
     assert len(stand.verteilung.zeilen) == 10
-    assert stand.konsumquoten.zeilen == ()
+    assert len(stand.konsumquoten.zeilen) == 30
 
 
 def test_laedt_sozialabgaben_vermoegen_und_uebrige_einkuenfte(fixture_basis: Path) -> None:
@@ -78,6 +78,7 @@ def test_quellen_nennen_quelle_jahr_und_stand(fixture_basis: Path) -> None:
         "vermoegenstarif.yaml",
         "verteilung_vermoegen.csv",
         "verteilung_uebrige_einkuenfte.csv",
+        "verrechnungssteuer.yaml",
     ]
     for quelle in stand.quellen:
         assert quelle.quelle
@@ -289,10 +290,69 @@ def test_unbekannte_csv_spalte_bricht_ab(fixture_kopie: Path) -> None:
     assert "tippfehler" in str(ausnahme.value)
 
 
-def test_leere_konsumquoten_sind_vorbereitet_und_gueltig(fixture_basis: Path) -> None:
+def test_konsumquoten_sind_vollstaendig_und_tragen_saetze(fixture_basis: Path) -> None:
+    """FR-005: 30 Pflichtzeilen plus MWST-Sätze und Skalierungsfaktoren."""
+
+    stand = lade(fixture_basis)
+    konsumquoten = stand.konsumquoten
+
+    assert len(konsumquoten.zeilen) == 30
+    assert {(zeile.dezil, zeile.satzgruppe) for zeile in konsumquoten.zeilen} == {
+        (dezil, satzgruppe)
+        for dezil in range(1, 11)
+        for satzgruppe in ("normal", "reduktion", "sonder")
+    }
+    assert konsumquoten.mwst_satz_normal == pytest.approx(8.1)
+    assert konsumquoten.mwst_satz_reduktion == pytest.approx(2.6)
+    assert konsumquoten.mwst_satz_sonder == pytest.approx(3.8)
+    assert konsumquoten.skalierungsfaktor_normal == pytest.approx(1.0)
+
+
+def test_konsumquote_ueber_eins_ist_zulaessig(fixture_kopie: Path) -> None:
+    """E-006: Entsparen wird nicht gedeckelt."""
+
+    pfad = ordner(fixture_kopie) / "konsumquoten.csv"
+    pfad.write_text(
+        pfad.read_text(encoding="utf-8").replace("1,normal,0.72", "1,normal,1.20", 1),
+        encoding="utf-8",
+    )
+
+    stand = lade(fixture_kopie)
+
+    assert stand.konsumquoten.zeilen[0].quote == pytest.approx(1.20)
+
+
+def test_konsumquoten_ohne_satzgruppe_bricht_ab(fixture_kopie: Path) -> None:
+    pfad = ordner(fixture_kopie) / "konsumquoten.csv"
+    zeilen = [
+        zeile
+        for zeile in pfad.read_text(encoding="utf-8").splitlines()
+        if not zeile.startswith("1,sonder")
+    ]
+    pfad.write_text("\n".join(zeilen) + "\n", encoding="utf-8")
+
+    with pytest.raises(Datenfehler) as ausnahme:
+        lade(fixture_kopie)
+
+    assert "jedes Dezil" in str(ausnahme.value)
+
+
+def test_konsumquoten_mit_steigender_summe_brechen_ab(fixture_kopie: Path) -> None:
+    pfad = ordner(fixture_kopie) / "konsumquoten.csv"
+    inhalt = pfad.read_text(encoding="utf-8").replace("2,normal,0.65", "2,normal,0.90", 1)
+    pfad.write_text(inhalt, encoding="utf-8")
+
+    with pytest.raises(Datenfehler) as ausnahme:
+        lade(fixture_kopie)
+
+    assert "darf nicht unter" in str(ausnahme.value)
+
+
+def test_verrechnungssteuer_satz_wird_gelesen(fixture_basis: Path) -> None:
     stand = lade(fixture_basis)
 
-    assert stand.konsumquoten.zeilen == ()
+    assert stand.verrechnungssteuer.satz == pytest.approx(35.0)
+    assert stand.verrechnungssteuer.satz_anteil == pytest.approx(0.35)
 
 
 def test_projektkonfiguration_wird_gelesen(fixture_kopie: Path) -> None:

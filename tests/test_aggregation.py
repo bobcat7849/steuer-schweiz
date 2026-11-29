@@ -27,12 +27,17 @@ def test_gewichtete_totale_sind_summe_mal_gewicht(
     )
     bericht = simuliere(Szenario.baseline(), datenstand, bevoelkerung)
     gewichte = np.array([1.5, 2.0, 0.5])
-    totale = Totale.aus(bericht.haushalte, gewichte)
+    totale = Totale.aus(bericht.haushalte, gewichte, verrechnungssteuer_satz=0.35)
 
+    haushaltsfelder = {feld.name for feld in fields(type(bericht.haushalte))}
     for feld in fields(Totale):
+        if feld.name not in haushaltsfelder:
+            continue
         erwartet = float(np.sum(getattr(bericht.haushalte, feld.name) * gewichte))
         assert getattr(totale, feld.name) == pytest.approx(erwartet), feld.name
-    assert totale.belastung == pytest.approx(totale.steuern + totale.sozial_an + totale.sozial_ag)
+    assert totale.belastung == pytest.approx(
+        totale.steuern + totale.sozial_an + totale.sozial_ag + totale.mwst
+    )
 
 
 def test_lauf_ist_deterministisch(fixture_basis: Path) -> None:
@@ -50,6 +55,7 @@ def test_summe_pro_person_gleich_dezilaufkommen(fixture_basis: Path) -> None:
     lauf = fuehre_aus("TK", 2023, basis=fixture_basis, haushalte=40, seed=7)
 
     assert len(lauf.dezile) == 10
+    assert lauf.totale.mwst > 0
     assert lauf.summe_pro_person == pytest.approx(sum(lauf.dezile))
     assert lauf.differenz_dezile == pytest.approx(0.0, abs=1e-6)
 
@@ -66,6 +72,12 @@ def test_bericht_zeigt_totale_hochrechnung_und_anker(fixture_basis: Path) -> Non
     assert "kommend" in text
     assert "tk_dbst" in text
     assert "Differenz (interne Prüfung)" in text
+    assert "Konsum und MWST" in text
+    assert "Inzidenz je Abgabeart (FR-018)" in text
+    assert "MWST: vollständige Überwälzung auf den Konsumenten" in text
+    assert "MWST-Verteilungswirkung" in text
+    assert "Verrechnungssteuer (Q15, FR-006)" in text
+    assert "Entsparen, E-006" in text
     assert "E-007" not in text
     assert "Anzeige auf CHF 1'000 gerundet" in text
     for abgleich in lauf.abgleich:
@@ -73,6 +85,28 @@ def test_bericht_zeigt_totale_hochrechnung_und_anker(fixture_basis: Path) -> Non
             assert abgleich.modellwert is not None
             assert abgleich.abweichung is not None
             assert abgleich.anker.wert_chf is not None
+
+
+def test_entsparen_zaehler_ist_handgerechnet(fixture_basis: Path) -> None:
+    """Dezil 1 mit Quote 1,02: drei Haushalte à 25'641 ergeben 76'923 (E-006)."""
+
+    lauf = fuehre_aus("TK", 2023, basis=fixture_basis, haushalte=20, seed=3)
+
+    assert "Haushalte mit Konsum über Einkommen (Entsparen, E-006): 76'923" in lauf.als_text()
+
+
+def test_entsparen_zaehler_ist_null_bei_quote_eins(fixture_kopie: Path) -> None:
+    """Kein falsch-positiver Zähler, wenn die Konsumquote eins nicht übersteigt."""
+
+    pfad = fixture_kopie / "tk" / "2023" / "konsumquoten.csv"
+    pfad.write_text(
+        pfad.read_text(encoding="utf-8").replace("1,normal,0.72", "1,normal,0.70", 1),
+        encoding="utf-8",
+    )
+
+    lauf = fuehre_aus("TK", 2023, basis=fixture_kopie, haushalte=20, seed=3)
+
+    assert "Haushalte mit Konsum über Einkommen (Entsparen, E-006): 0" in lauf.als_text()
 
 
 def test_cli_exit_codes(

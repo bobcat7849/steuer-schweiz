@@ -84,6 +84,12 @@ def _markierungen(datenstand: Datenstand, vermoegen_abgeleitet: bool) -> tuple[s
         markierungen.append(
             "Vermögen aus Interim-Verteilung nach Einkommensrang zugeordnet (bis ESTV-Import)"
         )
+    if datenstand.konsumquoten.status != "verbindlich":
+        markierungen.append(
+            "MWST-Konsumquoten: Status "
+            f"{datenstand.konsumquoten.status} — BFS-HABE-Proxy, "
+            "Satzgruppen-Skalierung folgt in #1.8 (A-006)"
+        )
     return tuple(markierungen)
 
 
@@ -106,6 +112,8 @@ def simuliere(szenario: Szenario, datenstand: Datenstand, bevoelkerung: Bevoelke
     haushalte = berechne_haushalte(wirksam, bevoelkerung, vermoegen)
     return Bericht(
         haushalte=haushalte,
-        totale=Totale.aus(haushalte),
+        totale=Totale.aus(
+            haushalte, verrechnungssteuer_satz=wirksam.verrechnungssteuer.satz_anteil
+        ),
         markierungen=_markierungen(wirksam, vermoegen_abgeleitet),
     )

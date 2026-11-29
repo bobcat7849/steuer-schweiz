@@ -31,6 +31,7 @@ from .schema import (
     TarifDatei,
     VermoegenstarifDatei,
     VermoegensverteilungDatei,
+    VerrechnungssteuerDatei,
     VerteilungDatei,
     VerteilungUebrigeEinkuenfteDatei,
 )
@@ -331,6 +332,10 @@ def lade_daten(
         ordner / "verteilung_uebrige_einkuenfte.csv", VerteilungUebrigeEinkuenfteDatei
     )
     fehler.extend(dateifehler)
+    verrechnungssteuer, dateifehler = lade_yaml(
+        ordner / "verrechnungssteuer.yaml", VerrechnungssteuerDatei
+    )
+    fehler.extend(dateifehler)
 
     if steuerfuesse is not None and erwartete_gemeinden is not None:
         fehler.extend(
@@ -351,6 +356,7 @@ def lade_daten(
         ("vermoegenstarif.yaml", vermoegenstarif),
         ("verteilung_vermoegen.csv", vermoegensverteilung),
         ("verteilung_uebrige_einkuenfte.csv", uebrige_einkuenfte),
+        ("verrechnungssteuer.yaml", verrechnungssteuer),
     ):
         if inhalt is None:
             continue
@@ -383,5 +389,6 @@ def lade_daten(
         verteilung_uebrige_einkuenfte=_erwartet(
             uebrige_einkuenfte, "verteilung_uebrige_einkuenfte.csv"
         ),
+        verrechnungssteuer=_erwartet(verrechnungssteuer, "verrechnungssteuer.yaml"),
         quellen=tuple(quellen),
     )

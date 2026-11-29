@@ -37,7 +37,10 @@ def test_totale_sind_die_summe_der_haushalte(
     assert bericht.totale.sozial_an == pytest.approx(float(np.sum(haushalte.sozial_an)))
     assert bericht.totale.sozial_ag == pytest.approx(float(np.sum(haushalte.sozial_ag)))
     assert bericht.totale.belastung == pytest.approx(
-        bericht.totale.steuern + bericht.totale.sozial_an + bericht.totale.sozial_ag
+        bericht.totale.steuern
+        + bericht.totale.sozial_an
+        + bericht.totale.sozial_ag
+        + bericht.totale.mwst
     )
     assert sum(bericht.totale.je_ebene().values()) == pytest.approx(bericht.totale.belastung)
 
@@ -50,7 +53,7 @@ def test_jede_abgabeart_ist_auch_bei_null_ausgewiesen(
     bericht = simuliere(Szenario.baseline(), datenstand, bevoelkerung_bauen(einkommen=[(0.0, 0.0)]))
 
     abgabearten = bericht.totale.je_abgabeart()
-    assert len(abgabearten) == 13
+    assert len(abgabearten) == 18
     assert all(wert == 0.0 for wert in abgabearten.values())
     assert set(bericht.totale.je_ebene()) == {
         "bund",
@@ -183,8 +186,9 @@ def test_bezugsbasis_ist_je_zahl_genannt(datenstand: Datenstand, bevoelkerung_ba
 
     assert any("Arbeitgeberanteil" in eintrag for eintrag in bericht.bezugsbasis)
     assert haushalt.belastung[0] == pytest.approx(
-        haushalt.steuern[0] + haushalt.sozial_an[0] + haushalt.sozial_ag[0]
+        haushalt.steuern[0] + haushalt.sozial_an[0] + haushalt.sozial_ag[0] + haushalt.mwst[0]
     )
     assert haushalt.verfuegbar[0] == pytest.approx(
         haushalt.brutto[0] - haushalt.sozial_an[0] - haushalt.steuern[0]
     )
+    assert haushalt.mwst[0] > 0

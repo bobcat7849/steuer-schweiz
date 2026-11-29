@@ -9,6 +9,10 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+import numpy as np
+from numpy.typing import NDArray
+
+from steuerschweiz.engine.bericht import Haushaltsbelastung
 from steuerschweiz.kalibrierung import AnkerAbgleich
 
 if TYPE_CHECKING:
@@ -34,6 +38,13 @@ def _prozent(wert: float) -> str:
 
 def _vorzeichen_chf(wert: float) -> str:
     return f"{wert:+,.2f}".replace(",", "'")
+
+
+def zaehle_entsparen(haushalte: Haushaltsbelastung, gewichte: NDArray[np.float64]) -> int:
+    """Hochgerechnete Haushalte mit Konsum über positivem Einkommen (E-006)."""
+
+    maske = (haushalte.konsum - haushalte.brutto > 1e-6) & (haushalte.brutto > 0)
+    return int(np.sum(maske * gewichte))
 
 
 def _anker_zeile(abgleich: AnkerAbgleich) -> str:
@@ -105,10 +116,45 @@ def als_text(lauf: Lauf) -> str:
     for art, wert in lauf.totale.je_abgabeart().items():
         aus.append(f"    {art:<24} CHF {_chf_aggregat(wert):>18}")
 
+    entsparen = zaehle_entsparen(lauf.engine_bericht.haushalte, lauf.bevoelkerung.haushalte.gewicht)
+    konsumquote = lauf.totale.konsum / lauf.totale.brutto if lauf.totale.brutto else 0.0
     aus.extend(
         [
             "",
-            "==> Summe pro-Person-Aufkommen (NP-Mikrosimulation + Beitragsaufkommen):",
+            "Konsum und MWST (FR-005, A-005, E-006):",
+            (
+                f"  Konsum (inkl. MWST im Preis): CHF {_chf_aggregat(lauf.totale.konsum)} "
+                f"({konsumquote * 100:.2f} % des Bruttoeinkommens)"
+            ),
+            (
+                f"  MWST total: CHF {_chf_aggregat(lauf.totale.mwst)} — "
+                f"normal {_chf_aggregat(lauf.totale.mwst_normal)}, "
+                f"Reduktion {_chf_aggregat(lauf.totale.mwst_reduktion)}, "
+                f"Sondersatz {_chf_aggregat(lauf.totale.mwst_sonder)}"
+            ),
+            (
+                f"  Haushalte mit Konsum über Einkommen (Entsparen, E-006): "
+                f"{_zahl(entsparen)} (hochgerechnet; kein Deckel)"
+            ),
+            "  Inzidenz je Abgabeart (FR-018):",
+            "    MWST: vollständige Überwälzung auf den Konsumenten (A-005).",
+            "    Direkte Steuern: volle Last beim Veranlagten.",
+            (
+                "    Sozialabgaben: Arbeitnehmer-/Arbeitgeberanteil gemäss Modell; "
+                "der Arbeitgeberanteil ist überwälzungsneutral ausgewiesen."
+            ),
+            (
+                "  MWST-Verteilungswirkung: über Dezil-Aufkommen und Belastungssatz; "
+                "das verfügbare Einkommen bleibt ohne MWST-Abzug (FR-023(c), Glossar)."
+            ),
+            (
+                f"  Verrechnungssteuer (Q15, FR-006): brutto "
+                f"CHF {_chf_aggregat(lauf.totale.verrechnungssteuer_brutto)}, Rückfluss "
+                f"CHF {_chf_aggregat(-lauf.totale.verrechnungssteuer_rueckfluss)}, "
+                "netto CHF 0 im Personenmodell; kein Belastungsposten."
+            ),
+            "",
+            "==> Summe pro-Person-Aufkommen (NP-Mikrosimulation + Beitragsaufkommen inkl. MWST):",
             (
                 f"    Total CHF {_chf_aggregat(lauf.summe_pro_person)} "
                 f"(CHF {_chf_genau(lauf.summe_pro_person / bev.hochrechnung_personen)} je Person)"
@@ -118,10 +164,7 @@ def als_text(lauf: Lauf) -> str:
                 f"CHF {_chf_aggregat(sum(lauf.dezile))}; Differenz (interne Prüfung): "
                 f"CHF {_vorzeichen_chf(lauf.differenz_dezile)}"
             ),
-            (
-                "    Nicht enthalten: MWST je Satzgruppe, JP-Aggregatblock und "
-                "Bundesaggregate (kommen mit #1.5/#1.6)."
-            ),
+            ("    Nicht enthalten: JP-Aggregatblock und Bundesaggregate (kommen mit #1.6)."),
             "",
             "Anker-Tafel (Toleranz je Anker ±5 %, NFR-012):",
             (

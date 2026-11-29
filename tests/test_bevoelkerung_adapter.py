@@ -133,6 +133,7 @@ def test_ein_erwachsener_erhaelt_alle_einkuenfte() -> None:
     assert eingabe.uebrige_einkuenfte.tolist() == [[10_000.0, 0.0]]
     assert eingabe.erwerbsstatus.tolist() == [[ANGESTELLT, NICHTERWERBSTATIG]]
     assert eingabe.verheiratet.tolist() == [False]
+    assert eingabe.dezil.tolist() == bev.haushalte.dezil.tolist()
 
 
 def test_genau_eine_erwerbstaetige_person_traegt_das_ganze_einkommen() -> None:
@@ -246,6 +247,7 @@ def test_volle_summe_gleich_summe_der_einzelaufrufe(
                 verheiratet=eingabe.verheiratet[teil],
                 kinder=eingabe.kinder[teil],
                 gemeinde=eingabe.gemeinde[teil],
+                dezil=eingabe.dezil[teil],
                 vermoegen=vermoegen[teil],
             ),
         )

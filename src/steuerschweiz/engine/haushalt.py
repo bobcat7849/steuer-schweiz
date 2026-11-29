@@ -30,6 +30,7 @@ from steuerschweiz.daten.schema import Abzug, Datenstand, Gemeinde
 
 from .bericht import Abzuege, Haushaltsbelastung
 from .eingabe import Bevoelkerung
+from .mwst import berechne_mwst
 from .sozial import grenzsaetze, sozialabgaben
 from .tarif import Tarifstufen, einfacher_tarif, grenzsatz, tarif_der_art
 from .vermoegen import einfache_vermoegenssteuer
@@ -145,6 +146,7 @@ def berechne_haushalte(
 
     beitraege = sozialabgaben(erwerb, bevoelkerung.erwerbsstatus, datenstand.sozialabgaben)
     brutto = erwerb.sum(axis=1) + uebrige.sum(axis=1)
+    mwst = berechne_mwst(brutto, bevoelkerung.dezil, datenstand.konsumquoten)
 
     abzuege_kanton = abzuege_einkommen(
         erwerb,
@@ -228,12 +230,23 @@ def berechne_haushalte(
         * steuerbar_grenz_kanton,
         0.0,
     ) + np.where(steuerbar_bund > 0, grenz_bund * steuerbar_grenz_bund, 0.0)
+    # Die MWST auf dem Grenzkonsum folgt der festen Konsumquote des Dezils:
+    # eine zusätzliche Einkommenseinheit wird mit derselben Quote konsumiert
+    # (ANNAHME_GRENZKONSUM in konsumquoten.csv). Das ist die dokumentierte
+    # Vereinfachung des statischen Modells; sie hält den Grenzbelastungssatz
+    # zur Differenzrechnung konsistent.
     grenz_steuersatz = (
-        grenz_kanton * (kanton_einkommen_faktor + gemeinde_einkommen_faktor) + grenz_bund
+        grenz_kanton * (kanton_einkommen_faktor + gemeinde_einkommen_faktor)
+        + grenz_bund
+        + mwst.grenzsatz
     )
-    grenz_belastungssatz = steuer_grenzsatz + soz_grenz.total
+    grenz_belastungssatz = steuer_grenzsatz + soz_grenz.total + mwst.grenzsatz
 
-    belastung = steuern + beitraege.arbeitnehmer + beitraege.arbeitgeber
+    belastung = steuern + beitraege.arbeitnehmer + beitraege.arbeitgeber + mwst.total
+    # Verbindliche Definition (Glossar, requirements.md): Brutto minus
+    # Arbeitnehmeranteil minus Steuern, ohne MWST. Die MWST bleibt vollständig
+    # in ``belastung``; die Verteilungswirkung läuft über Belastungssatz und
+    # Dezil-Aufkommen, nicht über das verfügbare Einkommen (FR-023(c)).
     verfuegbar = brutto - beitraege.arbeitnehmer - steuern
     teiler = np.where(brutto > 0, brutto, 1.0)
     durchschnittssatz = np.where(brutto > 0, belastung / teiler, 0.0)
@@ -253,6 +266,12 @@ def berechne_haushalte(
         uvg_ag=beitraege.uvg_ag,
         ktg_an=beitraege.ktg_an,
         ktg_ag=beitraege.ktg_ag,
+        konsum=mwst.konsum,
+        mwst_normal=mwst.normal,
+        mwst_reduktion=mwst.reduktion,
+        mwst_sonder=mwst.sonder,
+        mwst=mwst.total,
+        mwst_grenzsatz=mwst.grenzsatz,
         kanton_einkommen=kanton_einkommen,
         gemeinde_einkommen=gemeinde_einkommen,
         bund_dbst=bund_dbst,

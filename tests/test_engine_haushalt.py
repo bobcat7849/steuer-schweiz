@@ -56,16 +56,28 @@ def test_120000_fall_ist_von_hand_nachgerechnet(
     # Direkte Bundessteuer nach eigenem Bundestarif.
     assert haushalt.bund_dbst[0] == pytest.approx(2_950.75)
 
+    # MWST der Fixture: Dezil 5 konsumiert 30 % normal, 10 % Reduktion und
+    # 2 % Sondersatz des Bruttoeinkommens; Steueranteil satz/(100+satz).
+    # 120 000 × 0,30 = 36 000 normal → 2 697,50; 12 000 Reduktion → 304,09;
+    # 2 400 Sondersatz → 87,86; zusammen 3 089,46.
+    assert haushalt.mwst_normal[0] == pytest.approx(2_697.502313)
+    assert haushalt.mwst_reduktion[0] == pytest.approx(304.093567)
+    assert haushalt.mwst_sonder[0] == pytest.approx(87.861272)
+    assert haushalt.konsum[0] == pytest.approx(50_400.0)
+    assert haushalt.mwst[0] == pytest.approx(3_089.457152)
+
     assert haushalt.steuern[0] == pytest.approx(16_874.989)
-    assert haushalt.belastung[0] == pytest.approx(36_314.989)
+    assert haushalt.belastung[0] == pytest.approx(39_404.446152)
+    # Verfügbar bleibt ohne MWST: 120 000 − 9 720 AN − 16 874,989 Steuern.
     assert haushalt.verfuegbar[0] == pytest.approx(93_405.011)
-    assert haushalt.durchschnittssatz[0] == pytest.approx(36_314.989 / 120_000.0)
+    assert haushalt.durchschnittssatz[0] == pytest.approx(39_404.446152 / 120_000.0)
     # Grenzsteuersatz: 9 % × (0,98 + 1,19) + 6,6 % Bund = 26,13 %;
     # davon wird nur der nicht abziehbare Rest steuerbar (1 − 3 % Berufskosten
     # − 8,1 % Arbeitnehmeranteil = 88,9 %); dazu die Sozialabgaben mit
-    # 10,6 % AHV + 2,2 % ALV + 2,4 % UVG + 1,0 % KTG = 16,2 %.
-    assert haushalt.grenz_steuersatz[0] == pytest.approx(0.2613)
-    assert haushalt.grenz_belastungssatz[0] == pytest.approx(0.3942957)
+    # 10,6 % AHV + 2,2 % ALV + 2,4 % UVG + 1,0 % KTG = 16,2 % und die MWST
+    # auf dem Grenzkonsum (2,5745476 % des Bruttoeinkommens).
+    assert haushalt.grenz_steuersatz[0] == pytest.approx(0.287045476)
+    assert haushalt.grenz_belastungssatz[0] == pytest.approx(0.420041176)
 
 
 def test_5000_fall_hat_null_steuer_und_volle_sozialabgaben(
@@ -85,8 +97,12 @@ def test_5000_fall_hat_null_steuer_und_volle_sozialabgaben(
     # Berufskosten-Pauschale 2 000 und Versicherung 4 350 übersteigen das Einkommen.
     assert haushalt.steuerbar_kanton[0] == pytest.approx(0.0)
     assert haushalt.steuern[0] == pytest.approx(0.0)
-    assert haushalt.belastung[0] == pytest.approx(640.0)
-    assert haushalt.durchschnittssatz[0] == pytest.approx(0.128)
+    # MWST: 5 000 × 42 % Konsum = 2 100; Steueranteil der Fixture 2,5745 %.
+    assert haushalt.mwst[0] == pytest.approx(128.727381)
+    assert haushalt.belastung[0] == pytest.approx(768.727381)
+    # Verfügbar ohne MWST: 5 000 − 320 AN − 0 Steuern.
+    assert haushalt.verfuegbar[0] == pytest.approx(4_680.0)
+    assert haushalt.durchschnittssatz[0] == pytest.approx(768.727381 / 5_000.0)
 
 
 def test_einkommen_und_vermoegen_null_oder_negativ_ergeben_null(
@@ -175,6 +191,11 @@ def test_an_und_ag_anteile_sind_getrennt_ausgewiesen(
         "gemeinde_einkommen",
         "kanton_vermoegen",
         "gemeinde_vermoegen",
+        "mwst_normal",
+        "mwst_reduktion",
+        "mwst_sonder",
+        "verrechnungssteuer_brutto",
+        "verrechnungssteuer_rueckfluss",
         "ahv_an",
         "ahv_ag",
         "alv_an",
@@ -236,7 +257,10 @@ def test_gemischter_haushalt_uebrige_einkuenfte_sind_steuerbar_ohne_sozialabgabe
     assert haushalt.gemeinde_einkommen[0] == pytest.approx(5_850.516)
     assert haushalt.bund_dbst[0] == pytest.approx(1_850.53)
     assert haushalt.steuern[0] == pytest.approx(12_519.118)
-    assert haushalt.belastung[0] == pytest.approx(27_099.118)
+    # MWST: 100 000 × 42 % = 42 000 Konsum; 2,5745 % des Bruttoeinkommens.
+    assert haushalt.mwst[0] == pytest.approx(2_574.547626)
+    assert haushalt.belastung[0] == pytest.approx(29_673.665626)
+    # Verfügbar ohne MWST: 100 000 − 7 290 AN − 12 519,118 Steuern.
     assert haushalt.verfuegbar[0] == pytest.approx(80_190.882)
 
 
