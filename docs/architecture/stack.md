@@ -117,7 +117,7 @@ Tarifstufen werden ohne Monotonieprüfung übernommen; der Lauf rechnet weiter (
 | End-to-end tests   | `uv run playwright test` |
 | Lint und Format    | `uv run ruff check` · `uv run ruff format --check` |
 | Typen              | `uv run pyright` |
-| Voller Lauf (Baseline + Kalibrierung) | `uv run steuerschweiz lauf --kanton zh` |
+| Voller Szenario-Lauf mit Anker-Tafel | `uv run simuliere --kanton zh [--jahr JJJJ] [--seed N] [--haushalte K]` · Alias: `uv run steuerschweiz lauf` (dieselben Optionen) |
 | Szenario-Lauf      | `uv run steuerschweiz szenario --kanton zh --datei <szenario.yaml>` |
 | Live-App           | `uv run steuerschweiz web --kanton zh` |
 

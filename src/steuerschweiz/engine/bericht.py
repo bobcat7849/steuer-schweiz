@@ -111,9 +111,18 @@ class Totale:
     belastung: float
 
     @classmethod
-    def aus(cls, haushalte: Haushaltsbelastung) -> Totale:
+    def aus(cls, haushalte: Haushaltsbelastung, gewichte: Array | None = None) -> Totale:
+        """Summen je Ebene und Abgabeart; ``gewichte`` rechnet auf die Bevölkerung hoch.
+
+        Ohne Gewichte sind die Summen die Modellstichprobe; mit Gewichten
+        (FR-015) ist jede Haushaltsgrösse mit ihrem Hochrechnungsgewicht
+        multipliziert.
+        """
+
         def summe(feld: Array) -> float:
-            return float(np.sum(feld))
+            if gewichte is None:
+                return float(np.sum(feld))
+            return float(np.sum(feld * gewichte))
 
         steuern = summe(haushalte.steuern)
         sozial_an = summe(haushalte.sozial_an)

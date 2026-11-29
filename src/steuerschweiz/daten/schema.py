@@ -10,7 +10,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 KantonCode = Annotated[str, Field(pattern=r"^[A-Z]{2}$")]
 Jahr = Annotated[int, Field(ge=2000, le=2100)]
@@ -23,6 +23,9 @@ Betrag = Annotated[float, Field(allow_inf_nan=False)]
 Obergrenze = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 
 Status = Literal["verbindlich", "platzhalter", "leer"]
+AnkerStatus = Literal["belegt", "luecke", "kommend"]
+AnkerKategorie = Literal["np", "jp", "bundesaggregat"]
+AnkerEbene = Literal["bund", "kanton", "gemeinde", "sozialwerk", "versicherer"]
 Tarifart = Literal["grundtarif", "verheiratetentarif"]
 Satzgruppe = Literal["normal", "reduziert", "sondersatz"]
 ErwerbsstatusName = Literal["angestellt", "selbststaendig", "nichterwerbstaetig"]
@@ -355,6 +358,87 @@ class VermoegensverteilungDatei(KantonsDatei):
         if klassen != list(range(1, len(klassen) + 1)):
             raise ValueError("Vermögensklassen müssen lückenlos ab 1 nummeriert sein")
         summe_eins(tuple(zeile.anteil for zeile in self.zeilen), "anteile")
+        return self
+
+
+class Anker(Streng):
+    """Ein Kalibrierungsanker mit eigener Quelle und Proxy-Kennzeichnung (FR-016).
+
+    ``belegt`` trägt einen Wert und die Modellfelder, gegen die verglichen wird;
+    ``luecke`` nennt eine fehlende offizielle Vergleichsgrösse (FR-016(g));
+    ``kommend`` ist ein noch nicht umgesetzter Posten (MWST, JP, Bundesaggregate).
+    ``modell`` ist eine mit ``+`` verbundene Liste von Schlüsseln aus
+    ``Totale.je_abgabeart()``; die Prüfung gegen die Engine macht
+    :mod:`steuerschweiz.kalibrierung.anker`.
+    """
+
+    id: str = Field(min_length=1)
+    kategorie: AnkerKategorie
+    ebene: AnkerEbene
+    abgabeart: str = Field(min_length=1)
+    modell: str | None = None
+    wert_chf: Betrag | None = None
+    toleranz: float = Field(gt=0, allow_inf_nan=False)
+    quelle: str = Field(min_length=1)
+    jahr: Jahr
+    proxy_jahr: Jahr | None = None
+    stand: date
+    status: AnkerStatus
+    bemerkung: str = ""
+
+    @field_validator("toleranz")
+    @classmethod
+    def _toleranz_nfr012(cls, wert: float) -> float:
+        if wert > 0.05:
+            raise ValueError("Toleranz darf höchstens 0.05 (5 %) betragen (NFR-012)")
+        return wert
+
+    @field_validator("modell", "wert_chf", "proxy_jahr", mode="before")
+    @classmethod
+    def _leer_als_none(cls, wert: object) -> object:
+        """Leere CSV-Felder sind ``None``, kein Ersatzwert (FR-029)."""
+
+        return None if wert in ("", None) else wert
+
+    @model_validator(mode="after")
+    def _status(self) -> Anker:
+        if self.status == "belegt":
+            if self.wert_chf is None or self.wert_chf <= 0:
+                raise ValueError("belegt: wert_chf muss grösser als null sein")
+            if not self.modell:
+                raise ValueError("belegt: modell fehlt")
+        else:
+            if self.wert_chf is not None:
+                raise ValueError(f"{self.status}: wert_chf muss leer bleiben")
+            if not self.bemerkung:
+                raise ValueError(f"{self.status}: bemerkung fehlt")
+        return self
+
+
+class AnkerDatei(KantonsDatei):
+    """Anker-Tafel eines Kantons und Referenzjahrs (FR-016, FR-027)."""
+
+    zeilen: tuple[Anker, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _vollstaendig(self) -> AnkerDatei:
+        ids = [anker.id for anker in self.zeilen]
+        if len(set(ids)) != len(ids):
+            raise ValueError("Anker-ID kommt mehrfach vor")
+        for anker in self.zeilen:
+            if anker.proxy_jahr is None:
+                if anker.jahr != self.referenzjahr:
+                    raise ValueError(
+                        f"{anker.id}: jahr {anker.jahr} ist nicht das Referenzjahr "
+                        f"{self.referenzjahr}; proxy_jahr setzen"
+                    )
+            else:
+                if anker.proxy_jahr != anker.jahr:
+                    raise ValueError(f"{anker.id}: proxy_jahr muss dem jahr entsprechen")
+                if anker.jahr == self.referenzjahr:
+                    raise ValueError(
+                        f"{anker.id}: proxy_jahr ist nur für ein abweichendes jahr zulässig"
+                    )
         return self
 
 

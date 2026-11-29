@@ -7,7 +7,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from .lader import Datenfehler, lade_daten, lade_projekt
+from .lader import Datenfehler, lade_anker, lade_daten, lade_projekt
 
 
 def _argumente(argv: Sequence[str] | None) -> argparse.Namespace:
@@ -62,6 +62,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"  {quelle.datei}: {quelle.quelle} (Stand {quelle.stand.isoformat()})")
         if quelle.status != "verbindlich":
             print(f"  WARNUNG {quelle.datei}: Status {quelle.status}")
+
+    # Die Anker-Tafel ist eine eigene Eingabedatei der Kalibrierung (FR-016);
+    # ``validate`` prüft sie mit demselben Lader wie der volle Lauf.
+    try:
+        anker = lade_anker(kanton=kanton, referenzjahr=jahr, basis=basis)
+    except Datenfehler as ausnahme:
+        for fehler in ausnahme.fehler:
+            print(f"FEHLER {fehler}", file=sys.stderr)
+        print("Abbruch: Anker-Tafel fehlt oder ist ungültig.", file=sys.stderr)
+        return 1
+
+    print(f"Anker-Tafel gültig: {len(anker.zeilen)} Anker.")
 
     # ``validate`` ist der Kompositionspunkt: es prüft auch die
     # Generatorparameter (bevoelkerung.yaml), damit ein Lauf nicht erst im

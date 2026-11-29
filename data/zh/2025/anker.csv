@@ -1,0 +1,24 @@
+# Anker-Tafel des Referenzjahrs — je Anker Quelle, Jahr, Proxy-Jahr und Stand (FR-016, FR-027)
+# Werte und Quellen sind kuratiert; nicht seriös belegbare Anker stehen als Lücke (FR-016(g)),
+# noch nicht umgesetzte Posten als kommend (#1.5/#1.6). Keine Schätzwerte.
+# quelle: Kuratierte Anker-Tafel Kanton Zürich, Referenzjahr 2025 (ESTV, ZH-Geschäftsbericht, Amt für Statistik, BSV)
+# referenzjahr: 2025
+# stand: 2026-11-29
+# kanton: ZH
+# status: verbindlich
+id,kategorie,ebene,abgabeart,modell,wert_chf,toleranz,quelle,jahr,proxy_jahr,stand,status,bemerkung
+dbst_np,np,bund,direkte_bundessteuer,direkte_bundessteuer,3076258486,0.05,"ESTV, Statistische Kennzahlen direkte Bundessteuer: Natürliche Personen 2023, Datei statistik-dbst-np-mit-und-ohne-belastung-2023.xlsx, Blatt Kantone - Cantons, Zeile Zürich Total (Steuerbetrag)",2023,2023,2026-11-29,belegt,"NP-Anteil separat; der Gesamtertrag DBST ZH 2025 (5'678 Mio, ESTV-Steuerstatistik 2025) enthält NP und JP und ist kein zulässiger Anker (FR-016(d))."
+kanton_np,np,kanton,kantonssteuer_np,kanton_einkommen+kanton_vermoegen,6478000000,0.05,"Kanton Zürich, Geschäftsbericht 2025, Teil III Finanzbericht, Erläuterung Ziffer 2 (§ 19 RLV): konsolidierte Staatssteuern natürliche Personen",2025,,2026-11-29,belegt,"Anker ist Ziffer 2 (§ 19 RLV) mit 6'478 Mio; die Position 400 «Direkte Steuern» mit 6'466 Mio ist nicht der Anker. Enthält Quellensteuern und Nach-/Rückträge; laufende Periode 2025: Einkommenssteuern 3'998 Mio, Vermögenssteuern 849 Mio."
+gemeinde_np,np,gemeinde,gemeindesteuer_np,gemeinde_einkommen+gemeinde_vermoegen,6850700000,0.05,"Amt für Statistik Kanton Zürich, KANTON_ZUERICH_299.csv, Steuerertrag von natürlichen Personen [Mio.Fr.] (Nettoertrag Rechnungsjahr), Zeile Zürich - ganzer Kanton",2024,2024,2026-11-29,belegt,"Summe über alle Gemeinden; Rechnungsjahr 2024, 2025 noch nicht publiziert (Proxy)."
+sv_an,np,sozialwerk,sozialbeitraege_an,ahv_an+alv_an+uvg_an+ktg_an,,0.05,"BSV, Schweizerische Sozialversicherungsstatistik 2026; keine kantonale Aufteilung der AHV/IV/EO-, ALV-, UVG- und KTG-Beiträge nach Arbeitnehmer- und Arbeitgeberanteil publiziert",2024,2024,2026-11-29,luecke,"Lücke FR-016(g): BSV weist nur gesamtschweizerische Beitragssummen aus; SVA Zürich 2024 nennt AHV/IV/EO 4'788.9 Mio und ALV 822.0 Mio ohne AN/AG-Split und ohne Verbandskassen."
+sv_ag,np,sozialwerk,sozialbeitraege_ag,ahv_ag+alv_ag+uvg_ag+ktg_ag,,0.05,"BSV, Schweizerische Sozialversicherungsstatistik 2026; keine kantonale Aufteilung der AHV/IV/EO-, ALV-, UVG- und KTG-Beiträge nach Arbeitnehmer- und Arbeitgeberanteil publiziert",2024,2024,2026-11-29,luecke,"Lücke FR-016(g): kein kantonales BSV-Aggregat für den Arbeitgeberanteil; keine Schätzung aus dem Bundeswert (FR-016(d), FR-029)."
+mwst_normal,np,bund,mwst_normal,,,0.05,ESTV-MWST-Statistik 2024 (Proxy),2024,2024,2026-11-29,kommend,Kommend mit #1.5: MWST-Modell und Satzgruppen-Anker Normal.
+mwst_reduziert,np,bund,mwst_reduziert,,,0.05,ESTV-MWST-Statistik 2024 (Proxy),2024,2024,2026-11-29,kommend,Kommend mit #1.5: MWST-Modell und Satzgruppen-Anker Reduktion.
+mwst_sondersatz,np,bund,mwst_sondersatz,,,0.05,ESTV-MWST-Statistik 2024 (Proxy),2024,2024,2026-11-29,kommend,Kommend mit #1.5: MWST-Modell und Satzgruppen-Anker Sondersatz.
+jp_gewinn_kanton,jp,kanton,jp_gewinnsteuer,,,0.05,ESTV-Steuerstatistik JP 2023 (Proxy) / ZH-Jahresrechnung 2025,2023,2023,2026-11-29,kommend,Kommend mit #1.6: JP-Aggregatblock Gewinnsteuer Kanton.
+jp_gewinn_gemeinde,jp,gemeinde,jp_gewinnsteuer,,,0.05,ESTV-Steuerstatistik JP 2023 (Proxy) / ZH-Jahresrechnung 2025,2023,2023,2026-11-29,kommend,Kommend mit #1.6: JP-Aggregatblock Gewinnsteuer Gemeinde.
+jp_kapital_kanton,jp,kanton,jp_kapitalsteuer,,,0.05,ESTV-Steuerstatistik JP 2023 (Proxy) / ZH-Jahresrechnung 2025,2023,2023,2026-11-29,kommend,Kommend mit #1.6: JP-Aggregatblock Kapitalsteuer Kanton.
+jp_kapital_gemeinde,jp,gemeinde,jp_kapitalsteuer,,,0.05,ESTV-Steuerstatistik JP 2023 (Proxy) / ZH-Jahresrechnung 2025,2023,2023,2026-11-29,kommend,Kommend mit #1.6: JP-Aggregatblock Kapitalsteuer Gemeinde.
+mineraloel,bundesaggregat,bund,mineraloelsteuer_lsva,,,0.05,ESTV/EZV-Statistik / Jahresrechnung Bund,2024,2024,2026-11-29,kommend,Kommend mit #1.6: Bundesaggregat Mineralölsteuer inkl. LSVA.
+zoelle,bundesaggregat,bund,zoelle,,,0.05,ESTV/EZV-Statistik / Jahresrechnung Bund,2024,2024,2026-11-29,kommend,Kommend mit #1.6: Bundesaggregat Zölle.
+uebrige_bundesabgaben,bundesaggregat,bund,uebrige_bundesabgaben,,,0.05,ESTV-Statistik / Jahresrechnung Bund,2024,2024,2026-11-29,kommend,"Kommend mit #1.6: Bundesaggregat Stempel-, Tabak- und Spielbankenabgabe."

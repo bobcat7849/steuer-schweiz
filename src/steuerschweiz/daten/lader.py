@@ -19,6 +19,7 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 
 from .schema import (
     AbzuegeDatei,
+    AnkerDatei,
     Datenstand,
     GemeindenErwartetDatei,
     KantonsDatei,
@@ -276,6 +277,22 @@ def lade_projekt(pfad: Path | str = Path("data/projekt.yaml")) -> Projektkonfigu
     if fehler:
         raise Datenfehler(fehler)
     return _erwartet(konfiguration, pfad.as_posix())
+
+
+def lade_anker(
+    kanton: str,
+    referenzjahr: int,
+    basis: Path | str = Path("data"),
+) -> AnkerDatei:
+    """Lädt die Anker-Tafel eines Kantons und Referenzjahrs (FR-016, FR-027)."""
+
+    pfad = Path(basis) / kanton.lower() / str(referenzjahr) / "anker.csv"
+    anker, fehler = lade_csv(pfad, AnkerDatei)
+    if anker is not None:
+        fehler.extend(pruefe_kopf(pfad.as_posix(), anker, kanton, referenzjahr))
+    if fehler:
+        raise Datenfehler(fehler)
+    return _erwartet(anker, pfad.as_posix())
 
 
 def lade_daten(
