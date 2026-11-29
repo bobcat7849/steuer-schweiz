@@ -3,6 +3,10 @@
 Der Lader sammelt alle Fehler, meldet sie mit Datei und Position und liefert
 bei irgendeinem Fehler keinen Datenstand: kein Teilresultat, kein Ersatzwert
 (FR-026(a), FR-029).
+
+``lade_yaml``, ``lade_csv`` und ``pruefe_kopf`` sind die gemeinsamen Helfer für
+jede Datendatei: der Generator lädt seine Dateien mit denselben Meldungen und
+Positionen und ohne eigene Kopie der Maschinerie.
 """
 
 from __future__ import annotations
@@ -17,12 +21,17 @@ from .schema import (
     AbzuegeDatei,
     Datenstand,
     GemeindenErwartetDatei,
+    KantonsDatei,
     KonsumquotenDatei,
     Projektkonfiguration,
     Quellenangabe,
+    SozialabgabenDatei,
     SteuerfuesseDatei,
     TarifDatei,
+    VermoegenstarifDatei,
+    VermoegensverteilungDatei,
     VerteilungDatei,
+    VerteilungUebrigeEinkuenfteDatei,
 )
 
 
@@ -104,12 +113,16 @@ def _fehler_aus(
     return fehler
 
 
-def _lade_yaml[Modell: BaseModel](
-    pfad: Path, modell: type[Modell]
+def lade_yaml[Modell: BaseModel](
+    pfad: Path, modell: type[Modell], *, pflicht: bool = True
 ) -> tuple[Modell | None, list[Dateifehler]]:
+    """Liest eine YAML-Datei; ``pflicht=False`` erlaubt ihre Abwesenheit."""
+
     datei = pfad.as_posix()
     if not pfad.is_file():
-        return None, [Dateifehler(datei=datei, position="<datei>", meldung="Datei fehlt")]
+        if pflicht:
+            return None, [Dateifehler(datei=datei, position="<datei>", meldung="Datei fehlt")]
+        return None, []
     try:
         inhalt = yaml.safe_load(pfad.read_text(encoding="utf-8"))
     except yaml.YAMLError as ausnahme:
@@ -153,12 +166,16 @@ def _csv_kopf(text: str) -> tuple[dict[str, str], list[str], int]:
     return kopf, zeilen[nummer:], nummer
 
 
-def _lade_csv[Modell: BaseModel](
-    pfad: Path, modell: type[Modell]
+def lade_csv[Modell: BaseModel](
+    pfad: Path, modell: type[Modell], *, pflicht: bool = True
 ) -> tuple[Modell | None, list[Dateifehler]]:
+    """Liest eine CSV mit ``#``-Metadaten; ``pflicht=False`` erlaubt Abwesenheit."""
+
     datei = pfad.as_posix()
     if not pfad.is_file():
-        return None, [Dateifehler(datei=datei, position="<datei>", meldung="Datei fehlt")]
+        if pflicht:
+            return None, [Dateifehler(datei=datei, position="<datei>", meldung="Datei fehlt")]
+        return None, []
     kopf, zeilen, offset = _csv_kopf(pfad.read_text(encoding="utf-8"))
     if not zeilen:
         return None, [Dateifehler(datei=datei, position="Zeile 1", meldung="CSV-Kopfzeile fehlt")]
@@ -176,19 +193,11 @@ def _lade_csv[Modell: BaseModel](
         return None, _fehler_aus(datei, ausnahme, zeilen_offset=offset)
 
 
-def _pruefe_kopf(
-    datei: str,
-    inhalt: (
-        TarifDatei
-        | SteuerfuesseDatei
-        | AbzuegeDatei
-        | VerteilungDatei
-        | KonsumquotenDatei
-        | GemeindenErwartetDatei
-    ),
-    kanton: str,
-    referenzjahr: int,
+def pruefe_kopf(
+    datei: str, inhalt: KantonsDatei, kanton: str, referenzjahr: int
 ) -> list[Dateifehler]:
+    """Prüft Kanton und Referenzjahr einer Datendatei (FR-026, C-005)."""
+
     fehler: list[Dateifehler] = []
     if inhalt.kanton != kanton:
         fehler.append(
@@ -209,6 +218,18 @@ def _pruefe_kopf(
             )
         )
     return fehler
+
+
+def _erwartet[Modell](inhalt: Modell | None, dateiname: str) -> Modell:
+    """Verlangt einen geladenen Inhalt; ohne ihn bricht der Lauf ab (FR-029).
+
+    Ersetzt das frühere ``assert``: eine fehlende Datei ist ein Datenfehler mit
+    Datei und Position, kein Programmierfehler.
+    """
+
+    if inhalt is None:
+        raise Datenfehler([Dateifehler(datei=dateiname, position="<datei>", meldung="Datei fehlt")])
+    return inhalt
 
 
 def _pruefe_gemeinden(
@@ -251,11 +272,10 @@ def lade_projekt(pfad: Path | str = Path("data/projekt.yaml")) -> Projektkonfigu
     """Liest die Projektkonfiguration (Kanton, Referenzjahr)."""
 
     pfad = Path(pfad)
-    konfiguration, fehler = _lade_yaml(pfad, Projektkonfiguration)
+    konfiguration, fehler = lade_yaml(pfad, Projektkonfiguration)
     if fehler:
         raise Datenfehler(fehler)
-    assert konfiguration is not None
-    return konfiguration
+    return _erwartet(konfiguration, pfad.as_posix())
 
 
 def lade_daten(
@@ -268,18 +288,30 @@ def lade_daten(
     ordner = Path(basis) / kanton.lower() / str(referenzjahr)
     fehler: list[Dateifehler] = []
 
-    tarife, dateifehler = _lade_yaml(ordner / "tarife.yaml", TarifDatei)
+    tarife, dateifehler = lade_yaml(ordner / "tarife.yaml", TarifDatei)
     fehler.extend(dateifehler)
-    steuerfuesse, dateifehler = _lade_yaml(ordner / "steuerfuesse.yaml", SteuerfuesseDatei)
+    steuerfuesse, dateifehler = lade_yaml(ordner / "steuerfuesse.yaml", SteuerfuesseDatei)
     fehler.extend(dateifehler)
-    abzuege, dateifehler = _lade_yaml(ordner / "abzuege.yaml", AbzuegeDatei)
+    abzuege, dateifehler = lade_yaml(ordner / "abzuege.yaml", AbzuegeDatei)
     fehler.extend(dateifehler)
-    verteilung, dateifehler = _lade_csv(ordner / "verteilung_einkommen.csv", VerteilungDatei)
+    verteilung, dateifehler = lade_csv(ordner / "verteilung_einkommen.csv", VerteilungDatei)
     fehler.extend(dateifehler)
-    konsumquoten, dateifehler = _lade_csv(ordner / "konsumquoten.csv", KonsumquotenDatei)
+    konsumquoten, dateifehler = lade_csv(ordner / "konsumquoten.csv", KonsumquotenDatei)
     fehler.extend(dateifehler)
-    erwartete_gemeinden, dateifehler = _lade_csv(
+    erwartete_gemeinden, dateifehler = lade_csv(
         ordner / "gemeinden_erwartet.csv", GemeindenErwartetDatei
+    )
+    fehler.extend(dateifehler)
+    sozialabgaben, dateifehler = lade_yaml(ordner / "sozialabgaben.yaml", SozialabgabenDatei)
+    fehler.extend(dateifehler)
+    vermoegenstarif, dateifehler = lade_yaml(ordner / "vermoegenstarif.yaml", VermoegenstarifDatei)
+    fehler.extend(dateifehler)
+    vermoegensverteilung, dateifehler = lade_csv(
+        ordner / "verteilung_vermoegen.csv", VermoegensverteilungDatei
+    )
+    fehler.extend(dateifehler)
+    uebrige_einkuenfte, dateifehler = lade_csv(
+        ordner / "verteilung_uebrige_einkuenfte.csv", VerteilungUebrigeEinkuenfteDatei
     )
     fehler.extend(dateifehler)
 
@@ -298,11 +330,15 @@ def lade_daten(
         ("verteilung_einkommen.csv", verteilung),
         ("konsumquoten.csv", konsumquoten),
         ("gemeinden_erwartet.csv", erwartete_gemeinden),
+        ("sozialabgaben.yaml", sozialabgaben),
+        ("vermoegenstarif.yaml", vermoegenstarif),
+        ("verteilung_vermoegen.csv", vermoegensverteilung),
+        ("verteilung_uebrige_einkuenfte.csv", uebrige_einkuenfte),
     ):
         if inhalt is None:
             continue
         datei = (ordner / dateiname).as_posix()
-        fehler.extend(_pruefe_kopf(datei, inhalt, kanton, referenzjahr))
+        fehler.extend(pruefe_kopf(datei, inhalt, kanton, referenzjahr))
         quellen.append(
             Quellenangabe(
                 datei=dateiname,
@@ -315,19 +351,20 @@ def lade_daten(
 
     if fehler:
         raise Datenfehler(fehler)
-    assert tarife is not None
-    assert steuerfuesse is not None
-    assert abzuege is not None
-    assert verteilung is not None
-    assert konsumquoten is not None
 
     return Datenstand(
         kanton=kanton,
         referenzjahr=referenzjahr,
-        tarife=tarife,
-        steuerfuesse=steuerfuesse,
-        abzuege=abzuege,
-        verteilung=verteilung,
-        konsumquoten=konsumquoten,
+        tarife=_erwartet(tarife, "tarife.yaml"),
+        steuerfuesse=_erwartet(steuerfuesse, "steuerfuesse.yaml"),
+        abzuege=_erwartet(abzuege, "abzuege.yaml"),
+        verteilung=_erwartet(verteilung, "verteilung_einkommen.csv"),
+        konsumquoten=_erwartet(konsumquoten, "konsumquoten.csv"),
+        sozialabgaben=_erwartet(sozialabgaben, "sozialabgaben.yaml"),
+        vermoegenstarif=_erwartet(vermoegenstarif, "vermoegenstarif.yaml"),
+        vermoegensverteilung=_erwartet(vermoegensverteilung, "verteilung_vermoegen.csv"),
+        verteilung_uebrige_einkuenfte=_erwartet(
+            uebrige_einkuenfte, "verteilung_uebrige_einkuenfte.csv"
+        ),
         quellen=tuple(quellen),
     )

@@ -1,0 +1,58 @@
+# Generatorparameter des Testkantons (Fixture, FR-028, NFR-010)
+quelle: Testkanton-Fixture, erfunden für Tests (FR-028, NFR-010)
+referenzjahr: 2023
+stand: 2023-01-01
+status: verbindlich
+kanton: TK
+seed: 42
+haushalte: 4000
+hochrechnung:
+  personen: 1000000
+haushaltstypen:
+  - name: alleinstehend
+    anteil: 0.35
+    erwachsene: 1
+    kinder: [1.0]
+  - name: ehepaar_ohne_kinder
+    anteil: 0.30
+    erwachsene: 2
+    kinder: [1.0]
+  - name: ehepaar_mit_kindern
+    anteil: 0.27
+    erwachsene: 2
+    kinder: [0.0, 0.35, 0.45, 0.20]
+  - name: alleinerziehend
+    anteil: 0.08
+    erwachsene: 1
+    kinder: [0.0, 0.60, 0.40]
+alter:
+  mittel: 42.0
+  erwachsene:
+    mittel: 48.0
+    streuung: 16.0
+    minimum: 18
+    maximum: 100
+  kinder:
+    minimum: 0
+    maximum: 17
+erwerbsstatus:
+  angestellt: 0.60
+  selbststaendig: 0.08
+  nicht_erwerbstaetig: 0.32
+spitzenschwanz:
+  anteil: 0.01
+  faktor: 3.0
+  streuung: 0.15
+gemeinden:
+  rangkorrelation: 0.8
+  platzhalter:
+    anteile: gleichverteilt
+    einkommensrang: steuerfuss
+toleranz:
+  dezil_anteil: 0.01
+  einkommen_relativ: 0.15
+  spitzenschwanz_relativ: 0.10
+  haushaltstyp_anteil: 0.02
+  gemeinde_anteil: 0.02
+  erwerbsstatus_anteil: 0.02
+  alter_mittel_jahre: 1.0

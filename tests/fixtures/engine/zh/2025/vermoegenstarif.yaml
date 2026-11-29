@@ -1,0 +1,8 @@
+quelle: Test-Fixture, Interim-Vermögenstarif (einfache Vermögenssteuer 1 ‰)
+referenzjahr: 2025
+stand: '2026-11-29'
+status: platzhalter
+kanton: ZH
+stufen:
+- ab: 0
+  satz: 0.1

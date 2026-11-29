@@ -1,8 +1,10 @@
 # Datenquellen 2025 — Verfügbarkeit und Proxy-Jahre
 
 Referenzjahr des Projekts: **2025**. Stand der Prüfung: **2026-11-29**.
-Kein Wert in `data/` wird geschätzt; fehlt eine Quelle für 2025, steht das
-neueste publizierte Jahr als Proxy, klar mit Quelle und Jahr markiert.
+Kein Kalibrierungs- oder Tarifwert wird geschätzt; Generatorparameter und
+Verteilungsproxys sind ausdrücklich markiert (Status-Kopf je Datei). Fehlt eine
+Quelle für 2025, steht das neueste publizierte Jahr als Proxy, klar mit Quelle
+und Jahr markiert.
 
 | Quelle | Für 2025 | Publikation | Proxy | Verwendung |
 | --- | --- | --- | --- | --- |
@@ -32,6 +34,17 @@ neueste publizierte Jahr als Proxy, klar mit Quelle und Jahr markiert.
   `mittel_chf`/`median_chf` steht aus. Bis dahin keine offiziellen Werte.
 - `konsumquoten.csv`: **leer** (`status: leer`), HABE 2023 als Proxy-Jahr
   vorgesehen; die Erhebung je Dezil und MWST-Satzgruppe fehlt noch (Q5).
+- `bevoelkerung.yaml`: **Platzhalter** (`status: platzhalter`); geschätzte
+  Generatorparameter: Haushaltstypen, Alter, Erwerbsstatus, Spitzenschwanz,
+  Toleranzen.
+- `gemeinden_einkommen.csv`: **fehlt**; bis zur Ersetzung dient der
+  Steuerfuss-Rang als Platzhalter (A-021). Ersetzungsweg gemäss Proxy-Politik:
+  ESTV-Steuerstatistik 2023 als CSV `bfs_id,anteil,mittleres_reineinkommen`,
+  Quelle und Proxy-Jahr im Dateikopf (FR-027).
+- `verteilung_uebrige_einkuenfte.csv`: **neu**, A-011-Anteil je Dezil,
+  `status: platzhalter`.
+- `sozialabgaben.yaml`: Hinweis auf die Selbstständigen-Vereinfachung
+  (AHV pauschal 10,6 %, A-019).
 - `data/zh/2023/` bleibt als Historie liegen und wird nicht mehr geladen.
 
 ## Korrektur zur Ausgangslage

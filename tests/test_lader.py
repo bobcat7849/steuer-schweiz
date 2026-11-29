@@ -1,4 +1,4 @@
-"""Lader-Tests: Testkanton, Pflichtwert-Abbruch, kein Teilresultat, Determinismus."""
+"""Lader-Tests: alle Dateiarten, Pflichtwert-Abbruch, kein Teilresultat, Determinismus."""
 
 from __future__ import annotations
 
@@ -44,6 +44,22 @@ def test_laedt_zweiten_kanton_allein_aus_dateien(fixture_basis: Path) -> None:
     assert stand.konsumquoten.zeilen == ()
 
 
+def test_laedt_sozialabgaben_vermoegen_und_uebrige_einkuenfte(fixture_basis: Path) -> None:
+    stand = lade(fixture_basis)
+
+    assert stand.sozialabgaben.referenzjahr == 2023
+    assert [beitrag.id for beitrag in stand.sozialabgaben.beitraege] == [
+        "ahv_iv_eo",
+        "alv",
+        "uvg",
+        "ktg",
+    ]
+    assert stand.vermoegenstarif.status == "platzhalter"
+    assert [zeile.klasse for zeile in stand.vermoegensverteilung.zeilen] == [1, 2, 3]
+    dezile = [zeile.dezil for zeile in stand.verteilung_uebrige_einkuenfte.zeilen]
+    assert dezile == list(range(1, 11))
+
+
 def test_wiedereinlesen_ist_deterministisch(fixture_basis: Path) -> None:
     assert lade(fixture_basis) == lade(fixture_basis)
 
@@ -58,6 +74,10 @@ def test_quellen_nennen_quelle_jahr_und_stand(fixture_basis: Path) -> None:
         "verteilung_einkommen.csv",
         "konsumquoten.csv",
         "gemeinden_erwartet.csv",
+        "sozialabgaben.yaml",
+        "vermoegenstarif.yaml",
+        "verteilung_vermoegen.csv",
+        "verteilung_uebrige_einkuenfte.csv",
     ]
     for quelle in stand.quellen:
         assert quelle.quelle
@@ -89,6 +109,56 @@ def test_fehlende_datei_bricht_ab(fixture_kopie: Path) -> None:
 
     assert "Datei fehlt" in str(ausnahme.value)
     assert "tarife.yaml" in str(ausnahme.value)
+
+
+def test_fehlende_engine_datei_bricht_ab(fixture_kopie: Path) -> None:
+    (ordner(fixture_kopie) / "sozialabgaben.yaml").unlink()
+
+    with pytest.raises(Datenfehler) as ausnahme:
+        lade(fixture_kopie)
+
+    assert "sozialabgaben.yaml" in str(ausnahme.value)
+    assert "Datei fehlt" in str(ausnahme.value)
+
+
+def test_fehlende_bemessungsgrenze_bricht_ab(fixture_kopie: Path) -> None:
+    """Kein stiller Default: jede Grenze steht ausdrücklich in der Datei (FR-029)."""
+
+    pfad = ordner(fixture_kopie) / "sozialabgaben.yaml"
+    inhalt = lies_yaml(pfad)
+    del inhalt["beitraege"][0]["mindestlohn"]
+    schreibe_yaml(pfad, inhalt)
+
+    with pytest.raises(Datenfehler) as ausnahme:
+        lade(fixture_kopie)
+
+    assert "mindestlohn" in str(ausnahme.value)
+    assert "Pflichtwert fehlt" in str(ausnahme.value)
+
+
+def test_fehlender_beitrag_bricht_ab(fixture_kopie: Path) -> None:
+    pfad = ordner(fixture_kopie) / "sozialabgaben.yaml"
+    inhalt = lies_yaml(pfad)
+    inhalt["beitraege"] = [beitrag for beitrag in inhalt["beitraege"] if beitrag["id"] != "alv"]
+    schreibe_yaml(pfad, inhalt)
+
+    with pytest.raises(Datenfehler) as ausnahme:
+        lade(fixture_kopie)
+
+    assert "ALV" in str(ausnahme.value)
+
+
+def test_vermoegensverteilung_mit_falscher_anteilssumme_bricht_ab(fixture_kopie: Path) -> None:
+    pfad = ordner(fixture_kopie) / "verteilung_vermoegen.csv"
+    pfad.write_text(
+        pfad.read_text(encoding="utf-8").replace("2,0.30,100000", "2,0.10,100000"),
+        encoding="utf-8",
+    )
+
+    with pytest.raises(Datenfehler) as ausnahme:
+        lade(fixture_kopie)
+
+    assert "nicht auf 1" in str(ausnahme.value)
 
 
 def test_alle_fehler_werden_zeilenweise_gesammelt(fixture_kopie: Path) -> None:
@@ -124,6 +194,18 @@ def test_fallender_tarifsatz_bricht_import_nicht_ab(fixture_kopie: Path) -> None
     assert stand.tarife.tarife[0].stufen[2].satz == 1
 
 
+def test_technischer_zinssatz_wird_unveraendert_durchgereicht(fixture_basis: Path) -> None:
+    """350 ist ein Prozentwert des Exports, kein anwendbarer Satz (FR-026)."""
+
+    stand = lade_daten("ZH", 2025, basis=fixture_basis / "engine")
+    abzuege = stand.abzuege
+    kanton = [abzug for abzug in abzuege.abzuege_kanton if abzug.id.startswith("MaxTechn")]
+    bund = [abzug for abzug in abzuege.abzuege_bund if abzug.id.startswith("MaxTechn")]
+
+    assert kanton[0].prozent == 350.0
+    assert bund[0].prozent == 350.0
+
+
 def test_referenzjahr_muss_zum_ordner_passen(fixture_kopie: Path) -> None:
     pfad = ordner(fixture_kopie) / "tarife.yaml"
     inhalt = lies_yaml(pfad)
@@ -148,6 +230,18 @@ def test_kanton_muss_zur_datei_passen(fixture_kopie: Path) -> None:
     assert any(eintrag.position == "kanton" for eintrag in ausnahme.value.fehler)
 
 
+def test_engine_datei_kanton_muss_passen(fixture_kopie: Path) -> None:
+    pfad = ordner(fixture_kopie) / "vermoegenstarif.yaml"
+    inhalt = lies_yaml(pfad)
+    inhalt["kanton"] = "BE"
+    schreibe_yaml(pfad, inhalt)
+
+    with pytest.raises(Datenfehler) as ausnahme:
+        lade(fixture_kopie)
+
+    assert any(eintrag.position == "kanton" for eintrag in ausnahme.value.fehler)
+
+
 def test_kaputtes_yaml_bricht_ab(fixture_kopie: Path) -> None:
     (ordner(fixture_kopie) / "tarife.yaml").write_text("tarife: [\n", encoding="utf-8")
 
@@ -159,6 +253,17 @@ def test_kaputtes_yaml_bricht_ab(fixture_kopie: Path) -> None:
 
 def test_verteilung_ohne_dezil_bricht_ab(fixture_kopie: Path) -> None:
     pfad = ordner(fixture_kopie) / "verteilung_einkommen.csv"
+    zeilen = pfad.read_text(encoding="utf-8").splitlines()
+    pfad.write_text("\n".join(zeilen[:-1]) + "\n", encoding="utf-8")
+
+    with pytest.raises(Datenfehler) as ausnahme:
+        lade(fixture_kopie)
+
+    assert "Dezil" in str(ausnahme.value)
+
+
+def test_uebrige_einkuenfte_ohne_dezil_bricht_ab(fixture_kopie: Path) -> None:
+    pfad = ordner(fixture_kopie) / "verteilung_uebrige_einkuenfte.csv"
     zeilen = pfad.read_text(encoding="utf-8").splitlines()
     pfad.write_text("\n".join(zeilen[:-1]) + "\n", encoding="utf-8")
 

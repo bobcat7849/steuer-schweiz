@@ -1,0 +1,17 @@
+# quelle: Platzhalter — A-011-Anteil der übrigen Einkünfte (Kapitalerträge) am Haushaltseinkommen je Dezil; Kuratierung aus ESTV-/BFS-Detaildaten steht aus, Werte sind KEINE offiziellen Zahlen
+# referenzjahr: 2025
+# stand: 2026-11-29
+# kanton: ZH
+# status: platzhalter
+# Anteil = übrige Einkünfte geteilt durch Haushaltseinkommen des Dezils (A-011)
+dezil,anteil
+1,0.002
+2,0.005
+3,0.008
+4,0.012
+5,0.018
+6,0.025
+7,0.035
+8,0.05
+9,0.07
+10,0.12

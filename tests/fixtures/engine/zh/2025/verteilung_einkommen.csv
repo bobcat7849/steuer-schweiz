@@ -1,0 +1,16 @@
+# quelle: Test-Fixture, Verteilung nur zur Formprüfung (keine Werte-Assertion)
+# referenzjahr: 2025
+# stand: 2026-11-29
+# kanton: ZH
+# status: platzhalter
+dezil,anteil,mittel_chf,median_chf
+1,0.1,30000,28000
+2,0.1,46000,44000
+3,0.1,58000,56000
+4,0.1,71000,68000
+5,0.1,86000,82000
+6,0.1,102000,97000
+7,0.1,122000,115000
+8,0.1,148000,140000
+9,0.1,185000,175000
+10,0.1,265000,250000

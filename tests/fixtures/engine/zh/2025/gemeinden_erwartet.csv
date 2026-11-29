@@ -1,0 +1,8 @@
+# quelle: Test-Fixture, erwartete Gemeinden der Fixture
+# referenzjahr: 2025
+# stand: 2026-11-29
+# kanton: ZH
+# status: verbindlich
+bfs_id,name
+261,Zürich
+135,Kilchberg (ZH)

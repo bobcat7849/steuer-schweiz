@@ -20,10 +20,14 @@ Prozent = Annotated[float, Field(ge=0, le=100, allow_inf_nan=False)]
 # gedeutet, sondern nur durchgereicht werden.
 Abzugsprozent = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 Betrag = Annotated[float, Field(allow_inf_nan=False)]
+Obergrenze = Annotated[float, Field(gt=0, allow_inf_nan=False)]
 
 Status = Literal["verbindlich", "platzhalter", "leer"]
 Tarifart = Literal["grundtarif", "verheiratetentarif"]
 Satzgruppe = Literal["normal", "reduziert", "sondersatz"]
+ErwerbsstatusName = Literal["angestellt", "selbststaendig", "nichterwerbstaetig"]
+BeitragId = Literal["ahv_iv_eo", "alv", "uvg", "ktg"]
+AhvRegel = Literal["geteilt", "voll", "keine"]
 
 
 class Streng(BaseModel):
@@ -39,6 +43,20 @@ class Kopf(Streng):
     referenzjahr: Jahr
     stand: date
     status: Status = "verbindlich"
+
+
+class KantonsDatei(Kopf):
+    """Datendatei eines Kantons; Kanton und Jahr prüft der Lader (FR-029)."""
+
+    kanton: KantonCode
+
+
+def summe_eins(werte: tuple[float, ...], feld: str) -> None:
+    """Verlangt, dass Anteile sich auf eins summieren (FR-009, FR-029)."""
+
+    summe = sum(werte)
+    if abs(summe - 1.0) > 1e-6:
+        raise ValueError(f"{feld}: Anteile summieren sich auf {summe}, nicht auf 1")
 
 
 class Tarifstufe(Streng):
@@ -72,7 +90,7 @@ def _pruefe_beide_arten(tarife: tuple[Tarif, ...], feld: str) -> None:
             raise ValueError(f"{feld}: Tarifart {pflicht} fehlt")
 
 
-class TarifDatei(Kopf):
+class TarifDatei(KantonsDatei):
     """Statutarische Tarife je Veranlagungsart (FR-002, FR-019).
 
     ``tarife`` sind die Kantonstarife, ``bundestarife`` der direkte
@@ -80,7 +98,6 @@ class TarifDatei(Kopf):
     (FR-002(c), FR-026) und tragen die Kopf-Metadaten dieser Datei.
     """
 
-    kanton: KantonCode
     tarife: tuple[Tarif, ...] = Field(min_length=1)
     bundestarife: tuple[Tarif, ...] = Field(min_length=1)
 
@@ -103,10 +120,9 @@ class Gemeinde(Streng):
     vermoegen: float = Field(ge=0, allow_inf_nan=False)
 
 
-class SteuerfuesseDatei(Kopf):
+class SteuerfuesseDatei(KantonsDatei):
     """Kantons- und Gemeindesteuerfüsse (FR-002(b), FR-029)."""
 
-    kanton: KantonCode
     kantonssteuerfuss: Steuerfuss
     gemeinden: tuple[Gemeinde, ...] = Field(min_length=1)
 
@@ -128,14 +144,13 @@ class ErwarteteGemeinde(Streng):
     name: str = Field(min_length=1)
 
 
-class GemeindenErwartetDatei(Kopf):
+class GemeindenErwartetDatei(KantonsDatei):
     """Erwartete Gemeindemenge des Kantons (FR-029, C-001, E-004).
 
     Die Liste ist der eingefrorene Abgleichsstand aus dem BFS-Register; fehlt
     eine Gemeinde in den Steuerfüssen, bricht der Lauf mit ihrem Namen ab.
     """
 
-    kanton: KantonCode
     zeilen: tuple[ErwarteteGemeinde, ...] = Field(min_length=1)
 
     @model_validator(mode="after")
@@ -167,10 +182,9 @@ class Abzug(Streng):
         return self
 
 
-class AbzuegeDatei(Kopf):
+class AbzuegeDatei(KantonsDatei):
     """Abzüge der natürlichen Personen, getrennt nach Kanton und Bund."""
 
-    kanton: KantonCode
     abzuege_kanton: tuple[Abzug, ...] = Field(min_length=1)
     abzuege_bund: tuple[Abzug, ...] = Field(min_length=1)
 
@@ -192,7 +206,7 @@ class Verteilungszeile(Streng):
     dezil: int = Field(ge=1, le=10)
     anteil: float = Field(gt=0, le=1, allow_inf_nan=False)
     mittel_chf: float = Field(ge=0, allow_inf_nan=False)
-    median_chf: float = Field(ge=0, allow_inf_nan=False)
+    median_chf: float = Field(gt=0, allow_inf_nan=False)
 
     @model_validator(mode="after")
     def _median_unter_mittel(self) -> Verteilungszeile:
@@ -201,20 +215,46 @@ class Verteilungszeile(Streng):
         return self
 
 
-class VerteilungDatei(Kopf):
+class Verteilungsanteil(Streng):
+    """Anteil der übrigen Einkünfte am Einkommen eines Dezils (A-011)."""
+
+    dezil: int = Field(ge=1, le=10)
+    anteil: float = Field(ge=0, le=1, allow_inf_nan=False)
+
+
+def pruefe_dezile(zeilen: tuple[Verteilungszeile | Verteilungsanteil, ...]) -> None:
+    """Verlangt jedes Dezil 1–10 genau einmal (FR-009)."""
+
+    dezile = sorted(zeile.dezil for zeile in zeilen)
+    if dezile != list(range(1, 11)):
+        raise ValueError("jedes Dezil 1–10 muss genau einmal vorkommen")
+
+
+class VerteilungDatei(KantonsDatei):
     """Einkommensverteilung je Dezil; eine Zeile je Dezil (FR-009)."""
 
-    kanton: KantonCode
     zeilen: tuple[Verteilungszeile, ...] = Field(max_length=10)
 
     @model_validator(mode="after")
     def _vollstaendig(self) -> VerteilungDatei:
-        dezile = sorted(zeile.dezil for zeile in self.zeilen)
-        if dezile != list(range(1, 11)):
-            raise ValueError("jedes Dezil 1–10 muss genau einmal vorkommen")
-        summe = sum(zeile.anteil for zeile in self.zeilen)
-        if abs(summe - 1.0) > 1e-6:
-            raise ValueError(f"Anteile summieren sich auf {summe}, nicht auf 1")
+        pruefe_dezile(self.zeilen)
+        summe_eins(tuple(zeile.anteil for zeile in self.zeilen), "anteile")
+        return self
+
+
+class VerteilungUebrigeEinkuenfteDatei(KantonsDatei):
+    """A-011-Parameter: Anteil der übrigen Einkünfte am Einkommen je Dezil.
+
+    Der Anteil ist bewusst eine Quote des Haushaltseinkommens, keine Verteilung
+    eines Aggregats: das Modell kennt keine Ebene, die ein solches Aggregat
+    festlegen würde (FR-025, A-011).
+    """
+
+    zeilen: tuple[Verteilungsanteil, ...] = Field(max_length=10)
+
+    @model_validator(mode="after")
+    def _vollstaendig(self) -> VerteilungUebrigeEinkuenfteDatei:
+        pruefe_dezile(self.zeilen)
         return self
 
 
@@ -226,10 +266,9 @@ class Konsumquote(Streng):
     quote: float = Field(ge=0, le=1, allow_inf_nan=False)
 
 
-class KonsumquotenDatei(Kopf):
+class KonsumquotenDatei(KantonsDatei):
     """Vorbereitet, bis die BFS/HABE-Konsumquoten vorliegen (Q5)."""
 
-    kanton: KantonCode
     zeilen: tuple[Konsumquote, ...] = Field(default=())
 
     @model_validator(mode="after")
@@ -237,6 +276,85 @@ class KonsumquotenDatei(Kopf):
         paare = [(zeile.dezil, zeile.satzgruppe) for zeile in self.zeilen]
         if len(set(paare)) != len(paare):
             raise ValueError("Dezil/Satzgruppe kommt mehrfach vor")
+        return self
+
+
+class Beitrag(Streng):
+    """Ein Sozialversicherungsbeitrag mit Arbeitnehmer- und Arbeitgeberanteil.
+
+    ``obergrenze`` ist die obere Bemessungsgrenze; ``null`` heisst ausdrücklich
+    "keine Grenze" (FR-004(b)). ``mindestlohn`` ist die untere Grenze, ab der
+    der Beitrag beginnt (UVG/KTG, A-003/A-004). Beide Felder sind Pflicht: eine
+    Bemessungsgrenze bekommt keinen stillen Default (FR-025, FR-029).
+    """
+
+    id: BeitragId
+    bezeichnung: str = Field(min_length=1)
+    satz_an: Prozent
+    satz_ag: Prozent
+    obergrenze: Obergrenze | None = Field(description="Obere Bemessungsgrenze in CHF; null = keine")
+    mindestlohn: float = Field(ge=0, allow_inf_nan=False)
+
+
+class Erwerbsregel(Streng):
+    """Beitragsregeln je Erwerbsstatus (FR-004(c), A-002, A-013).
+
+    ``ahv``: ``geteilt`` = Arbeitnehmer und Arbeitgeber je eigener Satz;
+    ``voll`` = der ganze Satz ist eigener Beitrag (Selbstständige, kein
+    Arbeitgeberanteil); ``keine`` = kein Beitrag auf Erwerbseinkommen.
+    """
+
+    status: ErwerbsstatusName
+    ahv: AhvRegel
+    alv: bool
+    uvg: bool
+    ktg: bool
+
+
+class SozialabgabenDatei(KantonsDatei):
+    """Beitragssätze, Bemessungsgrenzen und Erwerbsstatus-Regeln (FR-004)."""
+
+    beitraege: tuple[Beitrag, ...] = Field(min_length=1)
+    regeln: tuple[Erwerbsregel, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _vollstaendig(self) -> SozialabgabenDatei:
+        ids = [beitrag.id for beitrag in self.beitraege]
+        if set(ids) != {"ahv_iv_eo", "alv", "uvg", "ktg"} or len(ids) != 4:
+            raise ValueError("Beiträge müssen AHV/IV/EO, ALV, UVG und KTG je einmal nennen")
+        status = [regel.status for regel in self.regeln]
+        if set(status) != {"angestellt", "selbststaendig", "nichterwerbstaetig"}:
+            raise ValueError("Regeln müssen alle drei Erwerbsstatus je einmal nennen")
+        if len(status) != len(set(status)):
+            raise ValueError("Erwerbsstatus kommt mehrfach vor")
+        return self
+
+
+class VermoegenstarifDatei(KantonsDatei):
+    """Einfacher Vermögenstarif; Stufen-Semantik wie beim Einkommen (FR-002(e))."""
+
+    stufen: tuple[Tarifstufe, ...] = Field(min_length=1)
+
+
+class Vermoegensklasse(Streng):
+    """Eine Vermögensklasse der Verteilungsstatistik (FR-002(e), Q9)."""
+
+    klasse: int = Field(ge=1)
+    anteil: float = Field(gt=0, le=1, allow_inf_nan=False)
+    mittel_chf: float = Field(ge=0, allow_inf_nan=False)
+
+
+class VermoegensverteilungDatei(KantonsDatei):
+    """Vermögensverteilung als Verteilungs-Interim; unsicherste Säule (Q9)."""
+
+    zeilen: tuple[Vermoegensklasse, ...] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _vollstaendig(self) -> VermoegensverteilungDatei:
+        klassen = sorted(zeile.klasse for zeile in self.zeilen)
+        if klassen != list(range(1, len(klassen) + 1)):
+            raise ValueError("Vermögensklassen müssen lückenlos ab 1 nummeriert sein")
+        summe_eins(tuple(zeile.anteil for zeile in self.zeilen), "anteile")
         return self
 
 
@@ -269,6 +387,10 @@ class Datenstand(Streng):
     abzuege: AbzuegeDatei
     verteilung: VerteilungDatei
     konsumquoten: KonsumquotenDatei
+    sozialabgaben: SozialabgabenDatei
+    vermoegenstarif: VermoegenstarifDatei
+    vermoegensverteilung: VermoegensverteilungDatei
+    verteilung_uebrige_einkuenfte: VerteilungUebrigeEinkuenfteDatei
     quellen: tuple[Quellenangabe, ...]
 
     @property

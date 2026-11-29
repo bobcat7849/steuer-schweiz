@@ -18,6 +18,7 @@ dev = [
 
 [project.scripts]
 validate = "steuerschweiz.daten.cli:main"
+bevoelkerung = "steuerschweiz.bevoelkerung.cli:main"
 
 [build-system]
 requires = ["hatchling"]

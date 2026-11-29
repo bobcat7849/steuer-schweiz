@@ -1,0 +1,10 @@
+quelle: 'Interim — Steuergesetz Kanton Zürich § 47 (einfache Vermögenssteuer 1 ‰);
+  der ESTV-Grunddaten-Export enthält keinen Vermögenstarif, die Kuratierung aus
+  einem ESTV-Vermögensmodul steht aus (FR-002(e), Q9)'
+referenzjahr: 2025
+stand: '2026-11-29'
+status: platzhalter
+kanton: ZH
+stufen:
+- ab: 0
+  satz: 0.1

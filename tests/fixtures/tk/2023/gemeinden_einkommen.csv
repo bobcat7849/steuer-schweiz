@@ -1,0 +1,8 @@
+# quelle: Testkanton-Fixture, erfunden für Tests (FR-009(a), FR-015)
+# referenzjahr: 2023
+# stand: 2023-01-01
+# kanton: TK
+# status: verbindlich
+bfs_id,anteil,mittleres_reineinkommen
+9001,0.45,60000
+9002,0.55,95000

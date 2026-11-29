@@ -1,0 +1,72 @@
+# Generatorparameter der synthetischen Wohnbevölkerung (FR-009–FR-013)
+# Platzhalter: Haushaltstypen, Alters- und Erwerbsstruktur sind dokumentierte
+# Annahmen, bis BFS-/ESTV-Detailpublikationen kuratiert sind. Die
+# Einkommensdezile stehen in verteilung_einkommen.csv (ebenfalls Platzhalter);
+# sie werden als äquivalenzskaliertes Einkommen gelesen, Mittel/Median je Dezil
+# als Lognormal-Parameter der Ziehung.
+quelle: Platzhalter — Generatorparameter, bis BFS-/ESTV-Detailpublikationen kuratiert sind
+referenzjahr: 2025
+stand: 2026-11-29
+status: platzhalter
+kanton: ZH
+seed: 20251129
+# Erzeugte Haushalte; die Testgrösse wird per --haushalte überschrieben.
+haushalte: 700000
+# Zielgrösse der Hochrechnung (FR-015): Kanton Zürich, rund 1.58 Mio. Personen.
+hochrechnung:
+  personen: 1580000
+haushaltstypen:
+  - name: alleinstehend
+    anteil: 0.36
+    erwachsene: 1
+    kinder: [1.0]
+  - name: ehepaar_ohne_kinder
+    anteil: 0.29
+    erwachsene: 2
+    kinder: [1.0]
+  - name: ehepaar_mit_kindern
+    anteil: 0.28
+    erwachsene: 2
+    kinder: [0.0, 0.35, 0.45, 0.20]
+  - name: alleinerziehend
+    anteil: 0.07
+    erwachsene: 1
+    kinder: [0.0, 0.60, 0.40]
+alter:
+  # personengewichtetes Soll (FR-011); die Erwachsenen werden darauf kalibriert
+  mittel: 42.9
+  erwachsene:
+    mittel: 50.0
+    streuung: 18.0
+    minimum: 18
+    maximum: 100
+  kinder:
+    minimum: 0
+    maximum: 17
+erwerbsstatus:
+  # Anteile der Erwachsenen (FR-004(c)); Kinder sind nicht erwerbstätig
+  angestellt: 0.62
+  selbststaendig: 0.08
+  nicht_erwerbstaetig: 0.30
+spitzenschwanz:
+  # oberstes 1 %, Faktor 2–6 über dem Dezilmedian (FR-009(b))
+  anteil: 0.01
+  faktor: 4.0
+  streuung: 0.25
+gemeinden:
+  # Kopplung Haushaltseinkommen ↔ Gemeindeeinkommen (FR-009(a))
+  rangkorrelation: 0.35
+  platzhalter:
+    # solange gemeinden_einkommen.csv (ESTV-Reineinkommen) fehlt:
+    # Anteile gleichverteilt, Einkommensrang = Rang des Steuerfusses
+    anteile: gleichverteilt
+    einkommensrang: steuerfuss
+toleranz:
+  # Vorgabe bis zum Import (FR-013(a)); Geld relativ, Anteile absolut
+  dezil_anteil: 0.01
+  einkommen_relativ: 0.25
+  spitzenschwanz_relativ: 0.10
+  haushaltstyp_anteil: 0.02
+  gemeinde_anteil: 0.02
+  erwerbsstatus_anteil: 0.02
+  alter_mittel_jahre: 1.0

@@ -1,0 +1,8 @@
+quelle: Testkanton-Fixture, einfacher Vermögenstarif (FR-002(e), FR-028)
+referenzjahr: 2023
+stand: 2023-01-01
+status: platzhalter
+kanton: TK
+stufen:
+- ab: 0
+  satz: 1.0

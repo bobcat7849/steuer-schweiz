@@ -1,0 +1,17 @@
+quelle: Test-Fixture, Steuerfüsse 1:1 aus dem ESTV-Export Kanton ZH 2025 (zwei Gemeinden)
+referenzjahr: 2025
+stand: '2026-11-29'
+status: verbindlich
+kanton: ZH
+kantonssteuerfuss:
+  einkommen: 98.0
+  vermoegen: 98.0
+gemeinden:
+- bfs_id: 261
+  name: Zürich
+  einkommen: 119.0
+  vermoegen: 119.0
+- bfs_id: 135
+  name: Kilchberg (ZH)
+  einkommen: 72.0
+  vermoegen: 72.0

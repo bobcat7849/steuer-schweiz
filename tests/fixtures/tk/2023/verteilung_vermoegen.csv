@@ -1,0 +1,9 @@
+# quelle: Testkanton-Fixture, erfundene Vermögensverteilung (FR-002(e), Q9, FR-028)
+# referenzjahr: 2023
+# stand: 2023-01-01
+# kanton: TK
+# status: platzhalter
+klasse,anteil,mittel_chf
+1,0.50,0
+2,0.30,100000
+3,0.20,500000

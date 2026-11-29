@@ -292,12 +292,17 @@ Als Nutzer will ich Tarife und Steuerfüsse in einer Weboberfläche ändern und 
 - **A-015**: In allen Szenarien gilt dieselbe synthetische Bevölkerung; Verhaltensreaktionen wie Wegzüge oder Änderungen des Arbeitsangebots werden nicht modelliert (Q4).
 - **A-016**: Die ZH-Verheirateten-Prüfung ist durch den Datenbefund 2026-11-29 gelöst: Der ESTV-Export liefert einen expliziten ZH-Verheirateten-Tarif (eigene Stufentabelle, kein Splitting). Das Modell rechnet mit diesem Tarif aus der Datendatei; ein Splitting-Faktor existiert nicht. Der Bundestarif wird analog 1:1 aus dem Export übernommen, inklusive der fallenden Grenzsätze oben.
 - **A-017**: Der JP-Aggregatblock reagiert proportional auf Änderungen der Steuerfüsse; Gewinn- und Kapitalbasis bleiben konstant. JP-Tarife sind nicht Szenario-Parameter (Q3).
+- **A-018**: Haushaltstyp und Einkommensdezil werden unabhängig gezogen; eine Kreuzverteilung existiert im Datenmodell nicht. Ersetzungspfad: BFS-Kreuztabellen könnten das Schema erweitern. (Review 2026-11-29)
+- **A-019**: Selbstständige zahlen AHV pauschal 10,6 % statt der BSV-Beitragsskala (max. 10,0 % ab CHF 60'500, Mindestbeitrag CHF 530). Dokumentierte Vereinfachung; Ersetzung durch die BSV-Skala als Folgelast, wenn die Kalibrierungsdaten es verlangen. (Review 2026-11-29)
+- **A-020**: Zivilstand nur ledig/verheiratet; steuerlich ausreichend (A-016). (Review 2026-11-29)
+- **A-021**: ESTV-Gemeinde-Reineinkommen fehlen für 2025; die Gemeinde-Einkommenskorrelation läuft über einen dokumentierten Platzhalter (Steuerfuss-Rang). Der Platzhalter ist die Zwischenlösung; FR-009(a) bleibt bestehen. Proxy-CSV aus der ESTV-Steuerstatistik 2023 ist der A-Block-konforme Ersetzungsweg (passt zur Proxy-Politik, FR-027). (Review 2026-11-29)
+- **A-022**: Die Einkommens-Split-Regel des Bevölkerungs-Adapters ist: 1 Erwachsener: 100 %; genau eine erwerbstätige Person: 100 % auf sie; zwei Erwerbstätige: 60/40. Ersetzung durch BFS-Erwerbseinkommensdaten als Folgelast. (Konsistenz-Review 2026-11-29, Nutzerentscheid)
 
 ### 7.2 Randfälle
 
 - **E-001**: Einkommen und Vermögen null oder negativ: Belastung null, kein Abbruch, per FR-008.
 - **E-002**: Einkommen über einer Bemessungsgrenze: Satz gilt nur bis zur Grenze; die AHV läuft weiter.
-- **E-003**: Keine Tarifstufe für ein sehr hohes Einkommen: Abbruch mit Meldung, keine Extrapolation.
+- **E-003**: Keine Tarifstufe für ein sehr hohes Einkommen — von der Stufen-Semantik überholt (2026-11-29): Die letzte Stufe `{ab, satz}` läuft bis unendlich, kein Abbruch.
 - **E-004**: Gemeinde ohne Steuerfuss im Datenstand: Abbruch mit Meldung, per FR-029.
 - **E-006**: Konsumquote führt zu Konsum über dem Einkommen: zulässig (Entsparen), wird im Bericht ausgewiesen.
 - **E-007**: Rundungsdifferenz zwischen Summe der Einzelbeträge und Aggregat: wird ausgewiesen, per NFR-007.
@@ -351,5 +356,7 @@ Monotonieregel gestrichen (Nutzerentscheid 2026-11-29): amtliche Tarife sind nic
 A-016 gelöst (Datenbefund 2026-11-29): ZH rechnet mit dem eigenen Verheirateten-Tarif aus dem ESTV-Export; ein Splitting-Faktor existiert nicht. Bundestarif 1:1 inkl. fallender Grenzsätze.
 
 Referenzjahr-Politik: 2025 für ESTV-Grunddaten und ZH-Jahresrechnung; Proxy-Jahre je Quelle (u. a. BFS SILC 2024, BFS-HABE 2023, ESTV-MWST 2024, ESTV-Steuerstatistik-Detail 2023), Quelle und Proxy-Jahr je Datendatei (FR-027), Details in `docs/datenquellen-2025.md`; Ersetzung bei Erscheinen der 2025er-Publikation.
+
+Review 2026-11-29: E-003 durch die Stufen-Semantik überholt; A-018 bis A-021 als dokumentierte Annahmen ergänzt (unabhängige Haushaltstyp-/Dezil-Ziehung, Selbstständigen-AHV 10,6 %, Zivilstand ledig/verheiratet, Gemeinde-Einkommens-Platzhalter).
 
 Keine offenen Fragen.

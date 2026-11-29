@@ -1,4 +1,4 @@
-"""CLI ``uv run validate`` — prüft die Datendateien (FR-025–FR-030)."""
+"""CLI ``uv run validate`` — prüft Datendateien und Generatorparameter (FR-025–FR-030)."""
 
 from __future__ import annotations
 
@@ -62,6 +62,25 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"  {quelle.datei}: {quelle.quelle} (Stand {quelle.stand.isoformat()})")
         if quelle.status != "verbindlich":
             print(f"  WARNUNG {quelle.datei}: Status {quelle.status}")
+
+    # ``validate`` ist der Kompositionspunkt: es prüft auch die
+    # Generatorparameter (bevoelkerung.yaml), damit ein Lauf nicht erst im
+    # Generator an einer fehlerhaften Datei scheitert (FR-025–FR-030).
+    from steuerschweiz.bevoelkerung.daten import BevoelkerungFehler, lade_generator_daten
+
+    try:
+        generator = lade_generator_daten(kanton=kanton, referenzjahr=jahr, basis=basis)
+    except BevoelkerungFehler as ausnahme:
+        for fehler in ausnahme.fehler:
+            print(f"FEHLER {fehler}", file=sys.stderr)
+        print("Abbruch: Generator-Daten fehlen oder sind ungültig.", file=sys.stderr)
+        return 1
+
+    print(
+        f"Generatorparameter gültig: bevoelkerung.yaml "
+        f"(Status {generator.konfiguration.status}, "
+        f"Gemeindequelle {generator.gemeinde_quelle})."
+    )
     return 0
 
 

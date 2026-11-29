@@ -1,0 +1,54 @@
+# Sozialabgaben Kanton Zürich 2025 (FR-004, FR-025–FR-027)
+# annahme: A-019 — Selbstständige zahlen AHV/IV/EO pauschal 10,6 % (voller Satz,
+#   kein Arbeitgeberanteil) statt der BSV-Beitragsskala (max. 10,0 % ab CHF 60'500,
+#   Mindestbeitrag CHF 530). Dokumentierte Vereinfachung; Ersetzung durch die
+#   BSV-Skala ist Folgelast, wenn die Kalibrierungsdaten es verlangen.
+# annahme: A-013 — Nichterwerbstätige zahlen auf Erwerbseinkommen keine Beiträge;
+#   die ganze Wohnbevölkerung ist enthalten.
+quelle: 'BSV, Beiträge an die Sozialversicherungen 2025: AHV/IV/EO 5,3 % AN + 5,3 % AG ohne Obergrenze; ALV 1,1 % / 1,1 % bis 148 200; UVG und KTG als Durchschnittssätze (A-003, A-004), UVG-Mindestlohn 22 680; Selbstständige pauschal 10,6 % statt BSV-Skala (A-019)'
+referenzjahr: 2025
+stand: '2026-11-29'
+status: verbindlich
+kanton: ZH
+beitraege:
+- id: ahv_iv_eo
+  bezeichnung: AHV/IV/EO
+  satz_an: 5.3
+  satz_ag: 5.3
+  obergrenze: null
+  mindestlohn: 0
+- id: alv
+  bezeichnung: Arbeitslosenversicherung
+  satz_an: 1.1
+  satz_ag: 1.1
+  obergrenze: 148200.0
+  mindestlohn: 0
+- id: uvg
+  bezeichnung: Unfallversicherung (Nichtberufsunfall Arbeitnehmer, Berufsunfall
+    Arbeitgeber, Durchschnittssätze)
+  satz_an: 1.2
+  satz_ag: 1.2
+  obergrenze: 148200.0
+  mindestlohn: 22680.0
+- id: ktg
+  bezeichnung: Krankentaggeldversicherung (Durchschnittssätze)
+  satz_an: 0.5
+  satz_ag: 0.5
+  obergrenze: 148200.0
+  mindestlohn: 22680.0
+regeln:
+- status: angestellt
+  ahv: geteilt
+  alv: true
+  uvg: true
+  ktg: true
+- status: selbststaendig
+  ahv: voll
+  alv: false
+  uvg: false
+  ktg: false
+- status: nichterwerbstaetig
+  ahv: keine
+  alv: false
+  uvg: false
+  ktg: false

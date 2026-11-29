@@ -1,0 +1,9 @@
+# quelle: Test-Fixture, Interim-Verteilung (keine offiziellen ESTV-Zahlen)
+# referenzjahr: 2025
+# stand: 2026-11-29
+# kanton: ZH
+# status: platzhalter
+klasse,anteil,mittel_chf
+1,0.5,0
+2,0.3,100000
+3,0.2,500000

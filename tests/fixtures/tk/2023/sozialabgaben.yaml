@@ -1,0 +1,47 @@
+# annahme: Selbstständige tragen AHV/IV/EO pauschal als vollen Satz, ohne ALV/UVG/KTG;
+#   Nichterwerbstätige zahlen auf Erwerbseinkommen keine Beiträge (A-013, A-019)
+quelle: Testkanton-Fixture, erfunden für Tests (FR-004, FR-028, NFR-010)
+referenzjahr: 2023
+stand: 2023-01-01
+kanton: TK
+beitraege:
+- id: ahv_iv_eo
+  bezeichnung: AHV/IV/EO
+  satz_an: 5.0
+  satz_ag: 5.0
+  obergrenze: null
+  mindestlohn: 0
+- id: alv
+  bezeichnung: Arbeitslosenversicherung
+  satz_an: 1.0
+  satz_ag: 1.0
+  obergrenze: 100000.0
+  mindestlohn: 0
+- id: uvg
+  bezeichnung: Unfallversicherung (Durchschnittssätze)
+  satz_an: 1.0
+  satz_ag: 1.0
+  obergrenze: 100000.0
+  mindestlohn: 20000.0
+- id: ktg
+  bezeichnung: Krankentaggeldversicherung (Durchschnittssätze)
+  satz_an: 0.5
+  satz_ag: 0.5
+  obergrenze: 100000.0
+  mindestlohn: 20000.0
+regeln:
+- status: angestellt
+  ahv: geteilt
+  alv: true
+  uvg: true
+  ktg: true
+- status: selbststaendig
+  ahv: voll
+  alv: false
+  uvg: false
+  ktg: false
+- status: nichterwerbstaetig
+  ahv: keine
+  alv: false
+  uvg: false
+  ktg: false

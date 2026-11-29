@@ -1,0 +1,102 @@
+quelle: Test-Fixture, Abzugswerte 1:1 aus dem ESTV-Export Kanton ZH 2025
+referenzjahr: 2025
+stand: '2026-11-29'
+status: verbindlich
+kanton: ZH
+abzuege_kanton:
+- id: HauptErw_EK
+  bezeichnung: Pauschalabzug übrige Berufskosten
+  format: PERCENT,MINIMUM,MAXIMUM
+  betrag: 0.0
+  prozent: 3.0
+  minimum: 2000.0
+  maximum: 4000.0
+- id: KKSparLedigOhneBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, alleinstehende Personen ohne Beiträge
+    Säule 2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 4350.0
+- id: KKSparVerhOhneBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, Verheiratete ohne Beiträge Säule
+    2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 8700.0
+- id: KKSparProKind_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, Kind
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 1300.0
+- id: SozKind_EK
+  bezeichnung: Kinderabzug
+  format: STANDARDIZED
+  betrag: 9300.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 0.0
+- id: MaxTechnZinssatzEE_CHF_FINMA1000_EK
+  bezeichnung: Maximaler technischer Zinssatz Einmaleinlage in CHF FINMA
+  format: PERCENT
+  betrag: 0.0
+  prozent: 350.0
+  minimum: 0.0
+  maximum: 0.0
+abzuege_bund:
+- id: HauptErw_EK
+  bezeichnung: Pauschalabzug übrige Berufskosten
+  format: PERCENT,MINIMUM,MAXIMUM
+  betrag: 0.0
+  prozent: 3.0
+  minimum: 2000.0
+  maximum: 4000.0
+- id: KKSparLedigOhneBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, alleinstehende Personen ohne Beiträge
+    Säule 2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 2700.0
+- id: KKSparVerhOhneBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, Verheiratete ohne Beiträge Säule
+    2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 5550.0
+- id: KKSparProKind_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, Kind
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 700.0
+- id: SozKind_EK
+  bezeichnung: Kinderabzug
+  format: STANDARDIZED
+  betrag: 6800.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 0.0
+- id: SozVerheiratet_EK
+  bezeichnung: Verheiratetenabzug
+  format: STANDARDIZED
+  betrag: 2800.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 0.0
+- id: MaxTechnZinssatzEE_CHF_FINMA1000_EK
+  bezeichnung: Maximaler technischer Zinssatz Einmaleinlage in CHF FINMA
+  format: PERCENT
+  betrag: 0.0
+  prozent: 350.0
+  minimum: 0.0
+  maximum: 0.0

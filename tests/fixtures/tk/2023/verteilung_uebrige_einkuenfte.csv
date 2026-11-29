@@ -1,0 +1,17 @@
+# quelle: Testkanton-Fixture, A-011-Anteil der übrigen Einkünfte je Dezil (FR-028)
+# referenzjahr: 2023
+# stand: 2023-01-01
+# kanton: TK
+# status: verbindlich
+# Anteil = übrige Einkünfte geteilt durch Haushaltseinkommen des Dezils (A-011)
+dezil,anteil
+1,0.0
+2,0.0
+3,0.0
+4,0.0
+5,0.0
+6,0.0
+7,0.0
+8,0.1
+9,0.1
+10,0.2
