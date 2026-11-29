@@ -565,13 +565,53 @@ def _vergleichsbericht(
     return "\n".join(zeilen)
 
 
+def web_main(argv: Sequence[str] | None = None) -> int:
+    """Startet die Weboberfläche; der Lauf wird beim Start einmal geladen (FR-031)."""
+
+    parser = argparse.ArgumentParser(
+        prog="steuerschweiz web",
+        description=(
+            "Weboberfläche: FastAPI liefert die statische Seite und rechnet jede "
+            "Szenario-Änderung mit derselben Engine wie das CLI (FR-031, FR-032)."
+        ),
+    )
+    parser.add_argument("--kanton", help="Kantonskürzel (Vorgabe: data/projekt.yaml)")
+    parser.add_argument("--jahr", type=int, help="Referenzjahr (Vorgabe: data/projekt.yaml)")
+    parser.add_argument("--basis", default="data", help="Wurzel der Datendateien")
+    parser.add_argument("--haushalte", type=int, help="Testgrösse; überschreibt die Datendatei")
+    parser.add_argument("--seed", type=int, help="Startwert; überschreibt die Datendatei")
+    parser.add_argument("--host", default="127.0.0.1", help="Bindeadresse (Vorgabe: 127.0.0.1)")
+    parser.add_argument("--port", type=int, default=8000, help="Port (Vorgabe: 8000)")
+    argumente = parser.parse_args(argv)
+    if argumente.haushalte is not None and argumente.haushalte <= 0:
+        parser.error("--haushalte muss grösser als null sein")
+    if argumente.seed is not None and argumente.seed < 0:
+        parser.error("--seed darf nicht negativ sein")
+
+    import uvicorn
+
+    from .web.api import create_app
+
+    app = create_app(
+        kanton=argumente.kanton,
+        jahr=argumente.jahr,
+        basis=Path(argumente.basis),
+        haushalte=argumente.haushalte,
+        seed=argumente.seed,
+    )
+    uvicorn.run(app, host=argumente.host, port=argumente.port, log_level="warning")
+    return 0
+
+
 def dispatch(argv: Sequence[str] | None = None) -> int:
-    """Einstieg für ``uv run steuerschweiz <lauf|szenario|bericht>``."""
+    """Einstieg für ``uv run steuerschweiz <lauf|szenario|bericht|web>``."""
 
     argumente = list(sys.argv[1:] if argv is None else argv)
     if argumente and argumente[0] in ("szenario", "bericht"):
         befehl = argumente.pop(0)
         return szenario_main(argumente) if befehl == "szenario" else bericht_main(argumente)
+    if argumente and argumente[0] == "web":
+        return web_main(argumente[1:])
     if argumente and argumente[0] == "lauf":
         return main(argumente[1:])
     return main(argumente)

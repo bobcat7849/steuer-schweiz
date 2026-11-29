@@ -1,7 +1,7 @@
 # Stack — Steuerbelastung und Steueraufkommen Schweiz
 
 **Für den Agenten:** vor Codearbeit lesen. Record der technischen Schichten (AI Unified Process); Befehle unten.
-**Status:** Verbindlich (freigegeben durch den Nutzer, 2026-11-29). Architektur-Entscheide: ADR-001 (Stack), ADR-002 (Live-Performance), beide Accepted. OD-02, OD-03, OD-04 und OD-05 entschieden. Die Fach-Entscheide Q1–Q15 samt Prototyp-Korrekturen stehen verbindlich in `docs/requirements.md` Abschnitt 9 und werden hier nicht erneut begründet.
+**Status:** Verbindlich (freigegeben durch den Nutzer, 2026-11-29). Architektur-Entscheide: ADR-001 (Stack), ADR-002 (Live-Performance), beide Accepted. OD-02, OD-03, OD-04, OD-05 und OD-06 entschieden. Die Fach-Entscheide Q1–Q15 samt Prototyp-Korrekturen stehen verbindlich in `docs/requirements.md` Abschnitt 9 und werden hier nicht erneut begründet.
 **Pilot:** Kanton Zürich mit allen Gemeinden (C-001). **Referenzjahr:** 2025; Proxy-Jahre je Quelle dokumentiert (`docs/datenquellen-2025.md`).
 **Stand:** 2026-11-29
 
@@ -40,7 +40,7 @@
 | API                      | API       | – (pytest + FastAPI TestClient, in-process) |
 | Service                  | Service   | – (pytest, in-process; CLI-Läufe nach FR-032) |
 
-**E2E scope:** Use cases and test cases (Vorschlag, OD-06): Browser-Test für UC-08; die TC-*-Journeys folgen, sobald Testfälle definiert sind.
+**E2E scope:** Use cases and test cases: Browser-Test für UC-08; die TC-*-Journeys folgen, sobald Testfälle definiert sind.
 
 ## Module layout
 
@@ -103,8 +103,10 @@ Interner JSON-Dienst der Oberfläche, kein öffentlicher Vertrag, code-first (da
 - `GET /api/baseline` — Baseline-Parameter und Baseline-Metriken.
 - `POST /api/rechne` — Body: Szenario-Parameter (Tarifstufen, Steuerfüsse; pydantic-geprüft). Response: drei Metriken nach FR-023, Anker-Abweichungen, Bezugsbasis je Zahl (FR-001(e)).
 - `GET /api/gemeinden` — Gemeinden mit Steuerfuss und Anteil für die Regler.
+- `GET /api/szenario` — aktuelles Szenario der Sitzung mit Änderungsliste gegenüber der Baseline (FR-021).
+- `POST /api/szenario` — Szenario setzen und validieren; nur Tarifstufen und Steuerfüsse (FR-019).
 
-Tarifstufen werden ohne Monotonieprüfung übernommen; der Lauf rechnet weiter (FR-026, FR-031(c)). Fehlende Pflichtwerte im Szenario-Body: 422 mit Meldung, kein Ersatzwert (FR-029).
+Fehler-Codes: 422 = Body-Validierung — fehlende Pflichtwerte ohne Ersatzwert (FR-029) und gesperrte Felder (FR-019: nur Tarifstufen und Steuerfüsse sind änderbar); 400 = fachlich nicht anwendbar (z. B. unbekannte Gemeinde). Tarifstufen werden ohne Monotonieprüfung übernommen; der Lauf rechnet weiter (FR-026, FR-031(c)).
 
 ## Commands
 
@@ -114,7 +116,7 @@ Tarifstufen werden ohne Monotonieprüfung übernommen; der Lauf rechnet weiter (
 | Datenvalidierung   | `uv run validate` (Schema-/Plausibilitätsprüfung der Datendateien) |
 | Unit tests         | `uv run pytest` |
 | Integration tests  | `uv run pytest` (in-process, gleiche Suite) |
-| End-to-end tests   | `uv run playwright test` |
+| End-to-end tests   | `uv run pytest -m e2e` (einmalig `uv run playwright install chromium`; Default-Suite läuft mit `-m 'not e2e'`) |
 | Lint und Format    | `uv run ruff check` · `uv run ruff format --check` |
 | Typen              | `uv run pyright` |
 | Voller Szenario-Lauf mit Anker-Tafel | `uv run simuliere --kanton zh [--jahr JJJJ] [--seed N] [--haushalte K]` · Alias: `uv run steuerschweiz lauf` (dieselben Optionen) |
@@ -130,6 +132,7 @@ Jedes Layer-Skill pflegt eigene Zeilen hier; noch ist keines installiert. Nicht 
 | Layer | Skill | Kind | Marker to grep for |
 |-------|-------|------|--------------------|
 | All   | –     | Code | `# UC-XXX BR-YYY:` direkt über der Funktion, die die Regel erzwingt |
+| E2E   | pytest-playwright | Test | `# UC-XXX BR-YYY:` direkt über dem Testschritt, der die Regel prüft (`@pytest.mark.e2e`, `tests/e2e/`) |
 
 ## Offene Designfragen
 
@@ -142,6 +145,6 @@ Nicht entschieden, ausser wo ein Entscheid vermerkt ist; jede Antwort wird ADR-U
 | OD-03 | Referenzjahr (Q8) | **Entschieden (2026-11-29):** Referenzjahr 2025 für ESTV-Grunddaten und ZH-Jahresrechnung. Quellen ohne 2025-Publikation laufen als markierte Proxy-Jahre (u. a. BFS SILC 2024, BFS-HABE 2023, ESTV-MWST 2024, ESTV-Steuerstatistik-Detail 2023); Quelle und Proxy-Jahr je Datendatei (FR-027), Details in `docs/datenquellen-2025.md`; Ersetzung bei Erscheinen der 2025er-Publikation. |
 | OD-04 | Kalibrierungs-Workflow und -Hebel | **Entschieden (2026-11-29, Nutzerentscheid):** Workflow als wiederholbares Werkzeug (CLI-Schritt `kalibriere`, Teil des Basislaufs — umgesetzt in Ticket #8). Hebelmenge endgültig freigegeben: Verteilungsmittel-Skalierung + drei Satzgruppen-Faktoren (A-006); kein direkter Multiplikator auf ein Anker-Aufkommen. 1-%-Schritte multiplikativ (FR-016(f)). Anker mit strukturellem Offset gelten mit Ausweis als erfüllt (A-024). |
 | OD-05 | Verheiratetentarif (A-016) | **Entschieden (2026-11-29, Datenbefund):** Der ESTV-Export liefert einen expliziten ZH-Verheirateten-Tarif (eigene Stufentabelle, kein Splitting). Das Modell rechnet mit dem expliziten Verheirateten-Tarif aus der Datendatei; ein Splitting-Faktor existiert nicht. |
-| OD-06 | E2E-Umfang | Vorschlag «Use cases and test cases» (Browser-Test für UC-08; TC-* folgen). Zu bestätigen. |
+| OD-06 | E2E-Umfang | **Entschieden (2026-11-29, Nutzerentscheid):** Use cases and test cases — Browser-Test für UC-08 (umgesetzt in `tests/e2e/test_uc08_oberflaeche.py`); TC-*-Journeys folgen, sobald Testfälle definiert sind. |
 | OD-07 | Frontend-Anteil | Vorschlag: statisches HTML/JS/SVG ohne Build-Schritt (Prototyp-erprobt). Alternative: HTMX oder ein kleines Framework, falls gewünscht. |
 | OD-08 | Bevölkerungs-Cache-Format | Vorschlag Parquet (pyarrow-Abhängigkeit, Metadaten im File); Alternative NPZ mit Sidecar-YAML (nur Numpy-Abhängigkeit). |

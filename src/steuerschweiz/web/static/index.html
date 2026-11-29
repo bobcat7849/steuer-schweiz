@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Steuerbelastung und Steueraufkommen — Schweiz</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="band">Modellrechnung — keine Steuerveranlagung (C-004)</div>
+<div class="seite">
+  <header>
+    <p class="kicker" id="kicker">Kanton Zürich · Referenzjahr 2025</p>
+    <h1>Steuerbelastung und Steueraufkommen</h1>
+    <p class="standzeile" id="stand" data-testid="stand">Datenstand wird geladen …</p>
+    <p class="hinweis">
+      Änderbar sind ausschliesslich Tarifstufen des einfachen Kantonstarifs und
+      Steuerfüsse. Abzüge und alle übrigen Parameter sind schreibgeschützt (FR-019,
+      FR-031(d)). Keine Einzelfall-Eingabe, keine geführten Durchläufe (FR-031(f)).
+    </p>
+  </header>
+
+  <section class="karte" aria-labelledby="tarif-titel">
+    <div class="karte-kopf">
+      <h2 id="tarif-titel">Tarifstufen des einfachen Kantonstarifs</h2>
+      <div class="aktionen">
+        <label class="inline" for="tarifart">Tarifart</label>
+        <select id="tarifart">
+          <option value="grundtarif">Grundtarif</option>
+          <option value="verheiratetentarif">Verheiratetentarif</option>
+        </select>
+        <button type="button" id="reset">Zurücksetzen auf Baseline</button>
+      </div>
+    </div>
+    <p class="karte-strich">
+      Grenze waagrecht, Satz senkrecht ziehen. Beim Ziehen klemmt die Stufe an ihren
+      Nachbarn; die erste Grenze bleibt 0. Keine Monotoniewarnung, kein Monotoniezwang
+      (FR-031(c)). Die gestrichelte Kurve ist die Baseline.
+    </p>
+    <svg id="tarifgraph" viewBox="0 0 760 320" preserveAspectRatio="xMidYMid meet"
+         role="img" aria-label="Tarifkurve: Grenzsteuersatz über steuerbarem Einkommen, mit ziehbaren Stufenpunkten"></svg>
+    <div class="legende">
+      <span><i class="linie basis"></i> Baseline</span>
+      <span><i class="linie szenario"></i> Szenario</span>
+      <span><i class="punkt"></i> ziehbarer Stufenpunkt</span>
+      <span id="tarifinfo" class="leise"></span>
+    </div>
+    <details class="stufentabelle" open>
+      <summary>Numerische Stufen (Grenze und Satz)</summary>
+      <table>
+        <thead>
+          <tr><th>Stufe</th><th>Grenze ab CHF</th><th>Gilt bis</th><th>Satz %</th><th>Δ Baseline</th></tr>
+        </thead>
+        <tbody id="tarifstufen"></tbody>
+      </table>
+    </details>
+  </section>
+
+  <section class="karte" aria-labelledby="fuss-titel">
+    <h2 id="fuss-titel">Steuerfüsse</h2>
+    <p class="karte-strich">Kanton und eine gewählte Gemeinde; die übrigen Gemeinden bleiben auf der Baseline (FR-031(d)).</p>
+    <div class="raster zwei">
+      <div class="feld">
+        <label for="kanton-einkommen">Kantonssteuerfuss Einkommen</label>
+        <input type="range" id="kanton-einkommen" min="0" max="200" step="1" disabled>
+        <output id="kanton-einkommen-out" for="kanton-einkommen">—</output>
+      </div>
+      <div class="feld">
+        <label for="kanton-vermoegen">Kantonssteuerfuss Vermögen</label>
+        <input type="range" id="kanton-vermoegen" min="0" max="200" step="1" disabled>
+        <output id="kanton-vermoegen-out" for="kanton-vermoegen">—</output>
+      </div>
+    </div>
+    <div class="feld">
+      <label for="gemeinde">Gemeinde</label>
+      <select id="gemeinde"></select>
+      <p class="leise" id="gemeinde-anteil"></p>
+    </div>
+    <div class="raster zwei">
+      <div class="feld">
+        <label for="gemeinde-einkommen">Gemeindesteuerfuss Einkommen</label>
+        <input type="range" id="gemeinde-einkommen" min="0" max="200" step="1" disabled>
+        <output id="gemeinde-einkommen-out" for="gemeinde-einkommen">—</output>
+      </div>
+      <div class="feld">
+        <label for="gemeinde-vermoegen">Gemeindesteuerfuss Vermögen</label>
+        <input type="range" id="gemeinde-vermoegen" min="0" max="200" step="1" disabled>
+        <output id="gemeinde-vermoegen-out" for="gemeinde-vermoegen">—</output>
+      </div>
+    </div>
+  </section>
+
+  <p id="rechenstatus" data-status="start" data-lauf="0" data-server-ms="" data-gesamt-ms=""
+     data-testid="rechenstatus" role="status" aria-live="polite">Berechnung wird vorbereitet …</p>
+
+  <section class="karte" aria-labelledby="einnahmen-titel">
+    <h2 id="einnahmen-titel">Einnahmen-Panel (FR-023(a), FR-031(e))</h2>
+    <p class="karte-strich">
+      NP-Mikrosimulation, JP-Aggregatblock und Bundesaggregate getrennt; der Total
+      addiert sie. Die hervorgehobene Summe pro Person ist das Aufkommen aus
+      NP-Mikrosimulation und Beitragsaufkommen inklusive MWST — ohne JP-Block und
+      ohne Bundesaggregate (FR-033(a), FR-034(a)).
+    </p>
+    <div id="einnahmen-bloecke"></div>
+    <div class="summe-pro-person" id="summe-pro-person" data-testid="summe-pro-person">
+      <span class="label">Summe pro-Person-Aufkommen</span>
+      <strong id="summe-pro-person-wert" data-testid="summe-pro-person-wert">—</strong>
+      <span id="summe-pro-person-je" data-testid="summe-pro-person-je" class="leise"></span>
+    </div>
+    <table class="total-tabelle">
+      <tbody id="einnahmen-total"></tbody>
+    </table>
+    <div id="einnahmen-rundung" class="rundung"></div>
+  </section>
+
+  <section class="karte" aria-labelledby="dezile-titel">
+    <h2 id="dezile-titel">Metrik (b) — Durchschnitts- und Grenzbelastung je Dezil (FR-023(b), FR-001(c))</h2>
+    <p class="karte-strich">
+      Ø-Satz = Totalbelastung / Bruttoeinkommen; Grenz-Satz = Belastung einer
+      zusätzlichen Einheit Erwerbseinkommen. «Nur direkte Steuern» enthält direkte
+      Bundes-, Kantons- und Gemeindesteuern inklusive Vermögenssteuer, ohne MWST und
+      ohne Sozialabgaben. Die Dezile sind einmal auf der Baseline fixiert (FR-022).
+    </p>
+    <div class="tabelle-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Dezil</th><th>Haushalte</th><th>Personen</th><th>Ø Brutto/Person CHF</th>
+            <th>Ø Belastung Basis</th><th>Ø Belastung Szenario</th>
+            <th>Ø-Satz Basis</th><th>Ø-Satz Szenario</th>
+            <th>Grenz-Satz Basis</th><th>Grenz-Satz Szenario</th>
+            <th>Nur direkte Steuern Basis</th><th>Nur direkte Steuern Szenario</th>
+          </tr>
+        </thead>
+        <tbody id="dezile" data-testid="dezile"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="karte" aria-labelledby="aufkommen-titel">
+    <h2 id="aufkommen-titel">Aufkommen je Dezil (FR-023(a))</h2>
+    <p class="karte-strich" id="aufkommen-hinweis"></p>
+    <table>
+      <thead><tr><th>Dezil</th><th>Aufkommen Mrd CHF</th><th>Anteil</th><th>Balken</th></tr></thead>
+      <tbody id="aufkommen"></tbody>
+    </table>
+    <p class="rundung" id="aufkommen-rundung"></p>
+  </section>
+
+  <section class="karte" aria-labelledby="gewinn-titel">
+    <h2 id="gewinn-titel">Metrik (c) — Gewinner und Verlierer (FR-023(c))</h2>
+    <p class="karte-strich" id="gewinn-hinweis"></p>
+    <div id="gewinn-inhalt" data-testid="gewinn-inhalt"></div>
+  </section>
+
+  <section class="karte" aria-labelledby="anker-titel">
+    <h2 id="anker-titel">Anker-Tafel (FR-016, NFR-012)</h2>
+    <p class="karte-strich" id="anker-hinweis"></p>
+    <div class="tabelle-scroll">
+      <table>
+        <thead>
+          <tr><th>Anker</th><th>Kategorie</th><th>Ebene/Abgabeart</th><th>Modell CHF</th><th>Anker CHF</th><th>Abweichung</th><th>Status</th><th>Quelle / Jahr</th></tr>
+        </thead>
+        <tbody id="anker" data-testid="anker"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="karte" aria-labelledby="aenderungen-titel">
+    <h2 id="aenderungen-titel">Änderungsliste gegenüber Baseline (FR-019, FR-021)</h2>
+    <div id="aenderungen"></div>
+  </section>
+
+  <section class="karte" aria-labelledby="basis-titel">
+    <h2 id="basis-titel">Bezugsbasis je Zahl (FR-001(e), FR-031(b))</h2>
+    <p id="bezugsbasis-hinweis"></p>
+    <table><thead><tr><th>Bezugsbasis</th><th>Definition</th></tr></thead><tbody id="bezugsbasis"></tbody></table>
+  </section>
+
+  <section class="karte" aria-labelledby="inzidenz-titel">
+    <h2 id="inzidenz-titel">Inzidenz je Abgabeart (FR-018)</h2>
+    <ul id="inzidenz"></ul>
+  </section>
+
+  <section class="karte" aria-labelledby="rundung-titel">
+    <h2 id="rundung-titel">Rundung und Rückführbarkeit (NFR-004, NFR-007, E-007)</h2>
+    <ul id="rundung"></ul>
+    <div id="markierungen"></div>
+    <p id="einschraenkung" class="leise"></p>
+  </section>
+</div>
+<script src="/static/app.js"></script>
+</body>
+</html>

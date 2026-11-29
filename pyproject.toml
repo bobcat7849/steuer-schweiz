@@ -4,15 +4,19 @@ version = "0.1.0"
 description = "Steuerbelastung und Steueraufkommen Schweiz — Bevölkerungs-Simulation"
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi>=0.165.0",
     "numpy>=2.0",
     "pydantic>=2.8",
     "pyyaml>=6.0",
+    "uvicorn>=0.55.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "pyright>=1.1.390",
     "pytest>=8.0",
+    "pytest-playwright>=0.10.0",
     "ruff>=0.6",
 ]
 
@@ -34,7 +38,10 @@ packages = ["src/steuerschweiz"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q"
+addopts = "-q -m 'not e2e'"
+markers = [
+    "e2e: Browser-Test gegen die laufende Anwendung (Playwright); separat: uv run pytest -m e2e",
+]
 
 [tool.ruff]
 line-length = 100

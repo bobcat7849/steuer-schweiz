@@ -1,9 +1,10 @@
 """Aggregation, Hochrechnung und Bericht des vollen Laufs (FR-014–FR-024)."""
 
+from .bericht_json import als_json
 from .jp import JpFehler, JpTotale, jp_totale
 from .kennzahlen import Bundesaggregate, Kennzahlen
 from .lauf import Lauf, fuehre_aus
-from .markdown import als_markdown
+from .markdown import als_markdown, basis_dezilbelastung
 from .metriken import (
     DezilAufkommen,
     DezilBelastung,
@@ -46,7 +47,9 @@ __all__ = [
     "SzenarioErgebnis",
     "SzenarioFehler",
     "aenderungsliste",
+    "als_json",
     "als_markdown",
+    "basis_dezilbelastung",
     "berechne_metriken",
     "datenstand_hash",
     "engine_szenario",

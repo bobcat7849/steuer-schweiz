@@ -26,11 +26,19 @@ from .format import (
     prozent,
     zahl,
 )
+from .inhalte import (
+    BEZUGSBASIS_HINWEIS,
+    BEZUGSBASIS_ZEILEN,
+    EINNAHME_BLOECKE,
+    EINSCHRAENKUNG,
+    INZIDENZ_HINWEISE,
+    RUNDUNG_HINWEISE,
+    e007_satz,
+)
 from .lauf import Lauf
 from .metriken import (
     DezilAufkommen,
     DezilBelastung,
-    EinnahmeKategorie,
     EinnahmenVergleich,
     EinnahmeZeile,
     GewinnVerlierer,
@@ -50,12 +58,7 @@ def _zeile(werte: Iterable[object]) -> str:
 
 
 def _e007(roh: float, gerundet: float, bezug: str = "Summe") -> str:
-    differenz = gerundet - roh
-    return (
-        f"Rundung (NFR-007, E-007), {bezug}: Summe roh CHF {chf_genau(roh)}; "
-        f"gerundete Zeilen CHF {chf_aggregat(gerundet)}; "
-        f"Differenz CHF {chf_vorzeichen(differenz)}."
-    )
+    return e007_satz(roh, gerundet, bezug)
 
 
 def _delta_zeile(zeile: EinnahmeZeile) -> list[object]:
@@ -120,22 +123,15 @@ def _bezugsbasis(aus: list[str]) -> None:
         [
             "## Bezugsbasis (FR-001(e))",
             "",
-            "Jede Belastungs- und Einkommenszahl nennt ihre Bezugsbasis. Es gelten "
-            "folgende Definitionen:",
+            BEZUGSBASIS_HINWEIS,
             "",
             "| Bezugsbasis | Definition |",
             "|---|---|",
-            "| Totalbelastung | Steuern plus Arbeitnehmer- und Arbeitgeberanteil der "
-            "Sozialabgaben plus MWST; ohne Bundesaggregate |",
-            "| Bruttoeinkommen | Erwerbseinkommen plus übrige Einkünfte (A-011) |",
-            "| Verfügbares Einkommen | Bruttoeinkommen minus Arbeitnehmeranteil minus "
-            "Steuern; ohne MWST und ohne Arbeitgeberanteil |",
-            "| Durchschnittsbelastung | Totalbelastung geteilt durch Bruttoeinkommen |",
-            "| Grenzbelastung | Belastung einer zusätzlichen Einheit Erwerbseinkommen "
-            "aus Steuern, Sozialabgaben und MWST auf dem Grenzkonsum |",
-            "",
         ]
     )
+    for name, definition in BEZUGSBASIS_ZEILEN:
+        aus.append(f"| {name} | {definition} |")
+    aus.append("")
 
 
 def _datenstand(aus: list[str], lauf: Lauf) -> None:
@@ -177,11 +173,7 @@ def _einnahmen(aus: list[str], vergleich: EinnahmenVergleich, *, mit_szenario: b
         "gleich hohem Rückfluss, netto null (Q15, FR-006)."
     )
     aus.append("")
-    bloecke: tuple[tuple[EinnahmeKategorie, str], ...] = (
-        ("np", "Block 1 — NP-Mikrosimulation und Beitragsaufkommen (FR-015)"),
-        ("jp", "Block 2 — JP-Aggregatblock (kalibrierte Jahreswerte, A-017)"),
-        ("bundesaggregat", "Block 3 — Bundesaggregate (nationale Jahreswerte, FR-034)"),
-    )
+    bloecke = EINNAHME_BLOECKE
     spalten = (
         ["Ebene", "Abgabeart", "Baseline CHF", "Szenario CHF", "Δ CHF", "Δ %"]
         if mit_szenario
@@ -671,60 +663,24 @@ def _aenderungen(aus: list[str], ergebnis: SzenarioErgebnis | None) -> None:
 
 
 def _inzidenz(aus: list[str]) -> None:
-    aus.extend(
-        [
-            "## Inzidenz je Abgabeart (FR-018)",
-            "",
-            "- **MWST:** vollständige Überwälzung auf den Konsumenten (A-005); die "
-            "Belastung ist der im Konsumpreis enthaltene Steueranteil.",
-            "- **Direkte Steuern:** volle Last beim Veranlagten (natürliche Person bzw. Haushalt).",
-            "- **Sozialabgaben:** Arbeitnehmer- und Arbeitgeberanteil getrennt; der "
-            "Arbeitgeberanteil zählt zur Gesamtbelastung (Q11), ist aber "
-            "überwälzungsneutral ausgewiesen.",
-            "- **Bundesaggregate:** nicht pro Person verteilt und nicht in die "
-            "Haushaltsbelastung eingerechnet (FR-034(a)).",
-            "- **Verrechnungssteuer:** pro Person netto null; brutto als Bundeseinnahme "
-            "mit gleich hohem Rückfluss (Q15, FR-006).",
-            "",
-        ]
-    )
+    aus.extend(["## Inzidenz je Abgabeart (FR-018)", ""])
+    for name, text in INZIDENZ_HINWEISE:
+        aus.append(f"- **{name}:** {text}")
+    aus.append("")
 
 
 def _rundung(aus: list[str]) -> None:
-    aus.extend(
-        [
-            "## Rundung und Rückführbarkeit (NFR-004, NFR-007, E-007)",
-            "",
-            "- Geldbeträge erscheinen im Schweizer Format: Tausendertrennzeichen "
-            "Apostroph, Dezimalpunkt.",
-            "- Einzelbeträge sind auf CHF 0.01, Aggregate auf CHF 1'000 gerundet.",
-            "- Die Anzeige der Dezilanteile ist mit dem Grössten-Rest-Verfahren auf "
-            "exakt 100.00 % ausgeglichen (E-007); die Rohwerte bleiben unverändert.",
-            "- Die Rundungsdifferenz jeder gerundeten Summe steht unter der jeweiligen "
-            "Tabelle (E-007).",
-            "- Rückführbarkeit: Datenstand-Hash, Parameterstand (Szenario-Hash und "
-            "Version) und Startwert stehen im Kopf; der Erstellungszeitpunkt steht "
-            "im Szenario-Artefakt (FR-030, NFR-004).",
-            "",
-        ]
-    )
+    aus.extend(["## Rundung und Rückführbarkeit (NFR-004, NFR-007, E-007)", ""])
+    for hinweis in RUNDUNG_HINWEISE:
+        aus.append(f"- {hinweis}")
+    aus.append("")
 
 
 def _einschraenkung(aus: list[str]) -> None:
-    aus.extend(
-        [
-            "## Einschränkung (FR-021(a), Q4)",
-            "",
-            "Statische Mikrosimulation mit derselben synthetischen Bevölkerung, keine "
-            "Verhaltensreaktionen wie Wegzüge, Arbeitsangebot oder Konsumanpassungen "
-            "(Q4, A-015). Die Ergebnisse sind Modellrechnungen und keine "
-            "Steuerveranlagung (C-004).",
-            "",
-        ]
-    )
+    aus.extend(["## Einschränkung (FR-021(a), Q4)", "", EINSCHRAENKUNG, ""])
 
 
-def _basis_dezile(lauf: Lauf) -> tuple[DezilBelastung, ...]:
+def basis_dezilbelastung(lauf: Lauf) -> tuple[DezilBelastung, ...]:
     haushalte = lauf.bevoelkerung.haushalte
     personen = (haushalte.erwachsene + haushalte.kinder).astype(np.float64)
     return dezilbelastung(
@@ -755,7 +711,7 @@ def als_markdown(
         aufkommen = ergebnis.metriken.aufkommen_szenario
     else:
         vergleich = einnahmen_vergleich(lauf.kennzahlen, lauf.kennzahlen)
-        dezile = _basis_dezile(lauf)
+        dezile = basis_dezilbelastung(lauf)
         gewinn = None
         aufkommen = aufkommen_je_dezil(lauf.dezile)
 
