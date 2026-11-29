@@ -1,0 +1,69 @@
+"""CLI ``uv run validate`` — prüft die Datendateien (FR-025–FR-030)."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from collections.abc import Sequence
+from pathlib import Path
+
+from .lader import Datenfehler, lade_daten, lade_projekt
+
+
+def _argumente(argv: Sequence[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="validate",
+        description="Prüft die Datendateien gegen die Schemas und bricht bei Fehlern ab.",
+    )
+    parser.add_argument("--kanton", help="Kantonskürzel, z. B. ZH (Vorgabe: data/projekt.yaml)")
+    parser.add_argument("--jahr", type=int, help="Referenzjahr (Vorgabe: data/projekt.yaml)")
+    parser.add_argument(
+        "--basis",
+        default="data",
+        help="Wurzel der Datendateien (Vorgabe: data)",
+    )
+    return parser.parse_args(argv)
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    argumente = _argumente(argv)
+    basis = Path(argumente.basis)
+
+    if (argumente.kanton is None) != (argumente.jahr is None):
+        print("FEHLER: --kanton und --jahr nur gemeinsam angeben", file=sys.stderr)
+        return 2
+    if argumente.kanton is None:
+        try:
+            projekt = lade_projekt(basis / "projekt.yaml")
+        except Datenfehler as ausnahme:
+            for fehler in ausnahme.fehler:
+                print(f"FEHLER {fehler}", file=sys.stderr)
+            print("Abbruch: Projektkonfiguration fehlt oder ist ungültig.", file=sys.stderr)
+            return 1
+        kanton = projekt.kanton
+        jahr = projekt.referenzjahr
+    else:
+        kanton = argumente.kanton.upper()
+        jahr = argumente.jahr
+
+    try:
+        stand = lade_daten(kanton=kanton, referenzjahr=jahr, basis=basis)
+    except Datenfehler as ausnahme:
+        for fehler in ausnahme.fehler:
+            print(f"FEHLER {fehler}", file=sys.stderr)
+        print(
+            f"Abbruch: {len(ausnahme.fehler)} Fehler, kein Datenstand erzeugt.",
+            file=sys.stderr,
+        )
+        return 1
+
+    print(f"Datenstand gültig: Kanton {stand.kanton}, Referenzjahr {stand.referenzjahr}.")
+    for quelle in stand.quellen:
+        print(f"  {quelle.datei}: {quelle.quelle} (Stand {quelle.stand.isoformat()})")
+        if quelle.status != "verbindlich":
+            print(f"  WARNUNG {quelle.datei}: Status {quelle.status}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

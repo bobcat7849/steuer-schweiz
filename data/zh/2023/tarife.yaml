@@ -1,0 +1,64 @@
+quelle: ESTV-Steuerrechner, Grunddaten-Export API_exportManyTaxScales (Kanton ZH)
+referenzjahr: 2023
+stand: '2026-11-29'
+status: verbindlich
+kanton: ZH
+tarife:
+- name: Grundtarif
+  tarifart: grundtarif
+  stufen:
+  - ab: 0
+    satz: 0.0
+  - ab: 6700
+    satz: 2.0
+  - ab: 11400
+    satz: 3.0
+  - ab: 16100
+    satz: 4.0
+  - ab: 23700
+    satz: 5.0
+  - ab: 33000
+    satz: 6.0
+  - ab: 43700
+    satz: 7.0
+  - ab: 56100
+    satz: 8.0
+  - ab: 73000
+    satz: 9.0
+  - ab: 105500
+    satz: 10.0
+  - ab: 137700
+    satz: 11.0
+  - ab: 188700
+    satz: 12.0
+  - ab: 254900
+    satz: 13.0
+- name: Verheiratetentarif
+  tarifart: verheiratetentarif
+  stufen:
+  - ab: 0
+    satz: 0.0
+  - ab: 13500
+    satz: 2.0
+  - ab: 19600
+    satz: 3.0
+  - ab: 27300
+    satz: 4.0
+  - ab: 36700
+    satz: 5.0
+  - ab: 47400
+    satz: 6.0
+  - ab: 61300
+    satz: 7.0
+  - ab: 92100
+    satz: 8.0
+  - ab: 122900
+    satz: 9.0
+  - ab: 169300
+    satz: 10.0
+  - ab: 224700
+    satz: 11.0
+  - ab: 284800
+    satz: 12.0
+  - ab: 354100
+    satz: 13.0

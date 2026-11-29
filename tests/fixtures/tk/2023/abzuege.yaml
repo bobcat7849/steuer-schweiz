@@ -1,0 +1,27 @@
+quelle: Testkanton-Fixture, erfunden für Tests (FR-028, NFR-010)
+referenzjahr: 2023
+stand: 2023-01-01
+kanton: TK
+abzuege_kanton:
+  - id: Versicherung
+    bezeichnung: Versicherungsabzug
+    format: MAXIMUM
+    betrag: 0
+    prozent: 0
+    minimum: 0
+    maximum: 3000
+  - id: Kinder
+    bezeichnung: Kinderabzug
+    format: FLAT
+    betrag: 6000
+    prozent: 0
+    minimum: 0
+    maximum: 0
+abzuege_bund:
+  - id: Versicherung
+    bezeichnung: Versicherungsabzug Bund
+    format: MAXIMUM
+    betrag: 0
+    prozent: 0
+    minimum: 0
+    maximum: 2600

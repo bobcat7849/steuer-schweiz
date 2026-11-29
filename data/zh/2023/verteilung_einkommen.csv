@@ -1,0 +1,16 @@
+# quelle: Platzhalter — BFS HABE/SILC 2023 (Median verfügbares Äquivalenzeinkommen CHF 51'984/Jahr); Dezilwerte bis zur Kuratierung ersetzt
+# referenzjahr: 2023
+# stand: 2026-11-29
+# kanton: ZH
+# status: platzhalter
+dezil,anteil,mittel_chf,median_chf
+1,0.1,24000,21000
+2,0.1,33000,31000
+3,0.1,39000,37500
+4,0.1,45000,44000
+5,0.1,52000,51000
+6,0.1,60000,59000
+7,0.1,70000,69000
+8,0.1,84000,82000
+9,0.1,110000,106000
+10,0.1,190000,175000

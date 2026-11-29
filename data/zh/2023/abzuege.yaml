@@ -1,0 +1,281 @@
+quelle: ESTV-Steuerrechner, Grunddaten-Export API_exportManyDeductions (Kanton ZH)
+referenzjahr: 2023
+stand: '2026-11-29'
+status: verbindlich
+kanton: ZH
+abzuege_kanton:
+- id: Fahrkosten_EK
+  bezeichnung: Abzug für Fahrkosten Haupterwerb
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 5000.0
+- id: NebenErw_EK
+  bezeichnung: Pauschalabzug Berufsauslagen Nebenerwerb
+  format: PERCENT,MINIMUM,MAXIMUM
+  betrag: 0.0
+  prozent: 20.0
+  minimum: 800.0
+  maximum: 2400.0
+- id: HauptErw_EK
+  bezeichnung: Pauschalabzug übrige Berufskosten
+  format: PERCENT,MINIMUM,MAXIMUM
+  betrag: 0.0
+  prozent: 3.0
+  minimum: 2000.0
+  maximum: 4000.0
+- id: ImmoUnterhaltUnter11Jahre_EK
+  bezeichnung: Pauschalabzug Unterhaltskosten Liegenschaften mit Alter bis 10 Jahren
+  format: PERCENT
+  betrag: 0.0
+  prozent: 20.0
+  minimum: 0.0
+  maximum: 0.0
+- id: ImmoUnterhaltUeber10Jahre_EK
+  bezeichnung: Pauschale Unterhaltskosten von Liegenschaften mit Alter über 10 Jahren
+  format: PERCENT
+  betrag: 0.0
+  prozent: 20.0
+  minimum: 0.0
+  maximum: 0.0
+- id: KKSparzVerhMitBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, Verheiratete mit  Beiträgen
+    Säule 2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 5200.0
+- id: KKSparVerhOhneBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, Verheiratete ohne Beiträge
+    Säule 2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 7800.0
+- id: KKSparLedigMitBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, alleinstehende Personen
+    mit Beiträgen Säule 2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 2600.0
+- id: KKSparLedigOhneBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, alleinstehende Personen
+    ohne Beiträge Säule 2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 3900.0
+- id: KKSparProKind_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, Kind
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 1300.0
+- id: ZweitVerdiener_EK
+  bezeichnung: Zweitverdienerabzug
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 5900.0
+- id: VMVerwaltungsKosten_EK
+  bezeichnung: Abzug Vermögensverwaltungskosten
+  format: PERCENT,MAXIMUM
+  betrag: 0.0
+  prozent: 0.3
+  minimum: 0.0
+  maximum: 6000.0
+- id: FremdBetr_EK
+  bezeichnung: Abzug Kinderdrittbetreuungskosten
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 10100.0
+- id: SozKind_EK
+  bezeichnung: Kinderabzug
+  format: STANDARDIZED
+  betrag: 9000.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 0.0
+- id: S3aMax_ohneVorsorge_EK
+  bezeichnung: Maximalabzug Säule 3a ohne Vorsorgelösung
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 35280.0
+- id: S3aMax_mitVorsorge_EK
+  bezeichnung: Maximalabzug Säule 3a mit Vorsorgelösung
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 7056.0
+- id: MaxTechnZinssatzEE_CHF_FINMA1000_EK
+  bezeichnung: Maximaler technischer Zinssatz Einmaleinlage in CHF FINMA
+  format: PERCENT
+  betrag: 0.0
+  prozent: 50.0
+  minimum: 0.0
+  maximum: 0.0
+- id: VerpflOhneVerb_EK
+  bezeichnung: Abzug Mehrkosten der Verpflegung ohne Verbilligung
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 3200.0
+- id: VerpflMitVerb_EK
+  bezeichnung: Abzug Mehrkosten der Verpflegung mit Verbilligung
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 1600.0
+abzuege_bund:
+- id: Fahrkosten_EK
+  bezeichnung: Abzug für Fahrkosten Haupterwerb
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 3200.0
+- id: NebenErw_EK
+  bezeichnung: Pauschalabzug Berufsauslagen Nebenerwerb
+  format: PERCENT,MINIMUM,MAXIMUM
+  betrag: 0.0
+  prozent: 20.0
+  minimum: 800.0
+  maximum: 2400.0
+- id: HauptErw_EK
+  bezeichnung: Pauschalabzug übrige Berufskosten
+  format: PERCENT,MINIMUM,MAXIMUM
+  betrag: 0.0
+  prozent: 3.0
+  minimum: 2000.0
+  maximum: 4000.0
+- id: ImmoUnterhaltUnter11Jahre_EK
+  bezeichnung: Pauschalabzug Unterhaltskosten Liegenschaften mit Alter bis 10 Jahren
+  format: PERCENT
+  betrag: 0.0
+  prozent: 10.0
+  minimum: 0.0
+  maximum: 0.0
+- id: ImmoUnterhaltUeber10Jahre_EK
+  bezeichnung: Pauschale Unterhaltskosten von Liegenschaften mit Alter über 10 Jahren
+  format: PERCENT
+  betrag: 0.0
+  prozent: 20.0
+  minimum: 0.0
+  maximum: 0.0
+- id: KKSparzVerhMitBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, Verheiratete mit  Beiträgen
+    Säule 2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 3600.0
+- id: KKSparVerhOhneBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, Verheiratete ohne Beiträge
+    Säule 2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 5400.0
+- id: KKSparLedigMitBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, alleinstehende Personen
+    mit Beiträgen Säule 2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 1800.0
+- id: KKSparLedigOhneBVGS3a_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, alleinstehende Personen
+    ohne Beiträge Säule 2/3a
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 2700.0
+- id: KKSparProKind_EK
+  bezeichnung: Abzug Versicherungsprämien und Sparzinsen, Kind
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 700.0
+- id: ZweitVerdiener_EK
+  bezeichnung: Zweitverdienerabzug
+  format: PERCENT,MINIMUM,MAXIMUM
+  betrag: 0.0
+  prozent: 50.0
+  minimum: 8300.0
+  maximum: 13600.0
+- id: FremdBetr_EK
+  bezeichnung: Abzug Kinderdrittbetreuungskosten
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 25000.0
+- id: SozKind_EK
+  bezeichnung: Kinderabzug
+  format: STANDARDIZED
+  betrag: 6600.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 0.0
+- id: SozVerheiratet_EK
+  bezeichnung: Verheiratetenabzug
+  format: STANDARDIZED
+  betrag: 2700.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 0.0
+- id: S3aMax_ohneVorsorge_EK
+  bezeichnung: Maximalabzug Säule 3a ohne Vorsorgelösung
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 35280.0
+- id: S3aMax_mitVorsorge_EK
+  bezeichnung: Maximalabzug Säule 3a mit Vorsorgelösung
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 7056.0
+- id: MaxTechnZinssatzEE_CHF_FINMA1000_EK
+  bezeichnung: Maximaler technischer Zinssatz Einmaleinlage in CHF FINMA
+  format: PERCENT
+  betrag: 0.0
+  prozent: 50.0
+  minimum: 0.0
+  maximum: 0.0
+- id: VerpflOhneVerb_EK
+  bezeichnung: Abzug Mehrkosten der Verpflegung ohne Verbilligung
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 3200.0
+- id: VerpflMitVerb_EK
+  bezeichnung: Abzug Mehrkosten der Verpflegung mit Verbilligung
+  format: MAXIMUM
+  betrag: 0.0
+  prozent: 0.0
+  minimum: 0.0
+  maximum: 1600.0

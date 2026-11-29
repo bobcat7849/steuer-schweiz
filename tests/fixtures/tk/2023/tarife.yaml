@@ -1,0 +1,23 @@
+quelle: Testkanton-Fixture, erfunden für Tests (FR-028, NFR-010)
+referenzjahr: 2023
+stand: 2023-01-01
+kanton: TK
+tarife:
+  - name: Grundtarif
+    tarifart: grundtarif
+    stufen:
+      - ab: 0
+        satz: 0
+      - ab: 10000
+        satz: 5
+      - ab: 50000
+        satz: 10
+  - name: Verheiratetentarif
+    tarifart: verheiratetentarif
+    stufen:
+      - ab: 0
+        satz: 0
+      - ab: 20000
+        satz: 4
+      - ab: 80000
+        satz: 9
