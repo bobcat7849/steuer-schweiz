@@ -50,6 +50,38 @@ def dezilaufkommen(
     return tuple(float(wert) for wert in summen[1:])
 
 
+def messe_aus(
+    datenstand: Datenstand,
+    anker: AnkerDatei,
+    totale: Totale,
+    dezile: tuple[float, ...],
+    *,
+    szenario_steuerfuesse: SteuerfuesseDatei | None = None,
+) -> Messung:
+    """Baut die Messung aus bereits summierten Totalen und Dezilaufkommen.
+
+    Der Volllauf und der verteilte Browser-Lauf rufen dieselbe Funktion: der
+    eine mit den Summen über alle Haushalte, der andere mit der Summe der
+    Worker-Teilaggregate (Browser-Loader, Ticket #11.4).
+    """
+
+    fuesse = datenstand.steuerfuesse if szenario_steuerfuesse is None else szenario_steuerfuesse
+    jp = jp_totale(datenstand.jp_aufkommen, datenstand.steuerfuesse, fuesse)
+    bundesaggregate = Bundesaggregate.aus(datenstand.bundesaggregate)
+    kennzahlen = Kennzahlen(pro_person=totale, jp=jp, bund=bundesaggregate)
+    summe_pro_person = totale.belastung
+    return Messung(
+        totale=totale,
+        jp=jp,
+        bundesaggregate=bundesaggregate,
+        kennzahlen=kennzahlen,
+        abgleich=gleiche_ab(anker, kennzahlen),
+        dezile=dezile,
+        summe_pro_person=summe_pro_person,
+        differenz_dezile=summe_pro_person - float(sum(dezile)),
+    )
+
+
 def messe(
     datenstand: Datenstand,
     bevoelkerung: GeneratorBevoelkerung,
@@ -71,22 +103,14 @@ def messe(
         gewichte,
         verrechnungssteuer_satz=datenstand.verrechnungssteuer.satz_anteil,
     )
-    fuesse = datenstand.steuerfuesse if szenario_steuerfuesse is None else szenario_steuerfuesse
-    jp = jp_totale(datenstand.jp_aufkommen, datenstand.steuerfuesse, fuesse)
-    bundesaggregate = Bundesaggregate.aus(datenstand.bundesaggregate)
-    kennzahlen = Kennzahlen(pro_person=totale, jp=jp, bund=bundesaggregate)
     dezile = dezilaufkommen(engine_bericht, bevoelkerung.haushalte.dezil, gewichte)
-    summe_pro_person = totale.belastung
-    return Messung(
-        totale=totale,
-        jp=jp,
-        bundesaggregate=bundesaggregate,
-        kennzahlen=kennzahlen,
-        abgleich=gleiche_ab(anker, kennzahlen),
-        dezile=dezile,
-        summe_pro_person=summe_pro_person,
-        differenz_dezile=summe_pro_person - float(sum(dezile)),
+    return messe_aus(
+        datenstand,
+        anker,
+        totale,
+        dezile,
+        szenario_steuerfuesse=szenario_steuerfuesse,
     )
 
 
-__all__ = ["Messung", "dezilaufkommen", "messe"]
+__all__ = ["Messung", "dezilaufkommen", "messe", "messe_aus"]

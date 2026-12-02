@@ -17,7 +17,6 @@ from threading import Lock
 from time import perf_counter
 from typing import Annotated, Any
 
-import numpy as np
 from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
@@ -33,6 +32,7 @@ from steuerschweiz.aggregation import (
     engine_szenario,
     erstelle_szenario,
     fuehre_aus,
+    gemeinde_anteile,
     kalibrierungsstand,
     vergleiche,
 )
@@ -96,14 +96,6 @@ class AppZustand:
     sperre: Lock = field(default_factory=Lock)
 
 
-def _gemeinde_anteile(lauf: Lauf) -> tuple[float, ...]:
-    haushalte = lauf.bevoelkerung.haushalte
-    anzahl = len(lauf.datenstand.steuerfuesse.gemeinden)
-    zaehler = np.bincount(haushalte.gemeinde, minlength=anzahl).astype(np.float64)
-    gesamt = float(zaehler.sum())
-    return tuple(float(wert / gesamt) if gesamt else 0.0 for wert in zaehler)
-
-
 def lade_zustand(
     *,
     kanton: str | None = None,
@@ -127,7 +119,7 @@ def lade_zustand(
         basis_bericht=als_json(lauf),
         start_dauer_sekunden=perf_counter() - start,
         gemeinden=lauf.datenstand.steuerfuesse.gemeinden,
-        gemeinde_anteile=_gemeinde_anteile(lauf),
+        gemeinde_anteile=gemeinde_anteile(lauf),
     )
 
 

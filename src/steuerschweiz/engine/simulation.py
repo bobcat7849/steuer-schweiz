@@ -73,8 +73,13 @@ class Szenario:
         return datenstand.model_copy(update={"tarife": tarifdatei, "steuerfuesse": steuerfuesse})
 
 
-def _markierungen(datenstand: Datenstand, vermoegen_abgeleitet: bool) -> tuple[str, ...]:
-    """Unsicherheit der Vermögenssäule und Herkunft des Vermögens (Q9, C-002)."""
+def markierungen(datenstand: Datenstand, *, vermoegen_abgeleitet: bool) -> tuple[str, ...]:
+    """Unsicherheit der Vermögenssäule und Herkunft des Vermögens (Q9, C-002).
+
+    Öffentlich, weil der verteilte Browser-Lauf die Markierungen ohne
+    Engine-Bericht im Haupt-Thread zusammensetzt (Ticket #11.5). Dieselbe
+    Funktion liefert sie im Volllauf über :func:`simuliere`.
+    """
 
     markierungen: list[str] = []
     for bezeichnung, datei in (
@@ -116,5 +121,5 @@ def simuliere(
         totale=Totale.aus(
             haushalte, verrechnungssteuer_satz=wirksam.verrechnungssteuer.satz_anteil
         ),
-        markierungen=_markierungen(wirksam, vermoegen_abgeleitet),
+        markierungen=markierungen(wirksam, vermoegen_abgeleitet=vermoegen_abgeleitet),
     )

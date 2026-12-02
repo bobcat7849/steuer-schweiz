@@ -10,7 +10,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from steuerschweiz.daten.schema import Kalibrierung
+from steuerschweiz.bevoelkerung import Bevoelkerung as GeneratorBevoelkerung
+from steuerschweiz.daten import AnkerDatei
+from steuerschweiz.daten.schema import Datenstand, Kalibrierung, SzenarioDatei
+from steuerschweiz.engine import markierungen as engine_markierungen
 from steuerschweiz.kalibrierung import AnkerAbgleich
 
 from .format import (
@@ -32,7 +35,7 @@ from .inhalte import (
     RUNDUNG_HINWEISE,
     e007_satz,
 )
-from .lauf import Lauf
+from .lauf import Lauf, Quelle
 from .markdown import basis_dezilbelastung
 from .metriken import (
     DezilAufkommen,
@@ -65,54 +68,55 @@ def _satz(wert: float) -> dict[str, object]:
     return {"wert": wert, "anzeige": f"{wert * 100:.2f} %"}
 
 
-def _kopf(lauf: Lauf, ergebnis: SzenarioErgebnis | None) -> Bericht:
-    kanton = lauf.datenstand.kanton
-    jahr = lauf.datenstand.referenzjahr
-    bev = lauf.bevoelkerung
-    if ergebnis is None:
-        bericht = "Baseline"
-        parameterstand = "Baseline (unverändert)"
-        hash_wert = datenstand_hash(lauf.datenstand, lauf.kalibrierung)
-    else:
-        szenario = ergebnis.szenario
+def _kopf(
+    datenstand: Datenstand,
+    bevoelkerung: GeneratorBevoelkerung,
+    *,
+    mit_szenario: bool,
+    szenario: SzenarioDatei | None,
+    datenstand_hash: str,
+    kalibrierungsstand_text: str,
+) -> Bericht:
+    kanton = datenstand.kanton
+    jahr = datenstand.referenzjahr
+    bev = bevoelkerung
+    if mit_szenario:
+        if szenario is None:
+            raise ValueError("Szenariobericht braucht das Szenario-Artefakt")
         bericht = f"Szenario `{szenario.name}` (Version {szenario.version})"
         parameterstand = (
             f"Szenario `{szenario.name}` Version {szenario.version}, "
             f"Hash `{szenario.parameter_hash[:16]}…`"
         )
-        hash_wert = ergebnis.datenstand_hash
+    else:
+        bericht = "Baseline"
+        parameterstand = "Baseline (unverändert)"
     return {
         "titel": f"Steuerbelastung und Steueraufkommen — Kanton {kanton} {jahr}",
         "bericht": bericht,
         "kanton": kanton,
         "referenzjahr": jahr,
-        "datenstand": (
-            f"Kanton {kanton}, Referenzjahr {jahr}, {len(lauf.datenstand.quellen)} Dateien"
-        ),
-        "datenstand_hash": hash_wert,
-        "datenstand_hash_kurz": f"{hash_wert[:16]}…",
-        "kalibrierungsstand": (
-            ergebnis.kalibrierungsstand
-            if ergebnis is not None
-            else kalibrierungsstand(lauf.kalibrierung)
-        ),
+        "datenstand": (f"Kanton {kanton}, Referenzjahr {jahr}, {len(datenstand.quellen)} Dateien"),
+        "datenstand_hash": datenstand_hash,
+        "datenstand_hash_kurz": f"{datenstand_hash[:16]}…",
+        "kalibrierungsstand": kalibrierungsstand_text,
         "parameterstand": parameterstand,
         "seed": bev.seed,
         "hochrechnung": {
-            "haushalte": lauf.anzahl_haushalte,
-            "personen": lauf.anzahl_personen,
-            "haushalte_anzeige": zahl(lauf.anzahl_haushalte),
-            "personen_anzeige": zahl(lauf.anzahl_personen),
+            "haushalte": len(bev.haushalte.typ),
+            "personen": len(bev.personen.alter),
+            "haushalte_anzeige": zahl(len(bev.haushalte.typ)),
+            "personen_anzeige": zahl(len(bev.personen.alter)),
             "hochrechnung_personen": bev.hochrechnung_personen,
             "hochrechnung_personen_anzeige": zahl(bev.hochrechnung_personen),
             "gewicht": bev.gewicht,
             "gewicht_anzeige": f"{bev.gewicht:.4f}",
         },
-        "mit_szenario": ergebnis is not None,
+        "mit_szenario": mit_szenario,
     }
 
 
-def _datenstand(lauf: Lauf) -> Bericht:
+def _datenstand(datenstand: Datenstand, anker: AnkerDatei) -> Bericht:
     quellen = [
         {
             "datei": quelle.datei,
@@ -121,9 +125,8 @@ def _datenstand(lauf: Lauf) -> Bericht:
             "stand": quelle.stand.isoformat(),
             "status": quelle.status,
         }
-        for quelle in lauf.datenstand.quellen
+        for quelle in datenstand.quellen
     ]
-    anker = lauf.anker
     quellen.append(
         {
             "datei": "anker.csv",
@@ -411,8 +414,7 @@ def _anker(abgleich: Sequence[AnkerAbgleich], *, mit_szenario: bool) -> Bericht:
     }
 
 
-def _kalibrierung(lauf: Lauf) -> dict[str, object] | None:
-    kalibrierung: Kalibrierung | None = lauf.kalibrierung
+def _kalibrierung(kalibrierung: Kalibrierung | None) -> dict[str, object] | None:
     if kalibrierung is None:
         return None
     return {
@@ -431,6 +433,81 @@ def _kalibrierung(lauf: Lauf) -> dict[str, object] | None:
     }
 
 
+def _aenderungen(ergebnis: SzenarioErgebnis) -> list[Bericht]:
+    return [
+        {
+            "bereich": aenderung.bereich,
+            "schluessel": aenderung.schluessel,
+            "basis": aenderung.basis,
+            "szenario": aenderung.szenario,
+        }
+        for aenderung in ergebnis.aenderungen
+    ]
+
+
+def _bericht(
+    *,
+    datenstand: Datenstand,
+    anker: AnkerDatei,
+    bevoelkerung: GeneratorBevoelkerung,
+    kalibrierung: Kalibrierung | None,
+    markierungen: Sequence[str],
+    mit_szenario: bool,
+    szenario: SzenarioDatei | None,
+    datenstand_hash_wert: str,
+    kalibrierungsstand_text: str,
+    vergleich: EinnahmenVergleich,
+    dezile: Sequence[DezilBelastung],
+    aufkommen: Sequence[DezilAufkommen],
+    abgleich: Sequence[AnkerAbgleich],
+    summe_pro_person: float,
+    gewinn: Bericht | None,
+    aenderungen: Sequence[Bericht],
+    beschreibung: str,
+) -> Bericht:
+    """Baut die JSON-Fassung aus bereits berechneten Teilen.
+
+    Eine Stelle für den vollen Lauf (:func:`als_json`) und den verteilten
+    Browser-Lauf (:func:`als_json_verteilt`): beide liefern dieselbe Struktur,
+    weil der Render-Code des Forks sie unverändert liest (Ticket #11.5).
+    """
+
+    einnahmen = _einnahmen(
+        vergleich,
+        mit_szenario=mit_szenario,
+        summe_pro_person=summe_pro_person,
+        personen=bevoelkerung.hochrechnung_personen,
+    )
+    return {
+        "kopf": _kopf(
+            datenstand,
+            bevoelkerung,
+            mit_szenario=mit_szenario,
+            szenario=szenario,
+            datenstand_hash=datenstand_hash_wert,
+            kalibrierungsstand_text=kalibrierungsstand_text,
+        ),
+        "bezugsbasis": {
+            "hinweis": BEZUGSBASIS_HINWEIS,
+            "zeilen": [{"name": name, "definition": text} for name, text in BEZUGSBASIS_ZEILEN],
+        },
+        "datenstand": _datenstand(datenstand, anker),
+        "kalibrierung": _kalibrierung(kalibrierung),
+        "einnahmen": einnahmen,
+        "aufkommen_dezile": _aufkommen(aufkommen),
+        "dezilbelastung": {"zeilen": [_dezilzeile(eintrag) for eintrag in dezile]},
+        "gewinn_verlierer": gewinn,
+        "anker": _anker(abgleich, mit_szenario=mit_szenario),
+        "aenderungen": {"beschreibung": beschreibung, "zeilen": list(aenderungen)},
+        "inzidenz": {
+            "hinweise": [{"name": name, "text": text} for name, text in INZIDENZ_HINWEISE]
+        },
+        "rundung": {"hinweise": list(RUNDUNG_HINWEISE)},
+        "einschraenkung": EINSCHRAENKUNG,
+        "markierungen": list(markierungen),
+    }
+
+
 def als_json(
     lauf: Lauf,
     *,
@@ -439,61 +516,132 @@ def als_json(
     """Erzeugt den Bericht der Baseline oder eines Szenarios als JSON-Struktur."""
 
     mit_szenario = ergebnis is not None
-    personen = lauf.bevoelkerung.hochrechnung_personen
     if ergebnis is not None:
         vergleich = ergebnis.metriken.einnahmen
         dezile = ergebnis.metriken.dezile
         aufkommen = ergebnis.metriken.aufkommen_szenario
         abgleich = ergebnis.messung.abgleich
         summe_pro_person = ergebnis.messung.summe_pro_person
-        gewinn_bericht: Bericht | None = _gewinn_verlierer(ergebnis.metriken)
+        gewinn = _gewinn_verlierer(ergebnis.metriken)
+        aenderungen: Sequence[Bericht] = _aenderungen(ergebnis)
+        beschreibung = ergebnis.szenario.beschreibung
+        szenario: SzenarioDatei | None = ergebnis.szenario
+        hash_wert = ergebnis.datenstand_hash
+        kalibrierungsstand_text = ergebnis.kalibrierungsstand
     else:
         vergleich = einnahmen_vergleich(lauf.kennzahlen, lauf.kennzahlen)
         dezile = basis_dezilbelastung(lauf)
-        gewinn_bericht = None
         aufkommen = aufkommen_je_dezil(lauf.dezile)
         abgleich = lauf.abgleich
         summe_pro_person = lauf.summe_pro_person
+        gewinn = None
+        aenderungen = []
+        beschreibung = ""
+        szenario = None
+        hash_wert = datenstand_hash(lauf.datenstand, lauf.kalibrierung)
+        kalibrierungsstand_text = kalibrierungsstand(lauf.kalibrierung)
 
-    einnahmen = _einnahmen(
-        vergleich, mit_szenario=mit_szenario, summe_pro_person=summe_pro_person, personen=personen
+    return _bericht(
+        datenstand=lauf.datenstand,
+        anker=lauf.anker,
+        bevoelkerung=lauf.bevoelkerung,
+        kalibrierung=lauf.kalibrierung,
+        markierungen=lauf.engine_bericht.markierungen,
+        mit_szenario=mit_szenario,
+        szenario=szenario,
+        datenstand_hash_wert=hash_wert,
+        kalibrierungsstand_text=kalibrierungsstand_text,
+        vergleich=vergleich,
+        dezile=dezile,
+        aufkommen=aufkommen,
+        abgleich=abgleich,
+        summe_pro_person=summe_pro_person,
+        gewinn=gewinn,
+        aenderungen=aenderungen,
+        beschreibung=beschreibung,
     )
 
-    aenderungen: list[Bericht] = []
-    beschreibung = ""
-    if ergebnis is not None:
+
+def als_json_verteilt(
+    quelle: Quelle,
+    ergebnis: SzenarioErgebnis,
+    *,
+    mit_szenario: bool,
+) -> Bericht:
+    """JSON-Fassung aus den gemergten Worker-Teilaggregaten (Ticket #11.5).
+
+    Der kompakte Merge aus #11.4 (``teile_zusammen_json``) liefert nur die
+    FR-023-Werte; die Fork-Panels lesen dagegen die volle ``als_json``-Struktur
+    und dürfen sie unverändert rendern. Deshalb ergänzt diese Funktion aus
+    ``Quelle`` plus Merge dieselben Felder wie der Volllauf: ``kopf``,
+    ``bezugsbasis``, ``datenstand``, ``kalibrierung``, die Block- und
+    Rundungszeilen der Einnahmen, die Anker-Tafel und die statischen Hinweise.
+    Gerechnet wird nichts Neues — ``_bericht`` ist dieselbe Stelle wie
+    :func:`als_json`.
+
+    ``ergebnis.basis`` ist die Baseline-Messung des Merges; ohne sie fehlten
+    Anker-Abgleich, Dezilaufkommen und Summe pro Person. Die Markierungen
+    kommen aus derselben Engine-Funktion wie im Volllauf; das Interim-Vermögen
+    ist im Browser-Pfad immer abgeleitet, weil die NPZ keinen Vermögensvektor
+    trägt und ``segmentiere`` ihn einmal global berechnet.
+
+    Einziges echtes Feld, das entfällt: ``meta`` mit ``dauer_sekunden`` und
+    ``budget_sekunden`` (Server-Messung). Stattdessen zeigt der Fork in der
+    Statuszeile «Live im Browser, Pyodide 314.0.8, numpy 2.4.6,
+    Server-Messung n/a» — die Versionen stehen im Manifest, die Messung ist
+    absichtlich keine Serverzahl.
+    """
+
+    basis = ergebnis.basis
+    if basis is None:
+        raise ValueError("Verteilter Bericht braucht die Baseline-Messung des Merges")
+
+    if mit_szenario:
+        vergleich = ergebnis.metriken.einnahmen
+        dezile = ergebnis.metriken.dezile
+        aufkommen = ergebnis.metriken.aufkommen_szenario
+        gewinn = _gewinn_verlierer(ergebnis.metriken)
+        aenderungen: Sequence[Bericht] = _aenderungen(ergebnis)
         beschreibung = ergebnis.szenario.beschreibung
-        aenderungen = [
-            {
-                "bereich": aenderung.bereich,
-                "schluessel": aenderung.schluessel,
-                "basis": aenderung.basis,
-                "szenario": aenderung.szenario,
-            }
-            for aenderung in ergebnis.aenderungen
-        ]
+        szenario: SzenarioDatei | None = ergebnis.szenario
+        hash_wert = ergebnis.datenstand_hash
+        kalibrierungsstand_text = ergebnis.kalibrierungsstand
+        abgleich = ergebnis.messung.abgleich
+        summe_pro_person = ergebnis.messung.summe_pro_person
+    else:
+        # Baseline-Sicht: dieselben Werte wie ``als_json(lauf)``, aber aus den
+        # gemergten Summen statt aus dem Engine-Bericht des Haupt-Threads.
+        vergleich = einnahmen_vergleich(basis.kennzahlen, basis.kennzahlen)
+        dezile = ergebnis.metriken.dezile
+        aufkommen = aufkommen_je_dezil(basis.dezile)
+        gewinn = None
+        aenderungen = []
+        beschreibung = ""
+        szenario = None
+        hash_wert = datenstand_hash(quelle.datenstand, quelle.kalibrierung)
+        kalibrierungsstand_text = kalibrierungsstand(quelle.kalibrierung)
+        abgleich = basis.abgleich
+        summe_pro_person = basis.summe_pro_person
 
-    return {
-        "kopf": _kopf(lauf, ergebnis),
-        "bezugsbasis": {
-            "hinweis": BEZUGSBASIS_HINWEIS,
-            "zeilen": [{"name": name, "definition": text} for name, text in BEZUGSBASIS_ZEILEN],
-        },
-        "datenstand": _datenstand(lauf),
-        "kalibrierung": _kalibrierung(lauf),
-        "einnahmen": einnahmen,
-        "aufkommen_dezile": _aufkommen(aufkommen),
-        "dezilbelastung": {"zeilen": [_dezilzeile(eintrag) for eintrag in dezile]},
-        "gewinn_verlierer": gewinn_bericht,
-        "anker": _anker(abgleich, mit_szenario=mit_szenario),
-        "aenderungen": {"beschreibung": beschreibung, "zeilen": aenderungen},
-        "inzidenz": {
-            "hinweise": [{"name": name, "text": text} for name, text in INZIDENZ_HINWEISE]
-        },
-        "rundung": {"hinweise": list(RUNDUNG_HINWEISE)},
-        "einschraenkung": EINSCHRAENKUNG,
-        "markierungen": list(lauf.engine_bericht.markierungen),
-    }
+    return _bericht(
+        datenstand=quelle.datenstand,
+        anker=quelle.anker,
+        bevoelkerung=quelle.bevoelkerung,
+        kalibrierung=quelle.kalibrierung,
+        markierungen=engine_markierungen(quelle.datenstand, vermoegen_abgeleitet=True),
+        mit_szenario=mit_szenario,
+        szenario=szenario,
+        datenstand_hash_wert=hash_wert,
+        kalibrierungsstand_text=kalibrierungsstand_text,
+        vergleich=vergleich,
+        dezile=dezile,
+        aufkommen=aufkommen,
+        abgleich=abgleich,
+        summe_pro_person=summe_pro_person,
+        gewinn=gewinn,
+        aenderungen=aenderungen,
+        beschreibung=beschreibung,
+    )
 
 
-__all__ = ["als_json"]
+__all__ = ["als_json", "als_json_verteilt"]

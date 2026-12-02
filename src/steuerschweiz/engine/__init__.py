@@ -13,7 +13,7 @@ hier die Einstiegs-Facade für Aufrufer der Engine; der Owner der Werte ist
 from .bericht import Abzuege, Bericht, Haushaltsbelastung, Totale
 from .eingabe import ANGESTELLT, NICHTERWERBSTATIG, SELBSTSTAENDIG, Bevoelkerung
 from .invarianten import Invarianten, InvariantenCache, berechne_invarianten
-from .simulation import Szenario, simuliere
+from .simulation import Szenario, markierungen, simuliere
 
 __all__ = [
     "ANGESTELLT",
@@ -28,5 +28,6 @@ __all__ = [
     "Szenario",
     "Totale",
     "berechne_invarianten",
+    "markierungen",
     "simuliere",
 ]

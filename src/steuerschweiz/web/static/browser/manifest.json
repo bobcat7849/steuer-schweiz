@@ -1,0 +1,15 @@
+{
+  "format": "steuerschweiz-browser",
+  "format_version": 1,
+  "protokoll_version": 1,
+  "pyodide": "314.0.8",
+  "numpy": "2.4.6",
+  "pydantic": "2.12.5",
+  "pydantic_core": "2.41.5",
+  "pyyaml": "6.0.3",
+  "pyodide_url": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
+  "paket": "steuerschweiz-0.1.0-py3-none-any.whl",
+  "daten_zip": "data.zip",
+  "bevoelkerung_npz": "bevoelkerung.npz",
+  "meta": "Live im Browser, Pyodide 314.0.8, numpy 2.4.6"
+}

@@ -333,9 +333,15 @@ def _baue(arrays: dict[str, npt.NDArray], sidecar: BevoelkerungSidecar) -> Bevoe
         raise NpzFehler(
             f"Haushaltsfelder ergeben {int(anzahl.sum())} Personen, NPZ nennt {personen_anzahl}"
         )
-    haushalt = np.repeat(np.arange(n, dtype=np.int64), anzahl)
-    beginn = np.repeat(np.cumsum(anzahl) - anzahl, anzahl)
-    position = np.arange(personen_anzahl, dtype=np.int64) - beginn
+    # ``np.repeat`` rechnet auf wasm32 (Pyodide) intern mit int32; int64-
+    # Wiederholungen sind dort nicht sicher castbar. Über ``np.intp`` bauen und
+    # erst danach auf den Schema-Dtype heben — nativ identisch.
+    anzahl_intp = anzahl.astype(np.intp)
+    haushalt = np.repeat(np.arange(n, dtype=np.intp), anzahl_intp).astype(np.int64, copy=False)
+    beginn = np.repeat(np.cumsum(anzahl_intp) - anzahl_intp, anzahl_intp).astype(
+        np.int64, copy=False
+    )
+    position = np.arange(personen_anzahl, dtype=np.intp) - beginn.astype(np.intp)
     kind = position >= erwachsene[haushalt]
     verheiratet = erwachsene == 2
     personen_status = np.full(personen_anzahl, NICHTERWERBSTATIG, dtype=np.int64)

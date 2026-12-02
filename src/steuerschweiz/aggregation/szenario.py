@@ -35,7 +35,7 @@ from steuerschweiz.engine import Bericht as EngineBericht
 from steuerschweiz.engine import Szenario, simuliere
 
 from .format import satz, zahl
-from .lauf import Lauf
+from .lauf import Lauf, Quelle
 from .messung import Messung, messe
 from .metriken import Metriken, berechne_metriken
 
@@ -62,12 +62,22 @@ class SzenarioErgebnis:
     """Ergebnis eines Szenario-Laufs samt Metriken und Änderungsliste."""
 
     szenario: SzenarioDatei
-    bericht: EngineBericht
+    bericht: EngineBericht | None
+    """Voller Engine-Bericht; ``None`` beim verteilten Browser-Lauf, dessen
+    Haupt-Thread nur die Teilaggregate der Worker merged (Ticket #11.4)."""
+
     messung: Messung
     metriken: Metriken
     aenderungen: tuple[Aenderung, ...]
     datenstand_hash: str
     kalibrierungsstand: str
+    basis: Messung | None = None
+    """Baseline-Messung des verteilten Laufs; ``None`` beim vollen Lauf.
+
+    Der Browser-Merge summiert die Baseline-Teilaggregate und braucht sie für
+    die JSON-Fassung des Berichts (Anker-Abgleich, Dezilaufkommen,
+    Summe pro Person), ohne den Engine-Bericht im Haupt-Thread zu halten.
+    """
 
 
 def _kanonisch(inhalt: object) -> str:
@@ -259,13 +269,17 @@ def aenderungsliste(aenderung: SzenarioAenderung, datenstand: Datenstand) -> tup
 def erstelle_szenario(
     name: str,
     aenderung: SzenarioAenderung,
-    lauf: Lauf,
+    lauf: Lauf | Quelle,
     *,
     beschreibung: str = "",
     version: int = 1,
     erstellt_am: datetime | None = None,
 ) -> SzenarioDatei:
-    """Ergänzt die Vorlage um Datenstand, Parameterstand, Seed und Zeitstempel."""
+    """Ergänzt die Vorlage um Datenstand, Parameterstand, Seed und Zeitstempel.
+
+    ``lauf`` ist der volle Lauf oder die geprüfte Quelle des Browser-Laders;
+    beide tragen Datenstand, Kalibrierung, Seed und Haushaltszahl.
+    """
 
     return SzenarioDatei(
         name=name,

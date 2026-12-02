@@ -15,10 +15,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from time import perf_counter
 
+import numpy as np
+
 from steuerschweiz.bevoelkerung import (
     Bevoelkerung as GeneratorBevoelkerung,
 )
 from steuerschweiz.bevoelkerung import (
+    GeneratorDaten,
     als_engine_eingabe,
     erzeuge,
     lade_generator_daten,
@@ -43,6 +46,45 @@ from .bericht import als_text
 from .jp import JpTotale
 from .kennzahlen import Bundesaggregate, Kennzahlen
 from .messung import messe
+
+
+@dataclass(frozen=True)
+class Quelle:
+    """Geprüfte Eingaben eines Laufs vor Engine und Messung (Browser-Loader).
+
+    Der verteilte Browser-Lauf (Ticket #11.4) braucht Datenstand, Bevölkerung,
+    Anker und Generator-Metadaten, aber keinen vollen Engine-Lauf im
+    Haupt-Thread. :func:`lade_quelle_aus_npz` liefert genau diese Eingaben.
+    """
+
+    datenstand: Datenstand
+    bevoelkerung: GeneratorBevoelkerung
+    anker: AnkerDatei
+    kalibrierung: Kalibrierung | None
+    gewinn_schwelle_chf: float
+    haushaltstypen: tuple[str, ...]
+
+    @property
+    def anzahl_haushalte(self) -> int:
+        return len(self.bevoelkerung.haushalte.typ)
+
+    @property
+    def anzahl_personen(self) -> int:
+        return len(self.bevoelkerung.personen.alter)
+
+
+def gemeinde_anteile(lauf: Lauf | Quelle) -> tuple[float, ...]:
+    """Haushaltsanteil je Gemeinde in der Reihenfolge der Steuerfussdatei.
+
+    Dieselbe Verteilung zeigt der Regler der Weboberfläche und der
+    Browser-Fork; die Summe ist über alle Haushalte eins.
+    """
+
+    haushalte = lauf.bevoelkerung.haushalte
+    anzahl = len(lauf.datenstand.steuerfuesse.gemeinden)
+    zaehler = np.bincount(haushalte.gemeinde, minlength=anzahl).astype(np.float64)
+    gesamt = float(zaehler.sum())
+    return tuple(float(wert / gesamt) if gesamt else 0.0 for wert in zaehler)
 
 
 @dataclass(frozen=True)
@@ -154,6 +196,22 @@ def _lauf_aus(
     )
 
 
+def lade_datenstand(
+    kanton: str, referenzjahr: int, *, basis: Path | str = Path("data")
+) -> tuple[Datenstand, GeneratorDaten, Kalibrierung | None]:
+    """Lädt Datenstand und Generator-Daten und wendet die Kalibrierung an.
+
+    Gemeinsamer Start von Volllauf, NPZ-Lader und Browser-Worker.
+    """
+
+    datenstand = lade_daten(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
+    generator_daten = lade_generator_daten(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
+    kalibrierung = lade_kalibrierung(kanton, referenzjahr, basis=basis, pflicht=False)
+    if kalibrierung is not None:
+        datenstand, generator_daten = wende_an(kalibrierung, datenstand, generator_daten)
+    return datenstand, generator_daten, kalibrierung
+
+
 def fuehre_aus(
     kanton: str,
     referenzjahr: int,
@@ -166,11 +224,7 @@ def fuehre_aus(
 
     start = perf_counter()
 
-    datenstand = lade_daten(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
-    generator_daten = lade_generator_daten(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
-    kalibrierung = lade_kalibrierung(kanton, referenzjahr, basis=basis, pflicht=False)
-    if kalibrierung is not None:
-        datenstand, generator_daten = wende_an(kalibrierung, datenstand, generator_daten)
+    datenstand, generator_daten, kalibrierung = lade_datenstand(kanton, referenzjahr, basis=basis)
     bevoelkerung = erzeuge(generator_daten, haushalte=haushalte, seed=seed)
     anker = lade_anker(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
 
@@ -182,6 +236,39 @@ def fuehre_aus(
         gewinn_schwelle_chf=generator_daten.konfiguration.gewinn_schwelle_chf,
         haushaltstypen=tuple(typ.name for typ in generator_daten.konfiguration.haushaltstypen),
         start=start,
+    )
+
+
+def lade_quelle_aus_npz(
+    pfad: Path | str = Path("artefakte/bevoelkerung_zh_2025.npz"),
+    *,
+    basis: Path | str = Path("data"),
+    sidecar_pfad: Path | str | None = None,
+) -> Quelle:
+    """Lädt Datenstand, Bevölkerung, Anker und Metadaten ohne Engine-Lauf.
+
+    Der Sidecar liefert Kanton und Referenzjahr; der Datenstand wird wie beim
+    Start geladen und kalibriert, damit der Hash passt. Der verteilte
+    Browser-Lauf segmentiert die Bevölkerung danach im Haupt-Thread
+    (Ticket #11.4); :func:`lade_aus_npz` baut daraus den vollen Lauf.
+    """
+
+    from .szenario import datenstand_hash
+
+    sidecar = lade_sidecar(pfad, sidecar_pfad)
+    kanton = sidecar.kanton
+    referenzjahr = sidecar.referenzjahr
+    datenstand, generator_daten, kalibrierung = lade_datenstand(kanton, referenzjahr, basis=basis)
+    erwartet = datenstand_hash(datenstand, kalibrierung)
+    artefakt = lade_npz(pfad, sidecar_pfad=sidecar_pfad, erwarteter_datenstand_hash=erwartet)
+    anker = lade_anker(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
+    return Quelle(
+        datenstand=datenstand,
+        bevoelkerung=artefakt.bevoelkerung,
+        anker=anker,
+        kalibrierung=kalibrierung,
+        gewinn_schwelle_chf=generator_daten.konfiguration.gewinn_schwelle_chf,
+        haushaltstypen=tuple(typ.name for typ in generator_daten.konfiguration.haushaltstypen),
     )
 
 
@@ -198,27 +285,14 @@ def lade_aus_npz(
     den geladenen Arrays, die Erzeugung entfällt (gh-pages-vorschlag.md §9.1).
     """
 
-    from .szenario import datenstand_hash
-
     start = perf_counter()
-    sidecar = lade_sidecar(pfad, sidecar_pfad)
-    kanton = sidecar.kanton
-    referenzjahr = sidecar.referenzjahr
-    datenstand = lade_daten(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
-    generator_daten = lade_generator_daten(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
-    kalibrierung = lade_kalibrierung(kanton, referenzjahr, basis=basis, pflicht=False)
-    if kalibrierung is not None:
-        datenstand, generator_daten = wende_an(kalibrierung, datenstand, generator_daten)
-    erwartet = datenstand_hash(datenstand, kalibrierung)
-    artefakt = lade_npz(pfad, sidecar_pfad=sidecar_pfad, erwarteter_datenstand_hash=erwartet)
-    anker = lade_anker(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
-
+    quelle = lade_quelle_aus_npz(pfad, basis=basis, sidecar_pfad=sidecar_pfad)
     return _lauf_aus(
-        datenstand,
-        artefakt.bevoelkerung,
-        anker,
-        kalibrierung,
-        gewinn_schwelle_chf=generator_daten.konfiguration.gewinn_schwelle_chf,
-        haushaltstypen=tuple(typ.name for typ in generator_daten.konfiguration.haushaltstypen),
+        quelle.datenstand,
+        quelle.bevoelkerung,
+        quelle.anker,
+        quelle.kalibrierung,
+        gewinn_schwelle_chf=quelle.gewinn_schwelle_chf,
+        haushaltstypen=quelle.haushaltstypen,
         start=start,
     )

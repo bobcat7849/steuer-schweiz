@@ -284,35 +284,124 @@ def aufkommen_je_dezil(aufkommen: Sequence[float]) -> tuple[DezilAufkommen, ...]
     )
 
 
-def _personenmittel(werte: Array, personen: Array, maske: npt.NDArray[np.bool_]) -> float:
-    gewicht = personen[maske]
-    if float(gewicht.sum()) <= 0:
-        return 0.0
-    return float(np.sum(werte[maske] * gewicht) / gewicht.sum())
+def _gewichtet(werte: Array, personen: Array, dezile: IntArray) -> Array:
+    summen = np.bincount(dezile, weights=werte * personen, minlength=DEZILE + 1)
+    return summen.astype(np.float64, copy=False)
 
 
-def _personensumme(werte: Array, personen: Array, maske: npt.NDArray[np.bool_]) -> float:
-    return float(np.sum(werte[maske] * personen[maske]))
+@dataclass(frozen=True)
+class DezilSummen:
+    """Additive Summen je Dezil; Grundlage von Metrik (b) und des Worker-Merges.
+
+    Alle Felder sind Summen über Haushalte des jeweiligen Dezils (Index 0 bleibt
+    leer). Die Summe zweier Bevölkerungs-Segmente ist damit die Summe der
+    Felder; der verteilte Browser-Lauf überträgt nur diese Rohsummen und rechnet
+    die Quotienten im Haupt-Thread mit :func:`dezile_aus_summen`.
+    """
+
+    haushalte: IntArray
+    personen: Array
+    brutto: Array
+    belastung_baseline: Array
+    belastung_szenario: Array
+    steuern_baseline: Array
+    steuern_szenario: Array
+    verfuegbar_baseline: Array
+    verfuegbar_szenario: Array
+    grenz_baseline: Array
+    grenz_szenario: Array
 
 
-def dezilbelastung(
+def dezil_summen(
     baseline: Haushaltszahlen,
     szenario: Haushaltszahlen,
     dezile: IntArray,
     personen: Array,
-) -> tuple[DezilBelastung, ...]:
-    """Metrik (b): personengewichtete Durchschnitts- und Grenzbelastung je Dezil."""
+) -> DezilSummen:
+    """Summiert die personengewichteten Grössen je Dezil (additiv)."""
+
+    return DezilSummen(
+        haushalte=np.bincount(dezile, minlength=DEZILE + 1).astype(np.int64),
+        personen=np.bincount(dezile, weights=personen, minlength=DEZILE + 1).astype(np.float64),
+        brutto=_gewichtet(baseline.brutto, personen, dezile),
+        belastung_baseline=_gewichtet(baseline.belastung, personen, dezile),
+        belastung_szenario=_gewichtet(szenario.belastung, personen, dezile),
+        steuern_baseline=_gewichtet(baseline.steuern, personen, dezile),
+        steuern_szenario=_gewichtet(szenario.steuern, personen, dezile),
+        verfuegbar_baseline=_gewichtet(baseline.verfuegbar, personen, dezile),
+        verfuegbar_szenario=_gewichtet(szenario.verfuegbar, personen, dezile),
+        grenz_baseline=_gewichtet(baseline.grenz_belastungssatz, personen, dezile),
+        grenz_szenario=_gewichtet(szenario.grenz_belastungssatz, personen, dezile),
+    )
+
+
+def summiere_dezil_summen(teile: Sequence[DezilSummen]) -> DezilSummen:
+    """Summiert die Teilaggregate mehrerer Bevölkerungs-Segmente."""
+
+    if not teile:
+        leere = np.zeros(DEZILE + 1, dtype=np.int64)
+        return DezilSummen(
+            haushalte=leere,
+            **{
+                name: np.zeros(DEZILE + 1, dtype=np.float64)
+                for name in (
+                    "personen",
+                    "brutto",
+                    "belastung_baseline",
+                    "belastung_szenario",
+                    "steuern_baseline",
+                    "steuern_szenario",
+                    "verfuegbar_baseline",
+                    "verfuegbar_szenario",
+                    "grenz_baseline",
+                    "grenz_szenario",
+                )
+            },
+        )
+    erstes = teile[0]
+    return DezilSummen(
+        haushalte=sum((teil.haushalte for teil in teile), np.zeros_like(erstes.haushalte)),
+        personen=sum((teil.personen for teil in teile), np.zeros_like(erstes.personen)),
+        brutto=sum((teil.brutto for teil in teile), np.zeros_like(erstes.brutto)),
+        belastung_baseline=sum(
+            (teil.belastung_baseline for teil in teile), np.zeros_like(erstes.belastung_baseline)
+        ),
+        belastung_szenario=sum(
+            (teil.belastung_szenario for teil in teile), np.zeros_like(erstes.belastung_szenario)
+        ),
+        steuern_baseline=sum(
+            (teil.steuern_baseline for teil in teile), np.zeros_like(erstes.steuern_baseline)
+        ),
+        steuern_szenario=sum(
+            (teil.steuern_szenario for teil in teile), np.zeros_like(erstes.steuern_szenario)
+        ),
+        verfuegbar_baseline=sum(
+            (teil.verfuegbar_baseline for teil in teile), np.zeros_like(erstes.verfuegbar_baseline)
+        ),
+        verfuegbar_szenario=sum(
+            (teil.verfuegbar_szenario for teil in teile), np.zeros_like(erstes.verfuegbar_szenario)
+        ),
+        grenz_baseline=sum(
+            (teil.grenz_baseline for teil in teile), np.zeros_like(erstes.grenz_baseline)
+        ),
+        grenz_szenario=sum(
+            (teil.grenz_szenario for teil in teile), np.zeros_like(erstes.grenz_szenario)
+        ),
+    )
+
+
+def dezile_aus_summen(summen: DezilSummen) -> tuple[DezilBelastung, ...]:
+    """Bildet Metrik (b) aus den Dezilsummen (identisch zum Volllauf)."""
 
     ergebnis: list[DezilBelastung] = []
     for dezil in range(1, DEZILE + 1):
-        maske = dezile == dezil
-        anzahl = int(maske.sum())
-        personen_summe = float(personen[maske].sum())
-        brutto_summe = _personensumme(baseline.brutto, personen, maske)
-        belastung_basis = _personensumme(baseline.belastung, personen, maske)
-        belastung_szenario = _personensumme(szenario.belastung, personen, maske)
-        steuern_basis = _personensumme(baseline.steuern, personen, maske)
-        steuern_szenario = _personensumme(szenario.steuern, personen, maske)
+        anzahl = int(summen.haushalte[dezil])
+        personen_summe = float(summen.personen[dezil])
+        brutto_summe = float(summen.brutto[dezil])
+        belastung_basis = float(summen.belastung_baseline[dezil])
+        belastung_szenario = float(summen.belastung_szenario[dezil])
+        steuern_basis = float(summen.steuern_baseline[dezil])
+        steuern_szenario = float(summen.steuern_szenario[dezil])
         ergebnis.append(
             DezilBelastung(
                 dezil=dezil,
@@ -329,15 +418,19 @@ def dezilbelastung(
                 satz_szenario=belastung_szenario / brutto_summe if brutto_summe else 0.0,
                 direkt_satz_baseline=steuern_basis / brutto_summe if brutto_summe else 0.0,
                 direkt_satz_szenario=steuern_szenario / brutto_summe if brutto_summe else 0.0,
-                grenz_satz_baseline=_personenmittel(baseline.grenz_belastungssatz, personen, maske),
-                grenz_satz_szenario=_personenmittel(szenario.grenz_belastungssatz, personen, maske),
+                grenz_satz_baseline=(
+                    float(summen.grenz_baseline[dezil]) / personen_summe if personen_summe else 0.0
+                ),
+                grenz_satz_szenario=(
+                    float(summen.grenz_szenario[dezil]) / personen_summe if personen_summe else 0.0
+                ),
                 verfuegbar_pro_person_baseline=(
-                    _personensumme(baseline.verfuegbar, personen, maske) / personen_summe
+                    float(summen.verfuegbar_baseline[dezil]) / personen_summe
                     if personen_summe
                     else 0.0
                 ),
                 verfuegbar_pro_person_szenario=(
-                    _personensumme(szenario.verfuegbar, personen, maske) / personen_summe
+                    float(summen.verfuegbar_szenario[dezil]) / personen_summe
                     if personen_summe
                     else 0.0
                 ),
@@ -346,26 +439,120 @@ def dezilbelastung(
     return tuple(ergebnis)
 
 
-def _gruppe(
-    schluessel: str,
+def dezilbelastung(
+    baseline: Haushaltszahlen,
+    szenario: Haushaltszahlen,
+    dezile: IntArray,
+    personen: Array,
+) -> tuple[DezilBelastung, ...]:
+    """Metrik (b): personengewichtete Durchschnitts- und Grenzbelastung je Dezil."""
+
+    return dezile_aus_summen(dezil_summen(baseline, szenario, dezile, personen))
+
+
+@dataclass(frozen=True)
+class GruppenSummen:
+    """Additive Summen und Zähler der Gewinner/Verlierer-Gruppen.
+
+    Reihenfolge: Index 0 = Gesamt, 1–10 = Dezile, danach je Haushaltstyp.
+    Grundlage von Metrik (c) und des Worker-Merges.
+    """
+
+    schwelle: float
+    anzahl: IntArray
+    delta_summe: Array
+    basis_summe: Array
+    gewinner: IntArray
+    verlierer: IntArray
+    neutral: IntArray
+
+
+def gruppen_summen(
     delta: Array,
     basis: Array,
+    dezile: IntArray,
+    typen: IntArray,
+    typ_anzahl: int,
     *,
     schwelle: float,
+) -> GruppenSummen:
+    """Summiert Nettoänderung und Zähler je Gruppe (Gesamt, Dezil, Typ)."""
+
+    masken = [np.ones(delta.shape[0], dtype=np.bool_)]
+    masken.extend(dezile == dezil for dezil in range(1, DEZILE + 1))
+    masken.extend(typen == index for index in range(typ_anzahl))
+    anzahl = np.array([int(maske.sum()) for maske in masken], dtype=np.int64)
+    return GruppenSummen(
+        schwelle=schwelle,
+        anzahl=anzahl,
+        delta_summe=np.array([float(np.sum(delta[maske])) for maske in masken], dtype=np.float64),
+        basis_summe=np.array([float(np.sum(basis[maske])) for maske in masken], dtype=np.float64),
+        gewinner=np.array(
+            [int(np.sum(delta[maske] > schwelle)) for maske in masken], dtype=np.int64
+        ),
+        verlierer=np.array(
+            [int(np.sum(delta[maske] < -schwelle)) for maske in masken], dtype=np.int64
+        ),
+        neutral=np.array(
+            [int(np.sum(np.abs(delta[maske]) <= schwelle)) for maske in masken], dtype=np.int64
+        ),
+    )
+
+
+def summiere_gruppen_summen(teile: Sequence[GruppenSummen]) -> GruppenSummen:
+    """Summiert die Gruppen-Teilaggregate mehrerer Bevölkerungs-Segmente."""
+
+    if not teile:
+        raise ValueError("Gruppen-Summen: mindestens ein Teilaggregat erwartet")
+    schwellen = {teil.schwelle for teil in teile}
+    if len(schwellen) != 1:
+        raise ValueError("Gruppen-Summen: Teile haben verschiedene Schwellen")
+    erstes = teile[0]
+    return GruppenSummen(
+        schwelle=erstes.schwelle,
+        anzahl=sum((teil.anzahl for teil in teile), np.zeros_like(erstes.anzahl)),
+        delta_summe=sum((teil.delta_summe for teil in teile), np.zeros_like(erstes.delta_summe)),
+        basis_summe=sum((teil.basis_summe for teil in teile), np.zeros_like(erstes.basis_summe)),
+        gewinner=sum((teil.gewinner for teil in teile), np.zeros_like(erstes.gewinner)),
+        verlierer=sum((teil.verlierer for teil in teile), np.zeros_like(erstes.verlierer)),
+        neutral=sum((teil.neutral for teil in teile), np.zeros_like(erstes.neutral)),
+    )
+
+
+def _gruppe_aus_summen(
+    schluessel: str,
+    index: int,
+    summen: GruppenSummen,
 ) -> Gruppe:
-    anzahl = int(delta.shape[0])
-    summe = float(np.sum(delta))
-    basis_summe = float(np.sum(basis))
+    anzahl = int(summen.anzahl[index])
+    delta_summe = float(summen.delta_summe[index])
+    basis_summe = float(summen.basis_summe[index])
     return Gruppe(
         schluessel=schluessel,
         anzahl=anzahl,
-        delta_summe=summe,
-        delta_mittel=summe / anzahl if anzahl else 0.0,
+        delta_summe=delta_summe,
+        delta_mittel=delta_summe / anzahl if anzahl else 0.0,
         basis_verfuegbar_summe=basis_summe,
-        delta_prozent=summe / basis_summe if abs(basis_summe) > 1e-9 else 0.0,
-        gewinner=int(np.sum(delta > schwelle)),
-        verlierer=int(np.sum(delta < -schwelle)),
-        neutral=int(np.sum(np.abs(delta) <= schwelle)),
+        delta_prozent=delta_summe / basis_summe if abs(basis_summe) > 1e-9 else 0.0,
+        gewinner=int(summen.gewinner[index]),
+        verlierer=int(summen.verlierer[index]),
+        neutral=int(summen.neutral[index]),
+    )
+
+
+def gruppen_aus_summen(summen: GruppenSummen, typ_namen: Sequence[str]) -> GewinnVerlierer:
+    """Bildet Metrik (c) aus den Gruppensummen (identisch zum Volllauf)."""
+
+    return GewinnVerlierer(
+        gesamt=_gruppe_aus_summen("gesamt", 0, summen),
+        nach_dezil=tuple(
+            _gruppe_aus_summen(f"dezil_{dezil}", dezil, summen) for dezil in range(1, DEZILE + 1)
+        ),
+        nach_typ=tuple(
+            _gruppe_aus_summen(name, DEZILE + 1 + index, summen)
+            for index, name in enumerate(typ_namen)
+        ),
+        schwelle=summen.schwelle,
     )
 
 
@@ -382,20 +569,9 @@ def gewinn_verlierer(
 
     delta = szenario.verfuegbar - baseline.verfuegbar
     basis = baseline.verfuegbar
-    gesamt = _gruppe("gesamt", delta, basis, schwelle=schwelle)
-    nach_dezil = tuple(
-        _gruppe(f"dezil_{dezil}", delta[dezile == dezil], basis[dezile == dezil], schwelle=schwelle)
-        for dezil in range(1, DEZILE + 1)
-    )
-    nach_typ = tuple(
-        _gruppe(typ_namen[index], delta[typen == index], basis[typen == index], schwelle=schwelle)
-        for index in range(len(typ_namen))
-    )
-    return GewinnVerlierer(
-        gesamt=gesamt,
-        nach_dezil=nach_dezil,
-        nach_typ=nach_typ,
-        schwelle=schwelle,
+    return gruppen_aus_summen(
+        gruppen_summen(delta, basis, dezile, typen, len(typ_namen), schwelle=schwelle),
+        typ_namen,
     )
 
 
