@@ -1,6 +1,6 @@
 # Vorschlag: Publikation auf GitHub Pages
 
-**Status:** Vorschlag (Entscheidungsvorlage, 2026-12-02). Ändert keine Anforderungen: FR-031/NFR-013 bleiben unverändert an die lokale App gebunden; Pages erhält ein zusätzliches Anzeige-Artefakt.
+**Status:** Umsetzungsentscheid: Variante P (Nutzerentscheid 2026-12-02), Publikationsweg a. Abschnitte 1–8 bleiben historische Entscheidungsdokumentation; NFR-013 ist gelöscht (`64b5e2b`), die 5 s sind internes Ziel.
 **Repo:** `bobcat7849/steuer-schweiz` (privat). **Pilot:** Kanton Zürich, Referenzjahr 2025.
 
 ## 1. Ausgangslage — verifizierte Fakten
@@ -195,7 +195,7 @@ Damit live **exakt**: Einnahmen (a) samt Blocksummen und E-007-Rundungszeilen, `
 
 ## 9. Live-Varianten mit Progression (Nachtrag)
 
-**Nutzerentscheid 2026-12-02 (bindend):** Gefordert ist neu eine öffentlich erreichbare Seite, auf der der Endbenutzer die Steuerprogression live einstellt und das Ergebnis sofort sieht (FR-031(c), NFR-013, Budget `api.py:51`). Kuratierte Szenario-Stufen (Abschnitt 2, Stufe 2) genügen dem nicht mehr; Kantons-/Gemeindefüsse sind Nebensache — in beiden Varianten liefert sie derselbe Prozess gratis mit. Zwei Varianten: **B** — die bestehende FastAPI-App öffentlich hosten; **P** — die Engine läuft als Pyodide im Browser. Stufe 1 (Berichte statisch) bleibt unabhängig davon sinnvoll. Abschnitt 3 (Option 2 «Pyodide verworfen») wird hier präzisiert, nicht angetastet; Entscheide 1–2 aus Abschnitt 8 gelten weiter, Entscheidung 3 beantwortet der Nutzer mit einer der beiden Varianten.
+**Nutzerentscheid 2026-12-02 (bindend):** Gefordert ist neu eine öffentlich erreichbare Seite, auf der der Endbenutzer die Steuerprogression live einstellt und das Ergebnis sofort sieht (FR-031(c), NFR-013, Budget `api.py:51`). Kuratierte Szenario-Stufen (Abschnitt 2, Stufe 2) genügen dem nicht mehr; Kantons-/Gemeindefüsse sind Nebensache — in beiden Varianten liefert sie derselbe Prozess gratis mit. Zwei Varianten: **B** — die bestehende FastAPI-App öffentlich hosten; **P** — die Engine läuft als Pyodide im Browser. Stufe 1 (Berichte statisch) bleibt unabhängig davon sinnvoll. Abschnitt 3 (Option 2 «Pyodide verworfen») wird hier präzisiert, nicht angetastet; Entscheide 1–2 aus Abschnitt 8 gelten weiter, Entscheidung 3 beantwortet der Nutzer mit einer der beiden Varianten. NFR-013 wurde am selben Tag gelöscht (`64b5e2b`); die 5 s sind internes Ziel ohne verbindliche Zusage.
 
 ### 9.1 Neue Messungen (2026-12-02, read-only, volle Referenzbevölkerung)
 
@@ -266,10 +266,23 @@ Messen ohne Codeänderung: 700'000 Haushalte, Seed 20251129 (`bevoelkerung.yaml:
 
 **Empfehlung: Variante B zuerst bauen.** Sie ist mit 0,75–1,5 PT in Tagen statt Wochen öffentlich, hält FR-031/FR-032 by construction, und ihr einziger echter Preis ist die Hosting-Wahl ($0 mit Keep-alive-Restrisiko auf Cloud Run oder ~CHF 5–25/Monat immer-warm) — bezahlt in Geld statt in Komplexität. Konkret: Cloud Run request-basiert, Europa-Region, OD-08-NPZ im Image, GitHub-Actions-Ping alle 10 min; falls das Ping-Arrangement missfällt, min-instances=1 (~$20) oder Hetzner (€5.5–6, Selbstbetrieb). Variante P danach als gratuite Pages-Ergänzung — sie profitiert vom OD-08-Artefakt, und dann liegt mit B eine Vergleichsmessung für das CI-Gate bereit. P zuerst nur, wenn laufende Serverkosten oder ein öffentlicher Endpunkt kategorisch ausgeschlossen sind; in dem Fall zuerst den 0,5-PT-Spike.
 
-### 9.6 Vom Nutzer zu bestätigen
+**Überholt (2026-12-02):** Der Nutzer entschied für Variante P, Weg a. Diese Empfehlung bleibt als Abwägung dokumentiert, ist aber kein geltender Plan mehr.
 
-1. **B:** Kostenentscheid — $0 mit Keep-alive-Ping (Kaltstart-Restrisiko) oder immer-warm (~$20 Cloud Run / ~$13 Fly / €5.5–6 Hetzner / $25 Render) oder $12 Azure; Region (EU).
-2. **B:** Unauthentifizierter Endpunkt akzeptieren (oder Rate-Limit bauen, +0,25 PT) und NFR-013-Zusatznotiz für die Instanzklasse (Referenzhardware-Definition erweitern oder Instanzmessung als Budgetnachweis führen).
-3. **B:** OD-08-Bevölkerungs-Cache bauen (empfohlen: Kaltstart 8,2 → ~4 s; +0,5–1 PT).
-4. **P:** NFR-013 auf Client-Hardware umdeuten (Anforderungs-Ergänzung); First-Load ~30 MB / ~20–40 s akzeptieren; Mobile-Ziel ja/nein (falls ja: Reduktion = ausdrücklicher Orakel-Risiko-Entscheid nach OD-01); Pyodide 314.0.8 pinnen; Invarianten-Cache 9.2 bauen lassen (empfohlen fürs Budget).
-5. **Beide:** Stufe 2 (kuratierte Szenarien) entfällt als Ziel; Stufe 1 (Berichte statisch) bleibt im Plan, Stufe 3 (Fuss-Regler) bleibt orthogonal und optional (Abschnitt 7).
+### 9.6 Nutzerentscheide (2026-12-02)
+
+1. **Variante P, Publikationsweg a** (Repo öffentlich, Pages aus GitHub Actions); Variante B entfällt. Nur Desktop — Mobile nein, keine Bevölkerungsreduktion.
+2. **NFR-013 gelöscht** statt auf Client-Hardware umgedeutet (Commit `64b5e2b`); die 5 s bleiben internes Ziel ohne verbindliche Zusage.
+3. **Invarianten-Cache gebaut** (9.2); **Pyodide 314.0.8** samt numpy 2.4.6 gepinnt.
+4. **Stufe 1 und Stufe 2 entfallen** (keine Berichtsseiten, keine kuratierten Szenario-JSONs); Stufe 3 (Fuss-Regler) ist mit der vollen Engine im Browser gegenstandslos.
+
+### 9.7 Umsetzungsstand (2026-12-02)
+
+Gebaut; alle Zahlen sind Messungen vom 2026-12-02, keine Zusagen:
+
+- **Bevölkerungs-NPZ:** 13,5 MB komprimiert statt der geschätzten 20–25 MB (9.1, 9.4); Export in `scripts/export_bevoelkerung_npz.py`, Laden mit `datenstand_hash`-Prüfung über das Sidecar.
+- **Invarianten-Cache:** ~70 % Ersparnis auf der 200k-Fixture; ADR-002-Amendment «Memoisierung ≠ Update-Pfad».
+- **Browser-Layer:** `src/steuerschweiz/browser/` (Slice-Transfer, Worker-Protokoll, Python-Merge); der Merge liefert das volle `als_json` über `als_json_verteilt` — keine JS-Rechenlogik.
+- **Frontend:** Fork unter `web/pages/` (relative Pfade, `.nojekyll`); die Originale unter `src/steuerschweiz/web/static/` bleiben unverändert.
+- **Versionen:** Pyodide 314.0.8, numpy 2.4.6, pydantic 2.12.5, pydantic_core 2.41.5, pyyaml 6.0.3 exakt gepinnt (`web/static/browser/manifest.json`).
+- **Worker:** 4 als Vorgabe, 3 als RAM-Rückfall (< 8 GB); Desktop-Guard (Touch, Viewport ≤ 900 px) zeigt den Gerätehinweis statt eines Boots.
+- **Spike-Messungen (#15, 100'000 Haushalte):** Pyodide-Boot ~5 s, NPZ + Daten ~5,7 s, Anfrage 0,42 s (Baseline) / 0,27 s (Szenario), Merge 0,07 s. Bei 700'000 Haushalten dominiert damit das NPZ-Laden den Erstaufruf, nicht die Rechnung.
