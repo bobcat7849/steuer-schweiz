@@ -44,11 +44,11 @@ from steuerschweiz.daten.schema import (
     SzenarioAenderung,
     SzenarioDatei,
     SzenarioGemeinde,
-    Tarif,
 )
 
 from .arbeiter import Arbeiter, Haupt, erstelle_web_szenario
 from .protokoll import segmentiere
+from .szenario_fabrik import tarife_mit_geklemmter_grenze, tarife_mit_verschobener_grenze
 
 TOLERANZ_CHF = 0.01
 """NFR-001-Massstab: höchstens ein Rappen je Berichtswert."""
@@ -130,39 +130,6 @@ class GateErgebnis:
         return not self.abweichungen and self.hash_gleich
 
 
-def _tarife_mit_verschobener_grenze(
-    tarife: Sequence[Tarif], tarifart: str, index: int, delta: int
-) -> tuple[Tarif, ...]:
-    """Verschiebt eine Tarifgrenze um ``delta`` CHF, nie unter null."""
-
-    ergebnis: list[Tarif] = []
-    for tarif in tarife:
-        if tarif.tarifart != tarifart:
-            ergebnis.append(tarif)
-            continue
-        stufen = list(tarif.stufen)
-        stufe = stufen[index]
-        stufen[index] = stufe.model_copy(update={"ab": max(0, stufe.ab + delta)})
-        ergebnis.append(tarif.model_copy(update={"stufen": tuple(stufen)}))
-    return tuple(ergebnis)
-
-
-def _tarife_mit_geklemmter_grenze(
-    tarife: Sequence[Tarif], tarifart: str, index: int
-) -> tuple[Tarif, ...]:
-    """Setzt eine Grenze absichtlich auf 0; die Engine klemmt die Überlappung."""
-
-    ergebnis: list[Tarif] = []
-    for tarif in tarife:
-        if tarif.tarifart != tarifart:
-            ergebnis.append(tarif)
-            continue
-        stufen = list(tarif.stufen)
-        stufen[index] = stufen[index].model_copy(update={"ab": 0})
-        ergebnis.append(tarif.model_copy(update={"stufen": tuple(stufen)}))
-    return tuple(ergebnis)
-
-
 def _kanton_fuss(
     lauf: Lauf, *, einkommen: float | None = None, vermoegen: float | None = None
 ) -> Steuerfuss:
@@ -208,7 +175,7 @@ def erzeuge_gate_szenarien(lauf: Lauf) -> tuple[GateFall, ...]:
         )
         for bezeichnung, index, delta in varianten:
             aenderung = SzenarioAenderung(
-                tarife=_tarife_mit_verschobener_grenze(tarife, art, index, delta)
+                tarife=tarife_mit_verschobener_grenze(tarife, art, index, delta)
             )
             faelle.append(
                 GateFall(
@@ -224,7 +191,7 @@ def erzeuge_gate_szenarien(lauf: Lauf) -> tuple[GateFall, ...]:
                 art="tarif",
                 beschreibung=f"{tarif.name}: überlappende Grenze (Engine-Klemmung)",
                 aenderung=SzenarioAenderung(
-                    tarife=_tarife_mit_geklemmter_grenze(tarife, art, mitte)
+                    tarife=tarife_mit_geklemmter_grenze(tarife, art, mitte)
                 ),
             )
         )

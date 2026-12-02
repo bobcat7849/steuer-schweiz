@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 from collections.abc import Sequence
-from dataclasses import fields, is_dataclass
+from dataclasses import fields, is_dataclass, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -198,6 +198,15 @@ def test_slice_transfer_einmalig_und_unveraendert(haupt: Any) -> None:
     pruefe_anfrage(folge)
     with pytest.raises(ProtokollFehler):
         pruefe_anfrage({"typ": "rechne", "arrays": {}})
+
+
+def test_transfer_liste_lehnt_skalare_ab(haupt: Any) -> None:
+    """Nur echte Arrays sind transferierbar; ein Skalar ist ein Protokollfehler."""
+
+    segment: Segment = haupt.segmente[0]
+    skalar = replace(segment, eingabe=replace(segment.eingabe, verheiratet=np.array(True)))
+    with pytest.raises(ProtokollFehler, match="ndim"):
+        transfer_liste(skalar)
 
 
 def test_merge_trifft_volllauf(haupt: Any, lauf: Lauf, szenario: Any) -> None:

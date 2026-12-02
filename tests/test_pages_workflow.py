@@ -9,6 +9,7 @@ gemeinsame Pfadbauplan geprüft.
 from __future__ import annotations
 
 import json
+import re
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -18,7 +19,7 @@ import pytest
 import yaml
 
 from steuerschweiz.bevoelkerung import lade_sidecar
-from steuerschweiz.browser.pages_site import baue_site
+from steuerschweiz.browser.pages_site import BROWSER_DATEIEN, baue_site
 
 WURZEL = Path(__file__).resolve().parents[1]
 FIXTURES = WURZEL / "tests" / "fixtures"
@@ -133,6 +134,36 @@ def site(tmp_path_factory: pytest.TempPathFactory, wheel: Path) -> dict[str, Any
         erzeugt_am=ERZEUGT,
     )
     return {"ziel": ziel, "bau": bau, "wheel": wheel}
+
+
+def test_fork_transport_konstanten_stimmen_mit_loader_und_manifest() -> None:
+    """Die Render-kritische Naht der Ganzkopie driftet nicht still.
+
+    Drei Transport-Konstanten müssen zwischen ``web/pages/app.js``,
+    ``pyodide-loader.js`` und ``manifest.json`` übereinstimmen; ein Rename auf
+    nur einer Seite macht den Test rot. Kein Diff-Abgleich der Kopie.
+    """
+
+    app = (WURZEL / "web" / "pages" / "app.js").read_text(encoding="utf-8")
+    browser = WURZEL / "src" / "steuerschweiz" / "web" / "static" / "browser"
+    loader = (browser / "pyodide-loader.js").read_text(encoding="utf-8")
+    manifest = json.loads((browser / "manifest.json").read_text(encoding="utf-8"))
+
+    # 1) Manifest-Pfad: der Fork importiert den Loader aus ./browser/, der
+    #    Loader lädt manifest.json relativ zu diesem Ordner.
+    assert 'from "./browser/pyodide-loader.js"' in app
+    assert "pyodide-loader.js" in BROWSER_DATEIEN
+    assert 'new URL("manifest.json", this.basisUrl)' in loader
+    assert "manifest.json" in BROWSER_DATEIEN
+
+    # 2) Worker-Dateiname, den der Loader startet und der Site-Bau kopiert.
+    assert 'new URL("pyodide-worker.js", this.basisUrl)' in loader
+    assert "pyodide-worker.js" in BROWSER_DATEIEN
+
+    # 3) Statuszeile: Fork-Fallback und Manifest-meta beginnen gleich.
+    fallback = re.search(r'let metaText = "([^"]+)"', app)
+    assert fallback is not None
+    assert manifest["meta"].startswith(fallback.group(1))
 
 
 def test_site_enthaelt_die_pflichtdateien(site: dict[str, Any]) -> None:

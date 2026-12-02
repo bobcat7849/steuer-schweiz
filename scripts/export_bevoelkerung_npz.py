@@ -26,21 +26,11 @@ from datetime import datetime
 from pathlib import Path
 from time import perf_counter
 
+from steuerschweiz.aggregation.lauf import lade_datenstand
 from steuerschweiz.aggregation.szenario import datenstand_hash, kalibrierungsstand
-from steuerschweiz.bevoelkerung import (
-    BevoelkerungFehler,
-    erzeuge,
-    exportiere,
-    lade_generator_daten,
-)
+from steuerschweiz.bevoelkerung import BevoelkerungFehler, erzeuge, exportiere
 from steuerschweiz.bevoelkerung.npz_export import NpzFehler
-from steuerschweiz.daten import (
-    Datenfehler,
-    lade_daten,
-    lade_kalibrierung,
-    lade_projekt,
-)
-from steuerschweiz.kalibrierung import wende_an
+from steuerschweiz.daten import Datenfehler, lade_projekt
 
 
 def _mb(bytes: int) -> str:
@@ -95,11 +85,7 @@ def main(argv: list[str] | None = None) -> int:
 
     start = perf_counter()
     try:
-        datenstand = lade_daten(kanton=kanton, referenzjahr=jahr, basis=basis)
-        generator_daten = lade_generator_daten(kanton=kanton, referenzjahr=jahr, basis=basis)
-        kalibrierung = lade_kalibrierung(kanton, jahr, basis=basis, pflicht=False)
-        if kalibrierung is not None:
-            datenstand, generator_daten = wende_an(kalibrierung, datenstand, generator_daten)
+        datenstand, generator_daten, kalibrierung = lade_datenstand(kanton, jahr, basis=basis)
         bevoelkerung = erzeuge(generator_daten, haushalte=argumente.haushalte, seed=argumente.seed)
         ziel = argumente.ziel or (Path("artefakte") / f"bevoelkerung_{kanton.lower()}_{jahr}.npz")
         ergebnis = exportiere(

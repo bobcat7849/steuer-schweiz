@@ -157,11 +157,19 @@ def transfer_liste(segment: Segment) -> tuple[str, ...]:
     """Namen der ArrayBuffers, die ``postMessage`` als transferable erhält.
 
     Die JS-Seite bildet die Namen auf ``array.buffer`` ab; ein Eintrag je
-    übertragenem Array, keine Skalare.
+    übertragenem Array. Ein Skalar (ndim 0) hat keinen übertragbaren Buffer und
+    wird deshalb abgelehnt, statt still in der Liste zu erscheinen.
     """
 
-    arrays = segment.arrays()
-    return tuple(feld for feld in SEGMENT_FELDER if arrays[feld].size >= 0)
+    roh: dict[str, Any] = {feld: getattr(segment.eingabe, feld) for feld in ENGINE_FELDER}
+    roh["gewicht"] = segment.gewicht
+    roh["typ"] = segment.typ
+    skalare = [feld for feld in SEGMENT_FELDER if np.ndim(roh[feld]) < 1]
+    if skalare:
+        raise ProtokollFehler(
+            f"transfer_liste: nur Arrays mit ndim ≥ 1, Skalare: {', '.join(skalare)}"
+        )
+    return SEGMENT_FELDER
 
 
 def anfrage(szenario: Mapping[str, Any] | None, *, kennung: int = 0) -> dict[str, Any]:

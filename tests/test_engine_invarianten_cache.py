@@ -19,8 +19,9 @@ import pytest
 from steuerschweiz.aggregation import fuehre_aus, vergleiche
 from steuerschweiz.aggregation.szenario import erstelle_szenario
 from steuerschweiz.bevoelkerung import GeneratorDaten, als_engine_eingabe, erzeuge
+from steuerschweiz.browser.szenario_fabrik import tarife_mit_stufe
 from steuerschweiz.daten import lade_daten
-from steuerschweiz.daten.schema import Datenstand, Steuerfuss, SzenarioAenderung, Tarif
+from steuerschweiz.daten.schema import Datenstand, Steuerfuss, SzenarioAenderung
 from steuerschweiz.engine import Bevoelkerung, InvariantenCache, Szenario, simuliere
 
 # NFR-001: höchstens CHF 0.01 Abweichung je Berichtswert.
@@ -34,32 +35,6 @@ def population(daten: GeneratorDaten) -> Bevoelkerung:
     return als_engine_eingabe(erzeuge(daten, haushalte=240, seed=17))
 
 
-def _tarife_mit(
-    datenstand: Datenstand,
-    tarifart: str,
-    *,
-    index: int,
-    ab: int | None = None,
-    satz: float | None = None,
-) -> tuple[Tarif, ...]:
-    """Kopiert die Kantonstarife und ändert eine Stufe der genannten Art."""
-
-    ergebnis: list[Tarif] = []
-    for tarif in datenstand.tarife.tarife:
-        if tarif.tarifart != tarifart:
-            ergebnis.append(tarif)
-            continue
-        stufen = list(tarif.stufen)
-        aktualisiert: dict[str, float | int] = {}
-        if ab is not None:
-            aktualisiert["ab"] = ab
-        if satz is not None:
-            aktualisiert["satz"] = satz
-        stufen[index] = stufen[index].model_copy(update=aktualisiert)
-        ergebnis.append(tarif.model_copy(update={"stufen": tuple(stufen)}))
-    return tuple(ergebnis)
-
-
 def _szenarien(datenstand: Datenstand) -> list[Szenario]:
     """Generierte reine Tarif-/Fuss-Szenarien (100-CHF-Raster plus Fuss-Kombinationen)."""
 
@@ -69,20 +44,20 @@ def _szenarien(datenstand: Datenstand) -> list[Szenario]:
             for delta in (-100, 100):
                 szenarien.append(
                     Szenario(
-                        tarife=_tarife_mit(
-                            datenstand,
+                        tarife=tarife_mit_stufe(
+                            datenstand.tarife.tarife,
                             tarif.tarifart,
-                            index=index,
+                            index,
                             ab=tarif.stufen[index].ab + delta,
                         )
                     )
                 )
         szenarien.append(
             Szenario(
-                tarife=_tarife_mit(
-                    datenstand,
+                tarife=tarife_mit_stufe(
+                    datenstand.tarife.tarife,
                     tarif.tarifart,
-                    index=1,
+                    1,
                     satz=tarif.stufen[1].satz + 0.5,
                 )
             )

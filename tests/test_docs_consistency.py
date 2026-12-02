@@ -41,6 +41,18 @@ def test_nfr_013_nur_als_geloescht_erwaehnt() -> None:
         )
 
 
+def test_gh_pages_abschnitt_9_keine_verbindliche_nfr_013() -> None:
+    """Auch der Nachtrag nennt NFR-013 nur noch als gelöscht (QA #19, Szenario 1)."""
+
+    nachtrag = _text(GH_PAGES).split("## 9.", 1)[1]
+    for satz in re.split(r"(?<=[.:;])\s+", nachtrag.replace("\n", " ")):
+        if "NFR-013" not in satz:
+            continue
+        assert not re.search(r"\bverbindlich|\bbindet\b", satz) or any(
+            marker in satz for marker in LOESCHUNGS_MARKER
+        ), f"verbindliche NFR-013-Aussage im Nachtrag: {satz}"
+
+
 def test_entscheid_absatz_nfr_013_geloescht() -> None:
     """Der Entscheid-Absatz vom 02.12.2026 steht in den Anforderungen."""
 
