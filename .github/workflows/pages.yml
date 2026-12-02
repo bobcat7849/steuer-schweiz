@@ -1,0 +1,49 @@
+name: pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync
+      - run: uv run validate
+      - run: uv run pytest -m "not e2e"
+      - name: Bevölkerungs-NPZ erzeugen
+        run: >-
+          uv run python scripts/export_bevoelkerung_npz.py
+          --kanton ZH --jahr 2025
+          --ziel artefakte/bevoelkerung_zh_2025.npz
+      - name: Äquivalenz-Gate (Browser = nativ)
+        run: >-
+          uv run python scripts/gate_baue_aquivalenz.py
+          --npz artefakte/bevoelkerung_zh_2025.npz
+          --basis data --anzahl-worker 4
+      - name: Site bauen
+        run: >-
+          uv run python scripts/baue_pages_site.py
+          --ziel _site --npz artefakte/bevoelkerung_zh_2025.npz
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
