@@ -1,9 +1,9 @@
-"""Playwright-E2E der Oberfläche (UC-08, FR-031, FR-032, NFR-013).
+"""Playwright-E2E der Oberfläche (UC-08, FR-031, FR-032).
 
 Lokale Locators, keine CSS-Klassen, keine festen Wartezeiten. Der Test vergleicht
 die Browser-Anzeige mit dem CLI-Lauf derselben Engine (FR-032) und misst die
-Live-Neuberechnung; die 5-Sekunden-Grenze gilt für die Referenzhardware
-(4 Kerne, 16 GB) und ist im Test als Browser-Gesamtzeit geprüft.
+Live-Neuberechnung als informelle Messzeile; 5 s sind seit 2026-12-02 nur noch
+internes Ziel (ehemals NFR-013), nicht mehr geprüft.
 """
 
 from __future__ import annotations
@@ -18,7 +18,6 @@ import pytest
 from playwright.sync_api import Page, expect
 
 WURZEL = Path(__file__).resolve().parents[2]
-BUDGET_MS = 5000
 
 
 def _oeffne(page: Page, base_url: str) -> None:
@@ -84,16 +83,9 @@ def test_tarifpunkt_ziehen_aktualisiert_alle_panels(page: Page, base_url: str) -
     server_ms = int(status.get_attribute("data-server-ms") or "999999")
     gesamt_ms = int(status.get_attribute("data-gesamt-ms") or "999999")
     print(
-        f"\nNFR-013: Server {server_ms} ms, Antwort+Render {gesamt_ms} ms, "
+        f"\nLive-Zeit (internes 5-s-Ziel, ehem. NFR-013): Server {server_ms} ms, "
+        f"Antwort+Render {gesamt_ms} ms, "
         f"externe Messung {extern_ms} ms"
-    )
-    assert server_ms <= BUDGET_MS
-    assert gesamt_ms <= BUDGET_MS, (
-        f"Live-Neuberechnung {gesamt_ms} ms über dem 5-s-Budget der Referenzhardware "
-        "(4 Kerne, 16 GB); Messwert im Statusfeld"
-    )
-    assert extern_ms <= BUDGET_MS, (
-        f"Externe Messung {extern_ms} ms über dem 5-s-Budget der Referenzhardware (4 Kerne, 16 GB)"
     )
 
 

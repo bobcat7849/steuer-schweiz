@@ -2,11 +2,11 @@
 
 **Status:** Accepted (Freigabe durch Nutzer, 2026-11-29)
 **Date:** 2026-11-28
-**Requirements:** NFR-003, NFR-009, NFR-013, C-002, C-007
+**Requirements:** NFR-003, NFR-009, C-002, C-007
 
 ## Context
 
-C-007 lässt die Technologie bewusst offen und verweist auf `docs/architecture/stack.md`; dieser Entscheid legt sie fest. Das System ist eine Mikrosimulation über rund 700'000 Haushalte (NFR-003 nennt die volle Grössenordnung 1,5 Mio Personen), deren fachliche Zahlen ausschliesslich aus versionierten Datendateien kommen (C-002) und die ohne Netzwerk laufen muss (NFR-009). Nach einer Parameteränderung muss die Oberfläche innert 5 s aktualisieren, ohne die Bevölkerung neu zu erzeugen (NFR-013). Der Prototyp (Wegwerf-Artefakt, Commit `4886729`) hat die Fachlogik als reines, DOM-freies Modul und die Seite als dünne Hülle darüber bewiesen; diese Trennung wird übernommen, die Fachlogik aus JavaScript nach Python/Numpy portiert.
+C-007 lässt die Technologie bewusst offen und verweist auf `docs/architecture/stack.md`; dieser Entscheid legt sie fest. Das System ist eine Mikrosimulation über rund 700'000 Haushalte (NFR-003 nennt die volle Grössenordnung 1,5 Mio Personen), deren fachliche Zahlen ausschliesslich aus versionierten Datendateien kommen (C-002) und die ohne Netzwerk laufen muss (NFR-009). Nach einer Parameteränderung soll die Oberfläche innert 5 s aktualisieren, ohne die Bevölkerung neu zu erzeugen (internes Ziel; ehemals NFR-013, gelöscht 2026-12-02). Der Prototyp (Wegwerf-Artefakt, Commit `4886729`) hat die Fachlogik als reines, DOM-freies Modul und die Seite als dünne Hülle darüber bewiesen; diese Trennung wird übernommen, die Fachlogik aus JavaScript nach Python/Numpy portiert.
 
 ## Decision
 

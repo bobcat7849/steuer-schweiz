@@ -1,9 +1,9 @@
-"""FastAPI-Schicht der Weboberfläche (FR-031, FR-032, NFR-013).
+"""FastAPI-Schicht der Weboberfläche (FR-031, FR-032).
 
 Die App lädt beim Start Datenstand (kalibriert) und Bevölkerung genau einmal
 in den Speicher; jede Anfrage rechnet danach mit derselben Engine-Funktion wie
-das CLI (FR-032 by construction). Die Startzeit zählt nicht in das
-5-Sekunden-Budget (NFR-013); jede Antwort trägt ihre Server-Messung.
+das CLI (FR-032 by construction). Jede Antwort trägt ihre Server-Messung; die
+Startzeit zählt nicht in die Messung.
 """
 
 from __future__ import annotations
@@ -49,7 +49,8 @@ from steuerschweiz.daten.schema import (
 )
 
 ZIEL_SEKUNDEN = 5.0
-"""Budget der Live-Neuberechnung (NFR-013)."""
+"""Internes Ziel der Live-Neuberechnung; kein verbindliches Requirement seit
+2026-12-02 (ehemals NFR-013)."""
 
 REFERENZHARDWARE = "4 Kerne, 16 GB"
 
@@ -198,7 +199,7 @@ def _rechne(zustand: AppZustand, eingabe: SzenarioEingabe | None) -> dict[str, A
         "referenzhardware": REFERENZHARDWARE,
         "messung": (
             "Server: Engine-Lauf (volle Bevölkerung, keine Stichprobe) plus "
-            "Berichtserzeugung; ohne Übertragung und Browser-Render (NFR-013)"
+            "Berichtserzeugung; ohne Übertragung und Browser-Render"
         ),
         "stichprobe": False,
         "seed": zustand.lauf.bevoelkerung.seed,

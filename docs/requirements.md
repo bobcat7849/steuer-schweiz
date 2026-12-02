@@ -258,7 +258,6 @@ Als Nutzer will ich Tarife und Steuerfüsse in einer Weboberfläche ändern und 
 - **NFR-010**: Ein zweiter Kanton MUSS allein mit Datendateien verarbeitet werden; der Nachweis erfolgt mit einem Testkanton, der ohne Änderung der Berechnungslogik durchläuft.
 - **NFR-011**: Ein Szenario MUSS in höchstens fünf Bedienschritten angelegt und gestartet werden können; der Vergleich liegt in einem Bericht vor.
 - **NFR-012**: Jeder Kalibrierungsanker, einschliesslich jeder MWST-Satzgruppe, jedes JP-Ankers und jedes Bundesaggregats, weicht höchstens ±5 % von seiner offiziellen Vergleichsgrösse ab; die Grenze gilt je Anker, nicht global (Q2). Anker, die Posten enthalten, die das Modell strukturell nicht erzeugen kann (A-024), gelten mit ausgewiesenem Struktur-Offset als erfüllt.
-- **NFR-013**: Nach einer Parameteränderung aktualisiert die Oberfläche den Vergleich innert höchstens 5 Sekunden auf der Referenzhardware, ohne die synthetische Bevölkerung neu zu erzeugen (Q13; verbindlich).
 
 ## 6. Constraints
 
@@ -345,7 +344,9 @@ Nachträglicher Entscheid aus dem Prototyp-Review: Gini gestrichen, drei Metrike
 
 Die übrigen Prototyp-Korrekturen sind eingearbeitet in FR-002, FR-005, FR-009, FR-011, FR-016, FR-022, FR-023, FR-026, FR-031, NFR-012 sowie A-003, A-004 und A-016.
 
-Neuere Entscheide: Juristische Personen als Aggregatblock (FR-033, A-017; JP-Mikrosimulation verworfen in 2.5), MWST-Validierung je Satzgruppe (FR-005, NFR-012), Kalibrierung in 1-%-Schritten (FR-016), 5-Sekunden-Wert verbindlich (NFR-013).
+Neuere Entscheide: Juristische Personen als Aggregatblock (FR-033, A-017; JP-Mikrosimulation verworfen in 2.5), MWST-Validierung je Satzgruppe (FR-005, NFR-012), Kalibrierung in 1-%-Schritten (FR-016).
+
+NFR-013 gelöscht (Nutzerentscheid 2026-12-02, Variante P — Engine als Pyodide im Browser): Das 5-Sekunden-Budget für die Live-Aktualisierung auf der Referenzhardware ist kein Requirement mehr; die 5 s bleiben internes Ziel laut ADR-002 ohne verbindliche Zusage, und die Nummer NFR-013 wird nicht neu vergeben. NFR-003 (Referenzhardware, fünf Minuten für den vollen Lauf) bleibt unberührt.
 
 Kirchensteuer: aus dem Scope gestrichen (Nutzerentscheid; kein Einnahmeposten der kantonalen Verwaltung). Ersetzt die frühere Kirchensteuer-Einbindung.
 
