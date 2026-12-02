@@ -6,7 +6,7 @@ Fork-Inhalt aus ``web/pages/``, ``style.css`` und den Browser-Layer aus
 und ``data.zip``. Alle Pfade in der Site bleiben relativ, ``.nojekyll`` liegt
 im Site-Root. Das CLI ``scripts/baue_pages_site.py`` baut nur das Wheel und
 ruft :func:`baue_site`; der E2E-Test ``tests/e2e/test_uc_pages_fork.py`` bildet
-denselben Pfadbauplan ab und bleibt unverändert.
+denselben Pfadbauplan ab (inkl. Ladebalken-Fixture aus ``web/pages/``).
 
 Der Loader (``web/static/browser/pyodide-loader.js``) erwartet
 ``browser/manifest.json``, das Wheel als ``browser/<paket>`` und
@@ -42,7 +42,7 @@ FORK = Path("web") / "pages"
 STATIC = Path("src") / "steuerschweiz" / "web" / "static"
 BROWSER = STATIC / "browser"
 
-FORK_DATEIEN: tuple[str, ...] = ("index.html", "app.js", ".nojekyll")
+FORK_DATEIEN: tuple[str, ...] = ("index.html", "app.js", "ladebalken.css", ".nojekyll")
 """Nur die Live-App; ``README.md`` bleibt Fork-Doku."""
 
 BROWSER_DATEIEN: tuple[str, ...] = ("pyodide-loader.js", "pyodide-worker.js", "manifest.json")

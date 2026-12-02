@@ -1,0 +1,41 @@
+/* Ladebalken des Pages-Fork — fork-eigen, die Originale unter src/ bleiben
+   unverändert. Optik aus style.css (Karte, Linie, Akzent). */
+.ladebalken {
+  background: var(--karte);
+  border: 1px solid var(--linie);
+  border-radius: 5px;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+  box-shadow: var(--schatten);
+}
+.ladebalken[hidden] { display: none; }
+.ladebalken-text { margin: 0 0 7px; font-size: 13px; color: var(--leise); }
+.ladebalken-spur {
+  height: 8px;
+  background: #efeae2;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.ladebalken-fuellung {
+  height: 100%;
+  width: 0;
+  background: var(--akzent);
+  border-radius: 4px;
+  transition: width 160ms linear;
+}
+.ladebalken-spur.unbestimmt .ladebalken-fuellung {
+  width: 32%;
+  animation: ladebalken-puls 1.2s ease-in-out infinite;
+}
+.ladebalken-spur.fehler .ladebalken-fuellung {
+  width: 100%;
+  background: var(--negativ);
+}
+@keyframes ladebalken-puls {
+  0% { margin-left: -32%; }
+  100% { margin-left: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ladebalken-fuellung { transition: none; }
+  .ladebalken-spur.unbestimmt .ladebalken-fuellung { animation: none; margin-left: 34%; }
+}

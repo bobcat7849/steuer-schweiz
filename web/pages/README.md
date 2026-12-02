@@ -18,6 +18,10 @@ Unterschiede zum Original:
   Worker statt vier.
 - Alle Render-Funktionen sind unverändert übernommen. Der Python-Merge liefert
   die volle `als_json`-Struktur (`aggregation.bericht_json.als_json_verteilt`).
+- `ladebalken.css` zeigt den Bootstrap-Fortschritt aus `pyodide-loader.js`
+  (Phasen `pyodide`, `pakete`, `bevoelkerung`, `kalibrierung`) als Leiste;
+  Wheel und `data.zip` melden Prozent aus `Content-Length`, ohne Header nur
+  den Phasentext. Die Leiste verschwindet nach dem Bereit-Zustand.
 
 Der Site-Bau kopiert zusätzlich `style.css` und `browser/{pyodide-loader.js,
 pyodide-worker.js,manifest.json}` aus `src/steuerschweiz/web/static/` sowie

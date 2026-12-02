@@ -6,15 +6,24 @@
  * segmentieren, je Segment einen Worker starten und die ArrayBuffers genau
  * einmal übertragen. Folge-Anfragen enthalten nur Szenario-Parameter.
  * Der Merge läuft in Python (`Haupt.teile_zusammen`), nie in JS.
+ *
+ * Fortschritt: `onFortschritt` erhält `{phase, prozent}` für die Phasen
+ * `pyodide`, `pakete`, `bevoelkerung`, `kalibrierung`; Wheel und `data.zip`
+ * liefern Prozent aus `Content-Length`, sonst `prozent: null`.
  */
 "use strict";
 
 const STANDARD_ANZAHL = 4;
 
 export class PyodideFork {
-  constructor({ basisUrl = new URL(".", import.meta.url), anzahl = STANDARD_ANZAHL } = {}) {
+  constructor({
+    basisUrl = new URL(".", import.meta.url),
+    anzahl = STANDARD_ANZAHL,
+    onFortschritt = null,
+  } = {}) {
     this.basisUrl = basisUrl;
     this.anzahl = anzahl;
+    this.onFortschritt = onFortschritt;
     this.kennung = 0;
     this.offen = new Map();
     this.worker = [];
@@ -24,6 +33,15 @@ export class PyodideFork {
     this.gestartet = null;
   }
 
+  /**
+   * Meldet eine Bootstrap-Phase an die Oberfläche. ``prozent`` ist ``null``,
+   * wenn der Download keine ``Content-Length`` nennt (dann nur Phasentext).
+   */
+  _melde(phase, prozent = null) {
+    if (typeof this.onFortschritt !== "function") return;
+    this.onFortschritt({ typ: "fortschritt", phase, prozent });
+  }
+
   async start() {
     if (this.gestartet) return this.gestartet;
     this.gestartet = this._start();
@@ -31,15 +49,19 @@ export class PyodideFork {
   }
 
   async _start() {
+    this._melde("pyodide");
     this.manifest = await fetch(new URL("manifest.json", this.basisUrl)).then((a) => a.json());
     if (typeof globalThis.loadPyodide === "undefined") {
       await ladeSkript(this.manifest.pyodide_url + "pyodide.js");
     }
     this.pyodide = await loadPyodide({ indexURL: this.manifest.pyodide_url });
+    this._melde("pakete");
     await this.pyodide.loadPackage(["numpy", "pydantic", "pyyaml"]);
-    await this.pyodide.loadPackage(new URL(this.manifest.paket, this.basisUrl).href);
+    await this._ladeWheel();
+    this._melde("bevoelkerung");
     await this._legeDatenAb();
 
+    this._melde("kalibrierung");
     this.pyodide.runPython(
       "from steuerschweiz.browser.arbeiter import lade_haupt_js, erstelle_web_szenario",
     );
@@ -49,10 +71,19 @@ export class PyodideFork {
     await this._starteWorker();
   }
 
+  async _ladeWheel() {
+    const url = new URL(this.manifest.paket, this.basisUrl).href;
+    // Der Fortschritt misst den gestreamten Download; loadPackage liest danach
+    // aus dem HTTP-Cache (GitHub Pages: max-age=600) und bleibt unverändert.
+    await ladeMitFortschritt(url, (prozent) => this._melde("pakete", prozent));
+    await this.pyodide.loadPackage(url);
+  }
+
   async _legeDatenAb() {
-    const antwort = await fetch(new URL(this.manifest.daten_zip, this.basisUrl));
-    if (!antwort.ok) throw new Error(`Daten-Zip: HTTP ${antwort.status}`);
-    const bytes = new Uint8Array(await antwort.arrayBuffer());
+    const bytes = await ladeMitFortschritt(
+      new URL(this.manifest.daten_zip, this.basisUrl),
+      (prozent) => this._melde("bevoelkerung", prozent),
+    );
     this.pyodide.FS.writeFile("/tmp/data.zip", bytes);
     this.pyodide.runPython("import zipfile; zipfile.ZipFile('/tmp/data.zip').extractall('/data')");
   }
@@ -173,6 +204,46 @@ function ladeSkript(url) {
     skript.onerror = () => reject(new Error(`Skript konnte nicht geladen werden: ${url}`));
     document.head.appendChild(skript);
   });
+}
+
+/**
+ * Lädt ``url`` als Strom und meldet den byte-genauen Fortschritt über den
+ * ``Content-Length``-Header. Fehlt der Header (oder der Strom), wird genau
+ * einmal ``null`` gemeldet: die Oberfläche zeigt dann nur den Phasentext.
+ */
+async function ladeMitFortschritt(url, melde) {
+  const antwort = await fetch(url);
+  if (!antwort.ok) throw new Error(`Download ${url}: HTTP ${antwort.status}`);
+  const gesamt = Number(antwort.headers.get("content-length")) || 0;
+  if (!antwort.body || gesamt <= 0) {
+    melde(null);
+    return new Uint8Array(await antwort.arrayBuffer());
+  }
+
+  const leser = antwort.body.getReader();
+  const teile = [];
+  let geladen = 0;
+  let gemeldet = -1;
+  melde(0);
+  for (;;) {
+    const { done, value } = await leser.read();
+    if (done) break;
+    teile.push(value);
+    geladen += value.byteLength;
+    const prozent = Math.min(100, Math.round((geladen / gesamt) * 100));
+    if (prozent !== gemeldet) {
+      gemeldet = prozent;
+      melde(prozent);
+    }
+  }
+
+  const bytes = new Uint8Array(geladen);
+  let versatz = 0;
+  for (const teil of teile) {
+    bytes.set(teil, versatz);
+    versatz += teil.byteLength;
+  }
+  return bytes;
 }
 
 export default PyodideFork;

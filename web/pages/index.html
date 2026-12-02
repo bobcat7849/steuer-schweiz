@@ -6,10 +6,19 @@
 <meta name="color-scheme" content="light">
 <title>Steuerbelastung und Steueraufkommen — Schweiz (Browser-Fork)</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ladebalken.css">
 </head>
 <body>
 <div class="band">Modellrechnung — keine Steuerveranlagung (C-004)</div>
 <div class="seite">
+  <div class="ladebalken" id="ladebalken" data-testid="ladebalken" role="status" aria-live="polite">
+    <p class="ladebalken-text" id="ladebalken-text">Pyodide wird geladen…</p>
+    <div class="ladebalken-spur" id="ladebalken-spur" role="progressbar"
+         aria-label="Ladefortschritt" aria-valuemin="0" aria-valuemax="100">
+      <div class="ladebalken-fuellung" id="ladebalken-fuellung"></div>
+    </div>
+  </div>
+
   <header>
     <p class="kicker" id="kicker">Kanton Zürich · Referenzjahr 2025</p>
     <h1>Steuerbelastung und Steueraufkommen</h1>

@@ -29,6 +29,13 @@ let anfrageNr = 0;
 let fork = null;
 let metaText = "Live im Browser";
 
+const FORTSCHRITT_TEXT = {
+  pyodide: "Pyodide wird geladen…",
+  pakete: "Pakete werden geladen…",
+  bevoelkerung: "Bevölkerung wird geladen (13,5 MB)…",
+  kalibrierung: "Kalibrierung wird geladen…",
+};
+
 const $ = (id) => document.getElementById(id);
 const esc = (text) =>
   String(text)
@@ -566,6 +573,41 @@ function istSchwachesGeraet() {
   return matchMedia("(pointer: coarse)").matches || matchMedia("(max-width: 900px)").matches;
 }
 
+function zeigeFortschritt({ phase, prozent }) {
+  const leiste = $("ladebalken");
+  if (!leiste) return;
+  const text = FORTSCHRITT_TEXT[phase] ?? "Wird geladen…";
+  const wert =
+    typeof prozent === "number" && Number.isFinite(prozent)
+      ? Math.round(Math.max(0, Math.min(100, prozent)))
+      : null;
+  $("ladebalken-text").textContent = wert === null ? text : `${text} ${wert} %`;
+  const spur = $("ladebalken-spur");
+  if (wert === null) {
+    spur.removeAttribute("aria-valuenow");
+    spur.classList.add("unbestimmt");
+    $("ladebalken-fuellung").style.width = "";
+  } else {
+    spur.setAttribute("aria-valuenow", String(wert));
+    spur.classList.remove("unbestimmt");
+    $("ladebalken-fuellung").style.width = `${wert} %`;
+  }
+}
+
+function versteckeLadebalken() {
+  const leiste = $("ladebalken");
+  if (leiste) leiste.hidden = true;
+}
+
+function zeigeLadebalkenFehler(fehler) {
+  const leiste = $("ladebalken");
+  if (!leiste) return;
+  leiste.hidden = false;
+  leiste.dataset.status = "fehler";
+  $("ladebalken-text").textContent = `Laden fehlgeschlagen: ${fehler}`;
+  $("ladebalken-spur").classList.add("fehler");
+}
+
 function anzahlWorker() {
   // RAM-Rückfall aus #11.4/#11.5: unter 8 GB drei Worker statt vier.
   const ram = Number(navigator.deviceMemory);
@@ -576,6 +618,7 @@ function zeigeGeraeteHinweis() {
   const status = $("rechenstatus");
   status.hidden = true;
   status.dataset.status = "geraet";
+  versteckeLadebalken();
   const hinweis = $("geraete-hinweis");
   hinweis.hidden = false;
   hinweis.dataset.grund = "geraet";
@@ -607,7 +650,7 @@ async function init() {
     zeigeGeraeteHinweis();
     return;
   }
-  fork = new PyodideFork({ anzahl: anzahlWorker() });
+  fork = new PyodideFork({ anzahl: anzahlWorker(), onFortschritt: zeigeFortschritt });
   const daten = await hole("daten");
   metaText = fork.manifest?.meta ?? "Live im Browser";
 
@@ -630,6 +673,7 @@ async function init() {
   status.dataset.serverMs = "";
   status.dataset.gesamtMs = "";
   status.textContent = statusMeta();
+  versteckeLadebalken();
 
   $("tarifart").addEventListener("change", renderTarifart);
   $("reset").addEventListener("click", () => {
@@ -666,5 +710,6 @@ async function init() {
 init().catch((fehler) => {
   // Worker-Boot-Fehler (RAM, WASM) heissen «Gerät zu langsam», nicht Rechenfehler.
   zeigeGeraeteHinweis();
+  zeigeLadebalkenFehler(fehler);
   console.error(fehler);
 });

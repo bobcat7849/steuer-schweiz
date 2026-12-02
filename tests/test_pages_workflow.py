@@ -2,8 +2,8 @@
 
 Keine shipped-data assertion: Der Workflow wird als YAML gelesen, der Site-Bau
 läuft gegen die Testkanton-Fixture in ``tmp_path``. Der E2E-Test
-``tests/e2e/test_uc_pages_fork.py`` bleibt unverändert; hier wird nur der
-gemeinsame Pfadbauplan geprüft.
+``tests/e2e/test_uc_pages_fork.py`` bildet denselben Pfadbauplan ab; hier wird
+nur der gemeinsame Pfadbauplan geprüft.
 """
 
 from __future__ import annotations
@@ -172,6 +172,7 @@ def test_site_enthaelt_die_pflichtdateien(site: dict[str, Any]) -> None:
         "index.html",
         "app.js",
         "style.css",
+        "ladebalken.css",
         ".nojekyll",
         "bevoelkerung.npz",
         "bevoelkerung.yaml",
@@ -197,6 +198,7 @@ def test_site_pfade_bleiben_relativ(site: dict[str, Any]) -> None:
     index = (ziel / "index.html").read_text(encoding="utf-8")
     app = (ziel / "app.js").read_text(encoding="utf-8")
     assert 'href="style.css"' in index
+    assert 'href="ladebalken.css"' in index
     assert 'src="app.js"' in index
     assert '"./browser/pyodide-loader.js"' in app
     for quelle in (index, app):

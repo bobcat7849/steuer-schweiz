@@ -9,7 +9,8 @@ und startet einen statischen Server. Geprüft werden das QA-Design aus #16:
 * Drag/Regler aktualisieren die Panels ohne Navigation;
 * Mobile-Emulation zeigt den Gerätehinweis ohne Worker-Boot;
 * relative Pfade liefern 200, ``.nojekyll`` liegt im Site-Root;
-* die Statuszeile nennt die Live-Browser-Metadaten.
+* die Statuszeile nennt die Live-Browser-Metadaten;
+* der Ladebalken zeigt Phasentext und Prozent und verschwindet im Bereit-Zustand.
 
 Keine Assertion gegen ``data/`` oder die 700k-NPZ; die Seite entsteht aus
 ``tests/fixtures`` (DoR-Regel). Pyodide und numpy kommen aus dem CDN.
@@ -57,6 +58,41 @@ TOLERANZ_CHF = 0.01
 START_TIMEOUT_MS = 240_000
 STATUS_META = "Live im Browser, Pyodide 314.0.8, numpy 2.4.6, Server-Messung n/a"
 
+# Zeichnet jede gesetzte Ladebalken-Zeile auf, auch wenn eine Phase schneller
+# vorbeizieht als ein Playwright-Poll. Liest je Mutation den neuen Textknoten.
+LADEBALKEN_VERLAUF = """
+window.__ladebalkenVerlauf = [];
+function _merke(text, hidden) {
+  if (text) window.__ladebalkenVerlauf.push({ text: text, hidden: hidden });
+}
+function _beobachte() {
+  const leiste = document.getElementById("ladebalken");
+  if (!leiste) {
+    requestAnimationFrame(_beobachte);
+    return;
+  }
+  _merke(leiste.textContent.trim(), leiste.hidden);
+  new MutationObserver((eintraege) => {
+    for (const eintrag of eintraege) {
+      if (eintrag.type === "attributes") {
+        _merke(leiste.textContent.trim(), leiste.hidden);
+      } else {
+        for (const knoten of eintrag.addedNodes) {
+          _merke((knoten.textContent || "").trim(), leiste.hidden);
+        }
+      }
+    }
+  }).observe(leiste, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["hidden", "data-status"],
+  });
+}
+requestAnimationFrame(_beobachte);
+"""
+
 
 @pytest.fixture(scope="session")
 def wheel(tmp_path_factory: pytest.TempPathFactory) -> Path:
@@ -100,6 +136,7 @@ def seite(wheel: Path, tmp_path: Path) -> Iterator[dict[str, Any]]:
     (projekt / "browser").mkdir(parents=True)
     shutil.copy2(FORK / "index.html", projekt / "index.html")
     shutil.copy2(FORK / "app.js", projekt / "app.js")
+    shutil.copy2(FORK / "ladebalken.css", projekt / "ladebalken.css")
     shutil.copy2(STYLE, projekt / "style.css")
     shutil.copy2(FORK / ".nojekyll", projekt / ".nojekyll")
     for name in ("pyodide-loader.js", "pyodide-worker.js"):
@@ -300,6 +337,27 @@ def test_fork_rendert_nativ_ohne_api_und_ohne_navigation(page: Page, seite: dict
     # QA 1: Null Requests auf /api/* -- auch während der Interaktionen.
     assert [url for url in requests if "/api/" in url] == []
     assert set(navigationen) <= {seite["url"]}
+
+
+def test_ladebalken_zeigt_phasen_und_verschwindet(page: Page, seite: dict[str, Any]) -> None:
+    """Ladebalken: Phasentext sichtbar, Prozent bei der Bevölkerung, danach weg."""
+
+    page.add_init_script(LADEBALKEN_VERLAUF)
+    page.goto(seite["url"])
+    leiste = page.get_by_test_id("ladebalken")
+    expect(leiste).to_be_visible()
+    expect(leiste).to_contain_text(re.compile(r"(Pyodide|Pakete|Bevölkerung|Kalibrierung)"))
+
+    status = page.get_by_test_id("rechenstatus")
+    expect(status).to_have_attribute("data-status", "fertig", timeout=START_TIMEOUT_MS)
+    expect(leiste).to_be_hidden()
+
+    verlauf = page.evaluate("() => window.__ladebalkenVerlauf")
+    sichtbar = [eintrag["text"] for eintrag in verlauf if not eintrag["hidden"]]
+    assert any("Pyodide wird geladen" in text for text in sichtbar), sichtbar
+    assert any(re.search(r"Bevölkerung wird geladen.*[0-9]+ ?%", text) for text in sichtbar), (
+        sichtbar
+    )
 
 
 def test_mobile_emulation_zeigt_guard_ohne_worker_boot(
