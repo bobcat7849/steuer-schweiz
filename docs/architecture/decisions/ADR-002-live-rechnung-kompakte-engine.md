@@ -23,3 +23,7 @@ Die kompakte Engine: Bei jeder Änderung ein voller vektorisierter Numpy-Lauf ü
 ## Amendment (2026-12-02)
 
 NFR-013 wurde per Nutzerentscheid 2026-12-02 aus den Anforderungen gelöscht (Variante P — Engine als Pyodide im Browser). Die 5 s bleiben internes Budget-Ziel der Live-Neuberechnung, kein verbindliches Requirement; die Entscheidung dieses ADR (kompakte Engine, voller Lauf, ein Orakel) bleibt unverändert gültig.
+
+## Amendment (2026-12-02, Invarianten-Cache)
+
+Szenario-invariante Engine-Ausgaben (Sozialabgaben, Abzüge und steuerbare Einkommen, MWST, einfache Vermögenssteuer samt Grenzanteilen von Sozialabgaben und Berufskosten) werden je Bevölkerung einmal gerechnet und wiederverwendet; je Interaktion laufen nur Tarif, Grenzsatz, Steuerfussfaktoren und Aggregation. Das ist **kein Update-Pfad** im Sinne des oben verworfenen Orakels: es gibt keine zweite Rechenlogik und kein Delta, sondern ausschliesslich die gespeicherten Ausgaben derselben Engine-Funktionen — identische Eingaben ergeben identische Ausgaben (NFR-002). Der Cache-Schlüssel umfasst alle Eingaben der invarianten Blöcke (`sozialabgaben`, `abzuege`, `konsumquoten`, `vermoegenstarif`, `vermoegensverteilung`, Bevölkerung und Vermögen); reine Tarif-/Fuss-Szenarien (FR-019) invalidieren nicht, drehbare Sozialabgabesätze (FR-019(a)) erzwingen den Volllauf. Ein Äquivalenz-Gate (`tests/test_engine_invarianten_cache.py`) beweist die Übereinstimmung mit dem Volllauf im NFR-001-Massstab (CHF 0.01 je Berichtswert).

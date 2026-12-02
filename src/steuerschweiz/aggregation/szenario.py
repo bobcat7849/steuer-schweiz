@@ -347,7 +347,12 @@ def vergleiche(lauf: Lauf, szenario: SzenarioDatei) -> SzenarioErgebnis:
 
     engineszenario = engine_szenario(szenario, lauf.datenstand)
     wirksam = engineszenario.anwenden(lauf.datenstand)
-    bericht = simuliere(engineszenario, lauf.datenstand, als_engine_eingabe(lauf.bevoelkerung))
+    bericht = simuliere(
+        engineszenario,
+        lauf.datenstand,
+        als_engine_eingabe(lauf.bevoelkerung),
+        cache=lauf.invarianten,
+    )
     messung = messe(
         lauf.datenstand,
         lauf.bevoelkerung,

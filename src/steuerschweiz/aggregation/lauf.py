@@ -11,7 +11,7 @@ gewichteten Totale verglichen (FR-016, NFR-012).
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from time import perf_counter
 
@@ -22,6 +22,10 @@ from steuerschweiz.bevoelkerung import (
     als_engine_eingabe,
     erzeuge,
     lade_generator_daten,
+    lade_sidecar,
+)
+from steuerschweiz.bevoelkerung import (
+    lade as lade_npz,
 )
 from steuerschweiz.daten import (
     AnkerDatei,
@@ -32,7 +36,7 @@ from steuerschweiz.daten import (
 )
 from steuerschweiz.daten.schema import Kalibrierung
 from steuerschweiz.engine import Bericht as EngineBericht
-from steuerschweiz.engine import Szenario, Totale, simuliere
+from steuerschweiz.engine import InvariantenCache, Szenario, Totale, simuliere
 from steuerschweiz.kalibrierung import AnkerAbgleich, wende_an
 
 from .bericht import als_text
@@ -81,6 +85,16 @@ class Lauf:
     haushaltstypen: tuple[str, ...] = ()
     """Namen der Haushaltstypen in Ziehungsreihenfolge (FR-023(c))."""
 
+    invarianten: InvariantenCache = field(
+        default_factory=InvariantenCache, compare=False, repr=False
+    )
+    """Szenario-invariante Engine-Ausgaben der Baseline (ADR-002-Amendment).
+
+    Mutable, aber an diesen Lauf gebunden; ``vergleiche`` reicht sie an
+    ``simuliere`` weiter. Der Schlüssel prüft Datenstand und Bevölkerung. Das
+    Objekt wird nicht serialisiert und nicht mit dem Lauf verglichen.
+    """
+
     @property
     def total_aufkommen(self) -> float:
         """NP-Mikrosimulation + JP-Block + Bundesaggregate (FR-033(a))."""
@@ -101,6 +115,45 @@ class Lauf:
         return als_text(self)
 
 
+def _lauf_aus(
+    datenstand: Datenstand,
+    bevoelkerung: GeneratorBevoelkerung,
+    anker: AnkerDatei,
+    kalibrierung: Kalibrierung | None,
+    *,
+    gewinn_schwelle_chf: float,
+    haushaltstypen: tuple[str, ...],
+    start: float,
+) -> Lauf:
+    """Rechnet Engine und Messung und baut den Lauf (gemeinsam für Start und Cache)."""
+
+    invarianten = InvariantenCache()
+    engine_eingabe = als_engine_eingabe(bevoelkerung)
+    engine_bericht = simuliere(Szenario.baseline(), datenstand, engine_eingabe, cache=invarianten)
+    messung = messe(datenstand, bevoelkerung, engine_bericht, anker)
+
+    return Lauf(
+        datenstand=datenstand,
+        bevoelkerung=bevoelkerung,
+        engine_bericht=engine_bericht,
+        totale=messung.totale,
+        roh_totale=engine_bericht.totale,
+        jp=messung.jp,
+        bundesaggregate=messung.bundesaggregate,
+        kennzahlen=messung.kennzahlen,
+        anker=anker,
+        abgleich=messung.abgleich,
+        dezile=messung.dezile,
+        summe_pro_person=messung.summe_pro_person,
+        differenz_dezile=messung.differenz_dezile,
+        dauer_sekunden=perf_counter() - start,
+        gewinn_schwelle_chf=gewinn_schwelle_chf,
+        kalibrierung=kalibrierung,
+        haushaltstypen=haushaltstypen,
+        invarianten=invarianten,
+    )
+
+
 def fuehre_aus(
     kanton: str,
     referenzjahr: int,
@@ -119,28 +172,53 @@ def fuehre_aus(
     if kalibrierung is not None:
         datenstand, generator_daten = wende_an(kalibrierung, datenstand, generator_daten)
     bevoelkerung = erzeuge(generator_daten, haushalte=haushalte, seed=seed)
-    engine_eingabe = als_engine_eingabe(bevoelkerung)
-    engine_bericht = simuliere(Szenario.baseline(), datenstand, engine_eingabe)
-
     anker = lade_anker(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
-    messung = messe(datenstand, bevoelkerung, engine_bericht, anker)
 
-    return Lauf(
-        datenstand=datenstand,
-        bevoelkerung=bevoelkerung,
-        engine_bericht=engine_bericht,
-        totale=messung.totale,
-        roh_totale=engine_bericht.totale,
-        jp=messung.jp,
-        bundesaggregate=messung.bundesaggregate,
-        kennzahlen=messung.kennzahlen,
-        anker=anker,
-        abgleich=messung.abgleich,
-        dezile=messung.dezile,
-        summe_pro_person=messung.summe_pro_person,
-        differenz_dezile=messung.differenz_dezile,
-        dauer_sekunden=perf_counter() - start,
+    return _lauf_aus(
+        datenstand,
+        bevoelkerung,
+        anker,
+        kalibrierung,
         gewinn_schwelle_chf=generator_daten.konfiguration.gewinn_schwelle_chf,
-        kalibrierung=kalibrierung,
         haushaltstypen=tuple(typ.name for typ in generator_daten.konfiguration.haushaltstypen),
+        start=start,
+    )
+
+
+def lade_aus_npz(
+    pfad: Path | str = Path("artefakte/bevoelkerung_zh_2025.npz"),
+    *,
+    basis: Path | str = Path("data"),
+    sidecar_pfad: Path | str | None = None,
+) -> Lauf:
+    """Lädt einen Bevölkerungs-Cache ohne ``erzeuge()`` in Lauf-Form (OD-08).
+
+    Der Sidecar liefert Kanton und Referenzjahr; der Datenstand wird wie beim
+    Start geladen und kalibriert, damit der Hash passt. Die Engine rechnet auf
+    den geladenen Arrays, die Erzeugung entfällt (gh-pages-vorschlag.md §9.1).
+    """
+
+    from .szenario import datenstand_hash
+
+    start = perf_counter()
+    sidecar = lade_sidecar(pfad, sidecar_pfad)
+    kanton = sidecar.kanton
+    referenzjahr = sidecar.referenzjahr
+    datenstand = lade_daten(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
+    generator_daten = lade_generator_daten(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
+    kalibrierung = lade_kalibrierung(kanton, referenzjahr, basis=basis, pflicht=False)
+    if kalibrierung is not None:
+        datenstand, generator_daten = wende_an(kalibrierung, datenstand, generator_daten)
+    erwartet = datenstand_hash(datenstand, kalibrierung)
+    artefakt = lade_npz(pfad, sidecar_pfad=sidecar_pfad, erwarteter_datenstand_hash=erwartet)
+    anker = lade_anker(kanton=kanton, referenzjahr=referenzjahr, basis=basis)
+
+    return _lauf_aus(
+        datenstand,
+        artefakt.bevoelkerung,
+        anker,
+        kalibrierung,
+        gewinn_schwelle_chf=generator_daten.konfiguration.gewinn_schwelle_chf,
+        haushaltstypen=tuple(typ.name for typ in generator_daten.konfiguration.haushaltstypen),
+        start=start,
     )

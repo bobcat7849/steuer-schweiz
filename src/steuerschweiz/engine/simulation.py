@@ -6,20 +6,23 @@ Argumente (Spec-Seam ``simuliere(Szenario, Daten)``, Issue #1). Ein Szenario
 kopiert Tarifstufen und Steuerfüsse und ändert nur diese (FR-019); der
 Bundestarif und die Sozialabgabesätze bleiben fest (Q3, FR-019(a)). Vermögen
 kommt entweder mitgeliefert oder als Interim aus der Verteilungsdatei.
+
+Ein optionaler ``cache`` reicht die szenario-invarianten Blöcke aus einem
+früheren Lauf derselben Bevölkerung weiter (ADR-002, Amendment 2026-12-02);
+ohne Cache rechnet jeder Aufruf vollständig. Beide Wege rufen dieselben
+Engine-Funktionen und liefern identische Berichte (NFR-001, NFR-002).
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 
-import numpy as np
-
 from steuerschweiz.daten.schema import Datenstand, Gemeinde, Steuerfuss, Tarif
 
 from .bericht import Bericht, Totale
 from .eingabe import Bevoelkerung
 from .haushalt import berechne_haushalte
-from .vermoegen import verteile_vermoegen
+from .invarianten import InvariantenCache
 
 
 @dataclass(frozen=True)
@@ -93,7 +96,13 @@ def _markierungen(datenstand: Datenstand, vermoegen_abgeleitet: bool) -> tuple[s
     return tuple(markierungen)
 
 
-def simuliere(szenario: Szenario, datenstand: Datenstand, bevoelkerung: Bevoelkerung) -> Bericht:
+def simuliere(
+    szenario: Szenario,
+    datenstand: Datenstand,
+    bevoelkerung: Bevoelkerung,
+    *,
+    cache: InvariantenCache | None = None,
+) -> Bericht:
     """Rechnet ein Szenario auf der Bevölkerung und liefert den Bericht."""
 
     anzahl_gemeinden = len(datenstand.steuerfuesse.gemeinden)
@@ -101,15 +110,7 @@ def simuliere(szenario: Szenario, datenstand: Datenstand, bevoelkerung: Bevoelke
     wirksam = szenario.anwenden(datenstand)
 
     vermoegen_abgeleitet = bevoelkerung.vermoegen is None
-    if bevoelkerung.vermoegen is None:
-        brutto = np.asarray(bevoelkerung.einkommen, dtype=np.float64).sum(axis=1) + np.asarray(
-            bevoelkerung.uebrige_einkuenfte, dtype=np.float64
-        ).sum(axis=1)
-        vermoegen = verteile_vermoegen(brutto, wirksam.vermoegensverteilung)
-    else:
-        vermoegen = np.asarray(bevoelkerung.vermoegen, dtype=np.float64)
-
-    haushalte = berechne_haushalte(wirksam, bevoelkerung, vermoegen)
+    haushalte = berechne_haushalte(wirksam, bevoelkerung, bevoelkerung.vermoegen, cache=cache)
     return Bericht(
         haushalte=haushalte,
         totale=Totale.aus(

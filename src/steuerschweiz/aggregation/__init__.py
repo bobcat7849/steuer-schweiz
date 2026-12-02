@@ -3,7 +3,7 @@
 from .bericht_json import als_json
 from .jp import JpFehler, JpTotale, jp_totale
 from .kennzahlen import Bundesaggregate, Kennzahlen
-from .lauf import Lauf, fuehre_aus
+from .lauf import Lauf, fuehre_aus, lade_aus_npz
 from .markdown import als_markdown, basis_dezilbelastung
 from .metriken import (
     DezilAufkommen,
@@ -57,6 +57,7 @@ __all__ = [
     "fuehre_aus",
     "jp_totale",
     "kalibrierungsstand",
+    "lade_aus_npz",
     "parameter_hash",
     "pruefe_provenienz",
     "speichere_szenario",
