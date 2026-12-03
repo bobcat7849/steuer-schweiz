@@ -8,6 +8,7 @@ und startet einen statischen Server. Geprüft werden das QA-Design aus #16:
 * Render-Output = natives ``als_json`` für dieselben Parameter (NFR-001);
 * Drag/Regler aktualisieren die Panels ohne Navigation;
 * Mobile-Emulation zeigt den Gerätehinweis ohne Worker-Boot;
+* ein Touchscreen mit feinem Primärzeiger (Laptop) bootet;
 * relative Pfade liefern 200, ``.nojekyll`` liegt im Site-Root;
 * die Statuszeile nennt die Live-Browser-Metadaten;
 * der Ladebalken zeigt Phasentext und Prozent und verschwindet im Bereit-Zustand.
@@ -382,6 +383,28 @@ def test_mobile_emulation_zeigt_guard_ohne_worker_boot(
         ]
         assert gebootet == []
         assert [url for url in requests if "/api/" in url] == []
+    finally:
+        context.close()
+
+
+def test_touchscreen_laptop_mit_feinem_zeiger_bootet(
+    browser: Browser, seite: dict[str, Any]
+) -> None:
+    """Guard: Touchscreen mit Maus bootet; nur grober Zeiger oder Schmal-Viewport sperrt."""
+
+    context = browser.new_context(viewport={"width": 1200, "height": 800})
+    page = context.new_page()
+    page.add_init_script("Object.defineProperty(navigator, 'maxTouchPoints', { get: () => 1 });")
+    try:
+        page.goto(seite["url"])
+        assert page.evaluate(
+            "() => [navigator.maxTouchPoints, matchMedia('(pointer: fine)').matches]"
+        ) == [1, True]
+        expect(page.get_by_test_id("ladebalken")).to_be_visible()
+        expect(page.get_by_test_id("geraete-hinweis")).to_be_hidden()
+        status = page.get_by_test_id("rechenstatus")
+        expect(status).to_have_attribute("data-status", "fertig", timeout=START_TIMEOUT_MS)
+        expect(page.get_by_test_id("geraete-hinweis")).to_be_hidden()
     finally:
         context.close()
 

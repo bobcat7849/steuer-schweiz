@@ -568,7 +568,9 @@ async function hole(art, ...argumente) {
 }
 
 function istSchwachesGeraet() {
-  if (navigator.maxTouchPoints > 0) return true;
+  // Massgeblich ist der Primärzeiger, nicht Touch allein: Ein Touchscreen-Laptop
+  // mit Maus (pointer: fine) bootet; Handy/Tablet ohne feinen Zeiger sowie schmale
+  // Viewports bleiben gesperrt.
   if (typeof matchMedia !== "function") return false;
   return matchMedia("(pointer: coarse)").matches || matchMedia("(max-width: 900px)").matches;
 }

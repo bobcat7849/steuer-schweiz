@@ -13,7 +13,7 @@ Unterschiede zum Original:
   `kopf`/`anker` des Baseline-Berichts statt aus `GET /api/stand`.
 - Alle URLs sind relativ (`style.css`, `app.js`, `browser/…`), weil die Site
   unter `/steuer-schweiz/` liegt. Eine leere `.nojekyll` gehört ins Site-Root.
-- Nicht-Desktop-Geräte (Touch, Viewport ≤ 900 px, Worker-Boot-Fehler) sehen
+- Nicht-Desktop-Geräte (grober Primärzeiger, Viewport ≤ 900 px, Worker-Boot-Fehler) sehen
   den Gerätehinweis statt eines Worker-Boots; unter 8 GB RAM laufen drei
   Worker statt vier.
 - Alle Render-Funktionen sind unverändert übernommen. Der Python-Merge liefert

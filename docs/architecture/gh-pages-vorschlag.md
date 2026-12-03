@@ -284,5 +284,5 @@ Gebaut; alle Zahlen sind Messungen vom 2026-12-02, keine Zusagen:
 - **Browser-Layer:** `src/steuerschweiz/browser/` (Slice-Transfer, Worker-Protokoll, Python-Merge); der Merge liefert das volle `als_json` über `als_json_verteilt` — keine JS-Rechenlogik.
 - **Frontend:** Fork unter `web/pages/` (relative Pfade, `.nojekyll`); die Originale unter `src/steuerschweiz/web/static/` bleiben unverändert.
 - **Versionen:** Pyodide 314.0.8, numpy 2.4.6, pydantic 2.12.5, pydantic_core 2.41.5, pyyaml 6.0.3 exakt gepinnt (`web/static/browser/manifest.json`).
-- **Worker:** 4 als Vorgabe, 3 als RAM-Rückfall (< 8 GB); Desktop-Guard (Touch, Viewport ≤ 900 px) zeigt den Gerätehinweis statt eines Boots.
+- **Worker:** 4 als Vorgabe, 3 als RAM-Rückfall (< 8 GB); Desktop-Guard (kein feiner Zeiger — `pointer: coarse` — oder Viewport ≤ 900 px) zeigt den Gerätehinweis statt eines Boots (Korrektur 2026-12-03: Touch-Laptops mit Maus booten).
 - **Spike-Messungen (#15, 100'000 Haushalte):** Pyodide-Boot ~5 s, NPZ + Daten ~5,7 s, Anfrage 0,42 s (Baseline) / 0,27 s (Szenario), Merge 0,07 s. Bei 700'000 Haushalten dominiert damit das NPZ-Laden den Erstaufruf, nicht die Rechnung.
